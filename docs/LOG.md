@@ -99,3 +99,10 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Check, 8 sample fields, Earth Engine vs Planetary Computer:** where both hold the same processing of a date (81 dates), 99.2 % of rows are identical in all 10 bands and SCL; every remaining row is a very dark pixel where Planetary Computer is negative and Earth Engine is clamped to 0. 313 dates differ because Earth Engine stores another processing (2018 is ESA's 2023 reprocessing, baseline 05.00; some 2024 dates are regenerated products). Earth Engine also lists passes of a second orbit (R026) that clips tiles 15RWP and 15RXQ; most hold no field pixels.
 - **Trade-offs recorded:** newer 2018 processing (+), extra dates (+), negative reflectances lost on very dark pixels (−), noncommercial terms (−).
 - **Lab PC numbers:** Earth Engine about 30 MB/s; timing run 15RWP 2024 in 2.7 min (138 passes, 64 with field pixels, 28.8 M rows, 583 MB). Full run (3 tiles, 2018 to 2025) started 02:07; estimate about 7 h and about 95 GB.
+
+## 2026-11-27 · model ladder for Module A decided (H-04)
+
+- **Request (user):** research the papers and decide the baseline and models.
+- **Read:** Pelletier et al. 2019 and Garnot et al. 2020 (full text, `papers/`), BreizhCrops (Russwurm et al. 2020, results table via ar5iv), web search on LightGBM/XGBoost for Sentinel-2 crop types.
+- **Decision (Claude, on the user's request):** Random Forest + LightGBM on approach A (baselines), TempCNN on field-mean series (first deep model), PSE-TAE on pixel sets (main model); macro and per-class F1 reported. H-04 revised to provisional with the numbers.
+- **Correction:** `literature_round2.md` misread Garnot's 48.9 mIoU as a plain mean+std baseline; it is MS+TAE (deep). Random Forest on mean+std is 32.5 mIoU. Fixed.

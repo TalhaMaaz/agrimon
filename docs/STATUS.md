@@ -18,7 +18,6 @@ Updated 2026-11-27 · laptop (Photon)
 
 - Exact study area and years for Stage 1 (Iberia parish checked so far).
 - Crop task: binary cane vs non-cane, or multi-class shown as cane vs non-cane (DQ-14).
-- Baseline model: the deck says Random Forest; the hypothesis register still says LightGBM (H-04). Run both or pick one.
 - Code licence (MIT or Apache-2.0), needed before the first code milestone.
 - Confirm that the company's 8 lakh digitised acres include JDW's 4.5 lakh (speaker notes, slide 8).
 

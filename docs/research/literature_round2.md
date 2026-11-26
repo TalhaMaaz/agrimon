@@ -26,6 +26,6 @@ Made on 2026-11-13. "Verified" means read at the source in that session; anythin
 ## What this changes
 
 - **Pixel count per field:** 64 is the paper's default, not 32. Store enough pixels per field to sample 64.
-- **The plain mean-and-standard-deviation baseline is close to the PSE in the paper** (48.9 against 50.9 mIoU), so representation A is a strong reference, and the gain from B has to be shown, not assumed.
+- **Correction (2026-11-27):** an earlier version said a plain mean-and-standard-deviation baseline is close to the PSE (48.9 against 50.9 mIoU). That misread the paper: 48.9 is MS+TAE, i.e. mean+std fed into the *deep* temporal encoder. The Random Forest on mean+std scores 91.6 OA but only 32.5 mIoU (Garnot et al. 2020, Table 2). So field statistics are a strong input for a deep temporal model, while Random Forest on them is close in overall accuracy but weak on rare classes.
 - **Module C:** with no parish yields from 2019 on, a parish-level yield model cannot be trained or checked on Sentinel-2 years. State level gives one number per year. This points to the feasibility-note option for Module C.
 - **Stage 2 and the paper idea:** the NUST data supports only field statistics (representation A) at monthly steps, not pixel sets. A transfer test to Pakistan is still possible, but only with a model that takes monthly field statistics.
