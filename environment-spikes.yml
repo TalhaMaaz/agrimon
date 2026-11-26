@@ -1,7 +1,8 @@
 # Phase R spike environment only (throwaway exploration notebooks).
 # The real project environment is decided in the scaffold, issue #7.
 # Exact versions installed are recorded in environment-spikes.lock.txt
-# (mamba list --explicit), so the spikes can be reproduced.
+# (conda list --explicit, re-exported 2026-11-15), so the environment can be rebuilt exactly,
+# e.g. on the lab PC: mamba create -n agrimon-spikes --file environment-spikes.lock.txt
 name: agrimon-spikes
 channels:
   - conda-forge
@@ -32,4 +33,6 @@ dependencies:
   - jupyterlab
   - ipykernel
   - requests
+  - pyyaml               # pipeline configs (configs/*.yaml)
+  - pytest               # pipeline tests (tests/)
   - python-dotenv        # reads API keys from .env (never committed)
