@@ -6,11 +6,11 @@ tags: [status]
 
 # STATUS
 
-Updated 2026-11-12 · laptop (Photon)
+Updated 2026-11-15 · laptop (Photon)
 
-- **Now:** kit v2 in place (short CLAUDE.md, LOG, slim GitHub, tidy docs). PR #35 waits for the user's merge.
+- **Now:** stage 2. Extraction pipeline built (`src/agrimon/`, `configs/extraction.yaml`, tests). Design: store every in-field pixel on every pass with its cloud class; all filtering at loading time. Full run planned on the lab PC (runbook `docs/run_extraction_lab_pc.md`); sample run on 8 fields for inspection (`notebooks/walkthrough/pipeline_sample.ipynb`).
 - **Done last:** mid-semester presentation given; user reported on 2026-11-12 that it went well. Data checks S01 and S02 passed earlier.
-- **Next:** decide the new kit's commands and helpers; then Stage 1 preprocessing: imagery (Sentinel-2) and NASS yield checks, then model selection.
+- **Next:** user runs the full extraction on the lab PC (expected about 5 billion rows, about 100 GB); then label purity, spatial blocks, splits, sanity checks (brief 4.4 to 4.8).
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `chore/kit-v2` (PR #35).
 

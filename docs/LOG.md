@@ -40,3 +40,53 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 ## 2026-11-12 · v1/v2 split tried and undone
 
 - Tried splitting into a frozen `agrimon-v1` (tag `kit-v1`) and a fresh `agrimon-v2` repo, and moved `data/` and `papers/` into v2. **Decision (user):** undo it and keep working in this single `agrimon` repo. `data/` (19 GB) and `papers/` moved back. Kit v1 stays available at git tag `kit-v1` (on GitHub) and in `docs/archive/kit-v1/`.
+
+## 2026-11-13 · preprocessing brief, stage 1 (stopped part-way)
+
+- **Decisions (user):** the product is a field monitoring system for already-marked fields; study area Iberia plus one more parish; multi-class; pixel sets (approach B) as the main model input; work in three unattended stages with a stop after each; no git or GitHub until the phase ends (one commit then).
+- **Decision (Claude):** second parish is Pointe Coupee (3,107 cane fields of 5,578, real crop mix, about 83 km from Iberia).
+- **Done:** brief written (`docs/BRIEF_phase_preprocessing.md`); papers checked (PSE-TAE, TempCNN, L-TAE, attention pooling); SCL scan of every Sentinel-2 pass 2018 to 2025 for all 11,210 fields; band read and offset test. Details and numbers in `docs/timeline/preprocessing.md`.
+- **Findings that change the plan:** NASS stopped parish-level sugarcane estimates from the 2019 crop year, so Module C has state-level yields only for the Sentinel-2 years. The NUST Pakistan dataset has field averages only (7 monthly composites), no pixels. 2023 narrowly fails the gap rule P3. The cost rule P4 fails for whole-window reads (about 37 h at 1.2 MB/s). Baseline 04.00 and later need 1000 subtracted.
+- **Next:** see STATUS. No model has been built and git was not used.
+
+## 2026-11-13 · stage 1 finished
+
+- S03 done: P1 and P2 pass for all years; P3 fails narrowly for 2023; P4 fails for eight years (about 37 h, download-limited) and passes for five. Offset of 1000 confirmed for baseline 04.00 and later. NDVI curves of 563 sample fields match the cane calendar and separate the classes. Report: `docs/research/spikes/S03_imagery.md`; literature notes: `docs/research/literature_round2.md`.
+- Proposed to the user: all eight years, 2023 flagged and kept out of validation, calendar-year window, eight classes.
+- Open: early-season evaluation methods and foundation-model candidates (literature); disk measured in stage 2. No model built, git not used.
+
+## 2026-11-14 · stage 2 opened and paused; toy pipeline walkthrough
+
+- **Decision (user):** agreed with all four stage 1 proposals. Stage 2 started, then paused by the user before any pipeline code, to understand the data flow first.
+- **Done:** stage 1 findings explained in chat; toy walkthrough notebook built and run (`notebooks/walkthrough/`, toy data in `data/toy/`, 5 MB). pytest added to the environment; ruff install failed and is open.
+- **Numbers:** toy store 65,302 pixel rows in 1.4 MB; one toy soybean field has 25 % label purity.
+- **Next:** user reads the notebook and confirms or changes the design; then stage 2 proper (field table, `src/agrimon/`, extraction). Git not used.
+
+## 2026-11-14 · search for better-marked fields; JECAM inspected
+
+- **Why:** the user saw in the toy notebook that CSB outlines do not match visible fields (confirmed: no alignment error, CSB is built from 30 m CDL) and asked for a properly ground-marked dataset.
+- **Found (search only):** French RPG incl. La Reunion, Jolivot et al. 2021 (JECAM), AgriFieldNet India (rasters of field ids, one image per chip, test labels withheld), GloCAB, CIRAD Reunion 2017.
+- **Checked with data:** JECAM Brazil downloaded (7 MB) and a toy notebook built (`notebooks/walkthrough/jecam_walkthrough.ipynb`). Sao Paulo has 904 different field shapes, 179 ever sugarcane, 2014 to 2017, revisited up to 16 times with a label per visit. Outlines and labels are clearly better than CSB; the set is small and old (29 Sentinel-2 passes in 2017).
+- **Open (user):** stay with Louisiana CSB as the main dataset, and whether to use JECAM as an external check. Stage 2 still paused. Git not used.
+
+## 2026-11-15 · storage design settled; extraction backend test (S04)
+
+- **Decisions (user):** store every in-field pixel on every pass with its cloud class (no cloud filtering at extraction; all cloud, edge and purity choices move to loading time). Skip Earth Engine for extraction; extract locally from Planetary Computer. Proposed next by the user: run the full extraction on the lab PC (space, fast internet).
+- **Proposed (Claude, not yet agreed):** tables as Parquet files queried with DuckDB, no database server; `pass_fields.kept` replaced by `clear_share`.
+- **S04 test, tile 15RWP, 2024** (`notebooks/exploration/s04_*.py`, output `data/interim/s04/`): 695 fields, 457,386 in-field pixels, 63 passes; 11 min, 2.1 GB downloaded (about 3.2 MB/s), 584 MB Parquet for 28.8 M rows (about 20 bytes per row). One DNS error, recovered on retry. Earth Engine side written but not run (no registered project; user chose to skip it).
+- **Extrapolation (assumes the other tiles are as dense as 15RWP, unchecked):** all fields 2018 to 2025 about 5 billion rows, about 29 h, 340 GB downloaded, 95 GB stored.
+- **Next:** decide how the lab PC run works; build the pipeline in `src/agrimon/` and test it on the 15RWP year first. Git not used.
+
+## 2026-11-15 · extraction pipeline built
+
+- **Decision (user):** build the whole pipeline here; the user runs it on the lab PC (SSH, Ubuntu, several TB). Inspect it end to end on a few polygons first.
+- **Built:** `src/agrimon/` (config, fields, tiles, pixel_index, passes, extract, report), `configs/extraction.yaml` and `extraction_sample.yaml`, `tests/test_pipeline.py` (7 tests, pass), `pyproject.toml`, runbook `docs/run_extraction_lab_pc.md`, notebook `notebooks/walkthrough/pipeline_sample.ipynb`. Lock file re-exported (now includes pytest; proper `@EXPLICIT` format); pyyaml and pytest added to the environment spec.
+- **Design details:** CSB 1825 has one outline per field for all years, so outlines are stored once (`field_outlines`) and labels per year (`fields`): a change from the tables document, which had the outline per field-year. Reads use 1024-pixel chunks shrunk to the box around the field pixels (COG blocks are 512 px at 10 m and 20 m), so the 20 m grid stays aligned. Values: int32 minus offset, clipped to int16 (saturated 65535 no longer wraps).
+- **Sample run (8 fields, 2018 and 2024, all three tiles):** 397 passes, 0 failures, 0 retries, 888,177 rows, about 22 min. Shrinking the read windows cut download for the 2 sparse 15RWP fields from about 45 to about 14 MB per pass (machine-wide counter; overcounts with 2 passes in parallel).
+- **Check:** for 15RWP 2024 the pipeline output equals the S04 test exactly: same pixels and edge distances, all 159,579 rows identical in all 10 bands and SCL. Median clear B04 is 492 (2018, baseline 02.12) and 558 to 629 (2024, after removing 1000), so the offset handling looks right.
+- **Seen in the sample:** field 10062 is CDL "corn" in 2024 but woody wetlands 2018 to 2020; mean NDVI curves of clear pixels still have dips (haze the SCL misses).
+- **Not yet built:** label purity from CDL rasters, spatial blocks, splits, the loader. Git not used.
+
+## 2026-11-26 · decision: use Claude's pipeline
+
+- **Decision (user):** the extraction pipeline in `src/agrimon/` (built 2026-11-15) is used as is; the user will not write their own version. Next: the full extraction on the lab PC (`docs/run_extraction_lab_pc.md`). Git still not used; nothing changed in the code since 2026-11-16.
