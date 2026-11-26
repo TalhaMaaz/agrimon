@@ -66,6 +66,7 @@ setsid nohup python -m agrimon.extract > full_run.out 2>&1 < /dev/null &    # ke
 
 ```bash
 cd ~/agrimon && conda activate agrimon-spikes
+python -m agrimon.progress             # live progress screen with ETA (read-only; Ctrl+C closes it)
 python -m agrimon.report               # passes found / done / failed per tile and year, disk used
 tail -n 20 data/processed/v1/extract.log
 ```
