@@ -6,13 +6,13 @@ tags: [status]
 
 # STATUS
 
-Updated 2026-11-15 · laptop (Photon)
+Updated 2026-11-27 · laptop (Photon)
 
-- **Now:** stage 2. Extraction pipeline built (`src/agrimon/`, `configs/extraction.yaml`, tests). Design: store every in-field pixel on every pass with its cloud class; all filtering at loading time. Full run planned on the lab PC (runbook `docs/run_extraction_lab_pc.md`); sample run on 8 fields for inspection (`notebooks/walkthrough/pipeline_sample.ipynb`).
+- **Now:** full extraction running on the lab PC (`talha@172.30.33.30`, started 2026-11-27 02:07, estimate about 7 h, about 95 GB), image source Earth Engine. Progress: `python -m agrimon.report` there.
 - **Done last:** mid-semester presentation given; user reported on 2026-11-12 that it went well. Data checks S01 and S02 passed earlier.
-- **Next:** user runs the full extraction on the lab PC (expected about 5 billion rows, about 100 GB); then label purity, spatial blocks, splits, sanity checks (brief 4.4 to 4.8).
+- **Next:** check the finished run (report, failures, sizes); then label purity, spatial blocks, splits, sanity checks, loader.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
-- **Branch:** `chore/kit-v2` (PR #35).
+- **Branch:** `build/preprocessing`.
 
 ## Open decisions (user)
 

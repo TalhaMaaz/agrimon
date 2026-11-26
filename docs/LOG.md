@@ -90,3 +90,12 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 ## 2026-11-26 · decision: use Claude's pipeline
 
 - **Decision (user):** the extraction pipeline in `src/agrimon/` (built 2026-11-15) is used as is; the user will not write their own version. Next: the full extraction on the lab PC (`docs/run_extraction_lab_pc.md`). Git still not used; nothing changed in the code since 2026-11-16.
+
+## 2026-11-27 · lab PC set up; image source switched to Earth Engine; full run started
+
+- **Lab PC** (`talha@172.30.33.30`, Ubuntu 26.04, 8 cores, 30 GB RAM, 849 GB free): Miniforge and the exact environment installed, 7 tests pass. Internet only through the university proxy `172.30.10.10:3128` (user-provided), kept in `~/agrimon/proxy.sh`.
+- **Problem:** the Planetary Computer timing run finished no pass in 10 min. Measured from campus (lab PC via proxy, and laptop on campus Wi-Fi): Microsoft storage about 0.27 to 0.45 MB/s even with 32 parallel requests, Amazon (Earth Search) about 0.07 MB/s, but Cloudflare 12 to 18 MB/s and Google storage 7.5 MB/s. So the campus international route to Microsoft and Amazon is the bottleneck, not the lab PC.
+- **Decision (user):** switch the image source to Earth Engine (project `crypto-isotope-428317-t3`, noncommercial). New `src/agrimon/sources.py` (Planetary Computer and Earth Engine readers behind one interface); Earth Engine reads `COPERNICUS/S2_SR_HARMONIZED` with `computePixels` on the tile's own 10 m grid. Config inheritance made recursive; pass dedupe handles the baseline part of Earth Engine product ids.
+- **Check, 8 sample fields, Earth Engine vs Planetary Computer:** where both hold the same processing of a date (81 dates), 99.2 % of rows are identical in all 10 bands and SCL; every remaining row is a very dark pixel where Planetary Computer is negative and Earth Engine is clamped to 0. 313 dates differ because Earth Engine stores another processing (2018 is ESA's 2023 reprocessing, baseline 05.00; some 2024 dates are regenerated products). Earth Engine also lists passes of a second orbit (R026) that clips tiles 15RWP and 15RXQ; most hold no field pixels.
+- **Trade-offs recorded:** newer 2018 processing (+), extra dates (+), negative reflectances lost on very dark pixels (−), noncommercial terms (−).
+- **Lab PC numbers:** Earth Engine about 30 MB/s; timing run 15RWP 2024 in 2.7 min (138 passes, 64 with field pixels, 28.8 M rows, 583 MB). Full run (3 tiles, 2018 to 2025) started 02:07; estimate about 7 h and about 95 GB.

@@ -6,7 +6,9 @@ tags: [pipeline, extraction, lab-pc]
 
 # Run the extraction on the lab PC
 
-Runs `src/agrimon/extract.py`: every pixel inside a study field, on every Sentinel-2 pass 2018 to 2025, 10 bands plus the cloud class. Settings are in `configs/extraction.yaml`. The run can be stopped at any time; running the same command again continues where it stopped and retries failed passes.
+Runs `src/agrimon/extract.py`: every pixel inside a study field, on every Sentinel-2 pass 2018 to 2025, 10 bands plus the cloud class. Settings are in `configs/extraction.yaml`.
+
+**Image source: Earth Engine** (`source: earth_engine`). From campus, Microsoft and Amazon storage are very slow (0.07 to 0.45 MB/s, measured 2026-11-27) while Google is fast (about 30 MB/s from the lab PC). The lab PC reaches the internet only through the university proxy `172.30.10.10:3128`, set in `~/agrimon/proxy.sh`; every command below starts with `source proxy.sh`. Earth Engine needs the login file `~/.config/earthengine/credentials` (copied from the laptop) and the project in the config. The run can be stopped at any time; running the same command again continues where it stopped and retries failed passes.
 
 Replace `USER@LABPC` with your SSH login. Commands marked **laptop** run on the laptop, the rest on the lab PC.
 
@@ -46,8 +48,7 @@ mkdir -p /big/disk/agrimon_v1 data/processed && ln -s /big/disk/agrimon_v1 data/
 ## 4. Timing run first (about 15 min)
 
 ```bash
-tmux new -s extract                     # a session that keeps running after you disconnect
-conda activate agrimon-spikes && cd ~/agrimon
+cd ~/agrimon && source proxy.sh && conda activate agrimon-spikes   # tmux is not installed on the lab PC; use nohup (below)
 python -m agrimon.extract --tiles 15RWP --years 2024
 python -m agrimon.report
 ```
@@ -57,10 +58,9 @@ The first command also builds the field and pixel tables for all fields (a few m
 ## 5. Full run
 
 ```bash
-python -m agrimon.extract 2>&1 | tail -n 3      # inside tmux; all tiles, all years
+setsid nohup python -m agrimon.extract > full_run.out 2>&1 < /dev/null &    # keeps running after you log out
 ```
 
-Detach with `Ctrl-b` then `d`; reattach later with `tmux attach -t extract`.
 
 ## 6. Check progress (any time, from a second SSH window)
 

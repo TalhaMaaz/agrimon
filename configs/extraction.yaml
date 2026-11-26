@@ -7,6 +7,10 @@ out_dir: data/processed/v1
 parishes: [Iberia, Pointe Coupee]
 years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
 crs: EPSG:32615                  # UTM 15N, the grid of every Sentinel-2 tile over both parishes
+# Image source: earth_engine (default since 2026-11-27: the campus link to Google is fast, to Microsoft
+# storage slow) or planetary_computer. Earth Engine: noncommercial use only (university work).
+source: earth_engine
+ee_project: crypto-isotope-428317-t3
 stac_url: https://planetarycomputer.microsoft.com/api/stac/v1
 collection: sentinel-2-l2a
 bands: [B02, B03, B04, B05, B06, B07, B08, B8A, B11, B12]

@@ -29,15 +29,12 @@ import pandas as pd
 from agrimon import config
 
 config.fix_proj()
-import planetary_computer as pc  # noqa: E402  (after fix_proj, so GDAL finds the right PROJ database)
 import pystac_client  # noqa: E402
 import rasterio  # noqa: E402
 
-from agrimon import fields as F, passes as P, pixel_index as PI, tiles as T  # noqa: E402
+from agrimon import fields as F, pixel_index as PI, sources as S, tiles as T  # noqa: E402
 
 log = logging.getLogger("agrimon.extract")
-GDAL = dict(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MAX_RETRY="5", GDAL_HTTP_RETRY_DELAY="2",
-            GDAL_HTTP_TIMEOUT="60", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif", GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES")
 TILE_PX = 10980          # a Sentinel-2 tile is 10980 x 10980 pixels at 10 m
 
 
@@ -106,43 +103,18 @@ def chunk_plan(pix, chunk):
     return plan
 
 
-def offset_for(baseline):
-    """Reflectance offset to subtract: 1000 for processing baseline 04.00 and later, else 0."""
-    return 1000 if float(baseline) >= 4.0 else 0
-
-
 def to_int16(raw, offset):
     """Remove the offset in int32, then clip to int16 (saturated 65535 must not wrap to a negative)."""
     return np.clip(raw.astype("int32") - offset, -32768, 32767).astype("int16")
 
 
-def read_values(href, win, lr, lc, half):
-    """Values of one band at the chunk's field pixels (20 m bands: window and indices halved)."""
-    if half:
-        win = rasterio.windows.Window(win.col_off // 2, win.row_off // 2, -(-win.width // 2), -(-win.height // 2))
-        lr, lc = lr // 2, lc // 2
-    for attempt in range(4):
-        try:
-            with rasterio.Env(**GDAL), rasterio.open(pc.sign(href)) as src:
-                return src.read(1, window=win)[lr, lc]
-        except Exception as e:                       # retried with back-off; the pass fails after 4 tries
-            if attempt == 3:
-                raise
-            log.warning("read retry %d %s: %s", attempt + 1, href.rsplit("/", 1)[-1], repr(e)[:120])
-            time.sleep(5 * (attempt + 1))
-
-
-def extract_pass(item, pix, plan, cfg, pool):
-    """pixel_store rows and pass_fields rows for one pass of one tile."""
+def extract_pass(row, pix, plan, cfg, pool, source):
+    """pixel_store rows and pass_fields rows for one pass (a row of the passes table) of one tile."""
     names = cfg["bands"] + ["SCL"]
-    jobs = {(i, b): pool.submit(read_values, item.assets[b].href, w, lr, lc, b not in cfg["bands_10m"])
-            for i, (w, pos, lr, lc) in enumerate(plan) for b in names}
-    n = len(pix)
-    vals = {b: np.zeros(n, dtype="uint8" if b == "SCL" else "uint16") for b in names}
-    for (i, b), fut in jobs.items():
-        vals[b][plan[i][1]] = fut.result()
-    off = offset_for(item.properties["s2:processing_baseline"])
-    store = pd.DataFrame({"pass_id": item.id, "pixel_id": pix.pixel_id.values})
+    vals = {b: np.zeros(len(pix), dtype="uint8" if b == "SCL" else "uint16") for b in names}
+    source.read_pass(row, plan, vals, pool)
+    off = source.offset(row)
+    store = pd.DataFrame({"pass_id": row.pass_id, "pixel_id": pix.pixel_id.values})
     for b in cfg["bands"]:
         store[b] = to_int16(vals[b], off)
     store["cloud_class"] = vals["SCL"]
@@ -153,7 +125,7 @@ def extract_pass(item, pix, plan, cfg, pool):
     pf = pf.groupby("field_id").agg(pixel_count=("valid", "size"), valid_pixel_count=("valid", "sum"),
                                     clear_pixel_count=("clear", "sum")).reset_index()
     pf = pf[pf.valid_pixel_count > 0]
-    pf.insert(0, "pass_id", item.id)
+    pf.insert(0, "pass_id", row.pass_id)
     pf["clear_share"] = (pf.clear_pixel_count / pf.pixel_count).astype("float32")
     return store.reset_index(drop=True), pf.astype({"valid_pixel_count": "int32", "clear_pixel_count": "int32",
                                                     "pixel_count": "int32"})
@@ -173,18 +145,19 @@ def append_csv(row, path):
     pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
 
 
-def run_tile_year(cfg, catalog, tile, year, pix, outlines):
+def run_tile_year(cfg, source, tile, year, pix, outlines):
     """Extract all passes of one tile and year that are not done yet."""
     out = cfg["out_dir"]
     man = out / f"passes/tile_group={tile}/year={year}.parquet"
     if man.exists():
         passes = pd.read_parquet(man)
-        found = list(catalog.search(collections=[cfg["collection"]], ids=list(passes.pass_id)).items())
-        items = {i.id: i for i in found}
+        source.load_passes(passes)
     else:
         bbox = outlines[outlines.tile_group == tile].to_crs(4326).total_bounds
-        items, passes = P.list_passes(catalog, cfg["collection"], tile, year, bbox)
+        passes = source.list_passes(tile, year, bbox)
+        passes["source"] = cfg.get("source", "planetary_computer")
         write(passes, man)
+    rows = {r.pass_id: r for r in passes.itertuples()}
     plan = chunk_plan(pix, cfg["chunk_px"])
     todo = [p for p in passes.pass_id if not (out / f"pixel_store/tile_group={tile}/year={year}/{p}.parquet").exists()]
     log.info("tile %s %d: passes %d, to do %d, chunks %d", tile, year, len(passes), len(todo), len(plan))
@@ -193,7 +166,7 @@ def run_tile_year(cfg, catalog, tile, year, pix, outlines):
     def one(pid):
         t0, b0 = time.time(), net_bytes()
         try:
-            store, pf = extract_pass(items[pid], pix, plan, cfg, pool)
+            store, pf = extract_pass(rows[pid], pix, plan, cfg, pool, source)
         except Exception as e:                        # recorded and left for the next run
             log.error("FAILED %s: %s", pid, repr(e)[:200])
             append_csv(dict(pass_id=pid, tile_group=tile, year=year, error=repr(e)[:300], when=pd.Timestamp.now()),
@@ -225,16 +198,18 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         handlers=[logging.FileHandler(out / "extract.log"), logging.StreamHandler()])
-    catalog = pystac_client.Client.open(cfg["stac_url"])
+    catalog = pystac_client.Client.open(cfg["stac_url"])        # also used for tile extents with either source
     build_index(cfg, catalog)
     if a.index_only:
         return
     pix_all = pd.read_parquet(out / "pixel_index.parquet")
     outlines = gpd.read_parquet(out / "field_outlines.parquet")
+    source = S.make(cfg, catalog, pd.read_parquet(out / "tiles.parquet"))
+    log.info("image source: %s", type(source).__name__)
     for tile in a.tiles or sorted(pix_all.tile_group.unique()):
         pix = pix_all[pix_all.tile_group == tile].reset_index(drop=True)
         for year in a.years or cfg["years"]:
-            run_tile_year(cfg, catalog, tile, year, pix, outlines)
+            run_tile_year(cfg, source, tile, year, pix, outlines)
     log.info("done")
 
 
