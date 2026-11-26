@@ -1,0 +1,15 @@
+# Sample run: the full pipeline on 8 fields, for end-to-end inspection (notebooks/walkthrough/pipeline_sample.ipynb).
+# Inherits every setting from extraction.yaml; field_ids are the same as in the full run.
+base: extraction.yaml
+out_dir: data/processed/sample
+years: [2018, 2024]          # 2018 = processing before baseline 04.00 (no offset), 2024 = after (offset 1000)
+# one field per tile and crop (CDL 2024), 8 to 40 acres, picked at random (seed 1)
+csb_ids:
+  - "221825014884917"   # 15RWP sugarcane
+  - "221825014888674"   # 15RWP fallow
+  - "221825014893019"   # 15RXP sugarcane
+  - "221825014887592"   # 15RXP aquaculture
+  - "221825014863864"   # 15RXP pasture
+  - "221825015087211"   # 15RXQ soybeans
+  - "221825014863451"   # 15RXQ rice
+  - "221825015088567"   # 15RXQ corn

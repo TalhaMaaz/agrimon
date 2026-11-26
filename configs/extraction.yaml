@@ -1,0 +1,26 @@
+# Extraction pipeline settings (stage 2 of docs/BRIEF_phase_preprocessing.md).
+# Paths are relative to the repository root. Every choice that can change later is applied at loading
+# time, not here: extraction stores every in-field pixel on every pass with its cloud class.
+version: v1
+csb_path: data/interim/csb/csb1825_louisiana.parquet     # CSB 2018-2025 (one outline per field, CDL label per year)
+out_dir: data/processed/v1
+parishes: [Iberia, Pointe Coupee]
+years: [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025]
+crs: EPSG:32615                  # UTM 15N, the grid of every Sentinel-2 tile over both parishes
+stac_url: https://planetarycomputer.microsoft.com/api/stac/v1
+collection: sentinel-2-l2a
+bands: [B02, B03, B04, B05, B06, B07, B08, B8A, B11, B12]
+bands_10m: [B02, B03, B04, B08]  # the rest and SCL are 20 m and are repeated 2x2 onto the 10 m grid
+clear_classes: [4, 5, 6, 7]      # SCL vegetation, not vegetated, water, unclassified (used for pass_fields counts)
+chunk_px: 1024                   # read unit on the 10 m grid; COG blocks are 512 px at 10 m and 20 m, so it aligns
+threads: 16                      # parallel HTTP reads within one pass
+passes_parallel: 2               # passes processed at the same time
+# CDL code -> class (S03 proposal, agreed 2026-11-14). Any code not listed is "other".
+classes:
+  sugarcane: [45]
+  soybeans: [5]
+  fallow: [61]
+  pasture: [176]
+  aquaculture: [92]
+  corn: [1]
+  rice: [3]
