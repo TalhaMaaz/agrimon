@@ -1,0 +1,1085 @@
+<title>AgriMon Pipeline Handbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a technical handbook. Sticky contents rail on wide screens, one reading column (~68ch), wide tables and diagrams scroll in their own boxes. */
+:root {
+  --bg: #f5f7f6;          /* cool off-white, slight green bias */
+  --surface: #ffffff;
+  --ink: #17201c;
+  --ink-2: #4a5852;
+  --ink-3: #75837c;
+  --rule: #d9e0dc;
+  --leaf: #2f7d4f;        /* accent: vegetation green */
+  --leaf-soft: #e3f1e8;
+  --sky: #2b6a9e;         /* second hue: imagery / satellite */
+  --sky-soft: #e2edf6;
+  --warn: #a35a12;
+  --warn-soft: #f8ecdc;
+  --code-bg: #eef2f0;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101513; --surface: #161d1a; --ink: #e4ebe7; --ink-2: #aebbb4; --ink-3: #85938c; --rule: #2a3530;
+    --leaf: #6cc792; --leaf-soft: #1c2f24; --sky: #7db4e3; --sky-soft: #1a2633; --warn: #e6a35c; --warn-soft: #33261a;
+    --code-bg: #1b2420; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101513; --surface: #161d1a; --ink: #e4ebe7; --ink-2: #aebbb4; --ink-3: #85938c; --rule: #2a3530;
+  --leaf: #6cc792; --leaf-soft: #1c2f24; --sky: #7db4e3; --sky-soft: #1a2633; --warn: #e6a35c; --warn-soft: #33261a;
+  --code-bg: #1b2420; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 80px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 56px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 60px; } nav.toc { position: static !important; max-height: none !important; } }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 13.5px; }
+nav.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 15px; letter-spacing: .01em; margin-bottom: 14px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+nav.toc li { counter-increment: t; }
+nav.toc a { display: grid; grid-template-columns: 22px 1fr; color: var(--ink-2); text-decoration: none; padding: 4px 6px; border-radius: 5px; }
+nav.toc a::before { content: counter(t); color: var(--ink-3); font-family: var(--f-mono); font-size: 12px; padding-top: 1px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--leaf-soft); color: var(--ink); outline: none; }
+main { min-width: 0; }
+.prose { max-width: 70ch; }
+header.hero { margin-bottom: 40px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--leaf); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 10px 0 16px; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 27px; line-height: 1.2; margin: 64px 0 14px; text-wrap: balance; scroll-margin-top: 20px; }
+h2 .n { font-family: var(--f-mono); font-size: 15px; color: var(--leaf); margin-right: 10px; vertical-align: 3px; }
+h3 { font-family: var(--f-display); font-weight: 600; font-size: 19px; margin: 34px 0 8px; text-wrap: balance; }
+h4 { font-family: var(--f-body); font-weight: 600; font-size: 15px; margin: 22px 0 4px; }
+p { margin: 0 0 14px; }
+.lede { font-size: 18px; color: var(--ink-2); max-width: 64ch; }
+a { color: var(--sky); }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; margin: 10px 0 18px; }
+pre code { font-size: inherit; }
+pre .c { color: var(--ink-3); }
+ul, ol { padding-left: 22px; margin: 0 0 14px; }
+li { margin-bottom: 4px; }
+@media (max-width: 560px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin: 26px 0 8px; }
+.stats div { background: var(--surface); padding: 14px 16px; }
+.stats b { display: block; font-family: var(--f-display); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 13px; color: var(--ink-2); }
+.tbl { overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 12.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code { white-space: nowrap; }
+figure { margin: 20px 0 26px; }
+.fig { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; color: var(--ink); }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { font-size: 13.5px; color: var(--ink-2); margin-top: 8px; max-width: 70ch; }
+svg text { font-family: var(--f-body); fill: currentColor; }
+svg .mono { font-family: var(--f-mono); }
+svg .muted { fill: var(--ink-3); }
+svg .box { fill: var(--surface); stroke: currentColor; stroke-width: 1.2; }
+svg .box-leaf { fill: var(--leaf-soft); stroke: var(--leaf); stroke-width: 1.4; }
+svg .box-sky { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 1.4; }
+svg .box-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.4; }
+svg .ln { stroke: currentColor; stroke-width: 1.2; fill: none; }
+svg .ln-leaf { stroke: var(--leaf); stroke-width: 1.6; fill: none; }
+svg .ln-sky { stroke: var(--sky); stroke-width: 1.4; fill: none; }
+svg .ln-dash { stroke: var(--ink-3); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+svg .grid10 { stroke: var(--rule); stroke-width: 1; fill: none; }
+svg .grid20 { stroke: var(--sky); stroke-width: 1.6; fill: none; }
+svg .poly { fill: var(--leaf-soft); stroke: var(--leaf); stroke-width: 2; fill-opacity: .55; }
+svg .dot-in { fill: var(--leaf); }
+svg .dot-out { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+svg .fill-leaf { fill: var(--leaf); }
+svg .fill-sky { fill: var(--sky); }
+svg .fill-ink { fill: currentColor; }
+svg .key { fill: var(--leaf); font-weight: 600; }
+.note { border-left: 3px solid var(--sky); background: var(--sky-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 70ch; }
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.note p:last-child { margin-bottom: 0; }
+.formula { font-family: var(--f-mono); font-size: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; margin: 10px 0 16px; overflow-x: auto; white-space: pre; line-height: 1.7; }
+/* problem cards: the core of the handbook */
+.probs { display: grid; gap: 14px; margin: 16px 0 24px; }
+.prob { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.prob h4 { margin: 0 0 8px; font-size: 15.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.prob h4 .id { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.prob dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14.5px; }
+.prob dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding-top: 3px; }
+.prob dd { margin: 0; min-width: 0; }
+.prob dd pre { margin: 6px 0 2px; }
+@media (max-width: 520px) { .prob dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .prob dt { padding-top: 8px; } }
+.chip { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor; letter-spacing: .03em; white-space: nowrap; }
+.chip.geo { color: var(--leaf); } .chip.num { color: var(--sky); } .chip.data { color: var(--warn); }
+.chip.io { color: var(--ink-2); } .chip.rel { color: var(--leaf); } .chip.env { color: var(--warn); } .chip.py { color: var(--sky); } .chip.obs { color: var(--ink-2); }
+.tables-grid { display: grid; gap: 14px; margin: 16px 0; }
+.tcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; min-width: 0; }
+.tcard .th { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
+.tcard .th b { font-family: var(--f-mono); font-size: 15px; }
+.tcard .th span { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tcard .tb { padding: 12px 16px; font-size: 14.5px; }
+.tcard .tb p:last-child { margin-bottom: 0; }
+.cols { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.cols code { background: var(--code-bg); padding: 2px 7px; border-radius: 4px; font-size: 12.5px; }
+.cols code.k { background: var(--leaf-soft); color: var(--leaf); font-weight: 600; }
+.legend-k { font-size: 13px; color: var(--ink-2); }
+.legend-k code.k { background: var(--leaf-soft); color: var(--leaf); font-weight: 600; padding: 1px 6px; border-radius: 4px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 48px 0; }
+.small { font-size: 13.5px; color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="brand">Pipeline Handbook</div>
+  <ol>
+    <li><a href="#job">The job</a></li>
+    <li><a href="#inputs">What we start with</a></li>
+    <li><a href="#concepts">Ideas you must hold</a></li>
+    <li><a href="#schema">The schema</a></li>
+    <li><a href="#why">Why this schema</a></li>
+    <li><a href="#run">The run, step by step</a></li>
+    <li><a href="#geo">Problems: geometry</a></li>
+    <li><a href="#numbers">Problems: numbers and types</a></li>
+    <li><a href="#quirks">Problems: data quirks</a></li>
+    <li><a href="#io">Problems: speed and I/O</a></li>
+    <li><a href="#reliable">Problems: crashes and resume</a></li>
+    <li><a href="#env">Problems: network and machine</a></li>
+    <li><a href="#watch">Problems: watching the run</a></li>
+    <li><a href="#python">Problems: Python itself</a></li>
+    <li><a href="#tests">How it was tested</a></li>
+    <li><a href="#result">What the run produced</a></li>
+    <li><a href="#changed">What changed from the plan</a></li>
+    <li><a href="#open">Limits and what is next</a></li>
+    <li><a href="#files">Where everything is</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">AgriMon · Stage 1 · Louisiana · extraction v1</div>
+  <h1>The AgriMon pipeline, from the big problem down to the small ones</h1>
+  <p class="lede">This handbook covers the extraction pipeline that ran on the lab PC on 27 November 2026. It explains what the tables are, why they have this shape, and every smaller problem that came up between the idea and the working code. It replaces the earlier "Data Pipeline" and "Data Tables" pages, which showed the plan before it was built.</p>
+  <div class="stats" role="list">
+    <div role="listitem"><b>11,210</b><span>fields in Iberia and Pointe Coupee</span></div>
+    <div role="listitem"><b>9,155,433</b><span>10 m pixels inside fields</span></div>
+    <div role="listitem"><b>2,908</b><span>Sentinel-2 images, 2018–2025</span></div>
+    <div role="listitem"><b>5.19 bn</b><span>pixel rows stored</span></div>
+    <div role="listitem"><b>104.7 GB</b><span>on the lab PC disk</span></div>
+    <div role="listitem"><b>3 h 16 min</b><span>run time, 0 failures</span></div>
+  </div>
+  <p class="small">All numbers on this page were read from the finished tables on the lab PC (<code>~/agrimon/data/processed/v1</code>) or from the code in <code>src/agrimon/</code>. Where something was not checked, the page says so.</p>
+</header>
+
+<!-- ============================================================ 1 -->
+<section class="prose">
+<h2 id="job"><span class="n">1</span>The job</h2>
+<p>The big problem fits in one sentence: <strong>for every field, on every date a satellite photographed it, record what each part of the field looked like, in a form a model can learn from.</strong></p>
+<p>Turning that sentence into code splits it into about fifty smaller problems. Many have nothing to do with crops:</p>
+<ul>
+  <li>Two datasets use different map projections.</li>
+  <li>A number type overflows.</li>
+  <li>Satellite images get republished under a new name.</li>
+  <li>A campus network is slow to one cloud provider and fast to another.</li>
+  <li>A program crashes halfway, and must not leave a file that looks finished.</li>
+  <li>A process-finder tool finds itself.</li>
+</ul>
+<p>This page lists those problems in the order you meet them when building the pipeline. For each one it gives the reason it bites and how the code handles it.</p>
+<p>Three decisions shape everything else, so keep them in mind while reading:</p>
+<ol>
+  <li><strong>Store everything inside the fields, decide later.</strong> Every in-field pixel is kept on every date, clouds included, with its cloud label. All choices about clouds, field edges and label quality happen when the data is loaded, not during the download. (Your decision, 15 November.)</li>
+  <li><strong>Never store whole images.</strong> Only pixels inside fields are kept. A Sentinel-2 image covers 110 × 110 km; our fields cover a small part of it. (Project rule 7.)</li>
+  <li><strong>The download is the expensive part; do it once.</strong> Everything after it, such as filters, statistics and splits, runs from the stored tables without the internet.</li>
+</ol>
+</section>
+
+<figure>
+<div class="fig">
+<svg viewBox="0 0 980 300" role="img" aria-label="Three sources feed the pipeline. CSB outlines become field_outlines, fields and pixel_index. Sentinel-2 images, read through the pixel index, become passes, pass_fields and pixel_store. CDL is used later for label purity only.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-ink"/></marker></defs>
+  <!-- sources -->
+  <rect x="10" y="30" width="150" height="62" rx="8" class="box-leaf"/>
+  <text x="85" y="56" text-anchor="middle" font-weight="600" font-size="14">CSB</text>
+  <text x="85" y="76" text-anchor="middle" font-size="12" class="muted">field outlines + crop/year</text>
+  <rect x="10" y="130" width="150" height="62" rx="8" class="box-sky"/>
+  <text x="85" y="156" text-anchor="middle" font-weight="600" font-size="14">Sentinel-2 L2A</text>
+  <text x="85" y="176" text-anchor="middle" font-size="12" class="muted">via Earth Engine</text>
+  <rect x="10" y="230" width="150" height="56" rx="8" class="box"/>
+  <text x="85" y="254" text-anchor="middle" font-weight="600" font-size="14">CDL</text>
+  <text x="85" y="273" text-anchor="middle" font-size="12" class="muted">30 m crop map</text>
+  <!-- step boxes -->
+  <rect x="220" y="30" width="170" height="62" rx="8" class="box"/>
+  <text x="305" y="55" text-anchor="middle" font-size="13" font-weight="600">1 · fields</text>
+  <text x="305" y="75" text-anchor="middle" font-size="12" class="muted">filter, repair, reproject</text>
+  <rect x="450" y="30" width="170" height="62" rx="8" class="box"/>
+  <text x="535" y="55" text-anchor="middle" font-size="13" font-weight="600">2 · pixel index</text>
+  <text x="535" y="75" text-anchor="middle" font-size="12" class="muted">once, all 8 years</text>
+  <rect x="220" y="130" width="170" height="62" rx="8" class="box"/>
+  <text x="305" y="155" text-anchor="middle" font-size="13" font-weight="600">3 · list passes</text>
+  <text x="305" y="175" text-anchor="middle" font-size="12" class="muted">per tile and year, dedupe</text>
+  <rect x="450" y="130" width="170" height="62" rx="8" class="box-warn"/>
+  <text x="535" y="155" text-anchor="middle" font-size="13" font-weight="600">4 · read each pass</text>
+  <text x="535" y="175" text-anchor="middle" font-size="12" class="muted">only field windows</text>
+  <rect x="450" y="230" width="170" height="56" rx="8" class="box" stroke-dasharray="4 3"/>
+  <text x="535" y="254" text-anchor="middle" font-size="13" font-weight="600">label purity</text>
+  <text x="535" y="273" text-anchor="middle" font-size="12" class="muted">next step, not built</text>
+  <!-- tables -->
+  <g font-size="12.5" class="mono">
+    <rect x="690" y="18" width="280" height="88" rx="8" class="box"/>
+    <text x="706" y="40">field_outlines</text><text x="706" y="60">fields</text><text x="706" y="80">tiles</text><text x="840" y="40">pixel_index</text>
+    <text x="706" y="98" class="muted" font-size="11">built once, no imagery</text>
+    <rect x="690" y="124" width="280" height="80" rx="8" class="box"/>
+    <text x="706" y="146">passes</text><text x="706" y="166">pass_fields</text><text x="706" y="186" class="key">pixel_store</text>
+    <text x="840" y="146" class="muted" font-size="11">one file per image</text>
+    <text x="840" y="166" class="muted" font-size="11">one file per image</text>
+    <text x="840" y="186" class="muted" font-size="11">5.19 bn rows</text>
+  </g>
+  <!-- arrows -->
+  <line x1="160" y1="61" x2="216" y2="61" class="ln" marker-end="url(#ar)"/>
+  <line x1="390" y1="61" x2="446" y2="61" class="ln" marker-end="url(#ar)"/>
+  <line x1="620" y1="50" x2="686" y2="50" class="ln" marker-end="url(#ar)"/>
+  <line x1="160" y1="161" x2="216" y2="161" class="ln" marker-end="url(#ar)"/>
+  <line x1="390" y1="161" x2="446" y2="161" class="ln" marker-end="url(#ar)"/>
+  <line x1="535" y1="92" x2="535" y2="126" class="ln" marker-end="url(#ar)"/>
+  <text x="543" y="114" font-size="11" class="muted">which pixels to read</text>
+  <line x1="620" y1="161" x2="686" y2="161" class="ln" marker-end="url(#ar)"/>
+  <line x1="160" y1="258" x2="446" y2="258" class="ln-dash" marker-end="url(#ar)"/>
+</svg>
+</div>
+<figcaption>The whole route. Steps 1 and 2 use only the field outlines and run in a few minutes. Steps 3 and 4 repeat for each of 24 tile-years and took the 3 hours. CDL never feeds a model; it will only be used to grade how reliable each field's label is.</figcaption>
+</figure>
+
+<!-- ============================================================ 2 -->
+<section class="prose">
+<h2 id="inputs"><span class="n">2</span>What we start with</h2>
+
+<h3>CSB: the fields and their answers</h3>
+<p>USDA's Crop Sequence Boundaries, release 2018–2025. It is a vector file: one polygon per field, plus one column per year (<code>CDL2018</code> … <code>CDL2025</code>) holding the crop code that covered most of that field that year. Our two parishes hold 11,210 fields: Iberia 5,632 and Pointe Coupee 5,578.</p>
+<p>Two facts about CSB shaped the schema:</p>
+<ul>
+  <li><strong>One outline per field for all eight years.</strong> The release is built from eight years of crop maps together, so a field keeps the same shape every year. That is why outlines are stored once (<code>field_outlines</code>) and labels once per year (<code>fields</code>).</li>
+  <li><strong>The outlines are machine-drawn.</strong> They come from 30 m crop maps, so edges are off by 10–30 m. Some fields are mixtures that the algorithm merged. That is why every pixel stores its distance to the edge, and why label purity is the next step.</li>
+</ul>
+<p>Projection: EPSG:5070, the USA-wide Albers equal-area projection. It is a different coordinate system from the satellite's.</p>
+
+<h3>Sentinel-2 Level-2A: what the ground looked like</h3>
+<p>ESA's two (from 2025, three) Sentinel-2 satellites photograph each place every 5 days or so. Level-2A means the light has been corrected for the atmosphere: each value is surface reflectance, the share of sunlight the ground reflects, multiplied by 10,000. A value of 600 in red means 6 % of red light was reflected.</p>
+</section>
+
+<div class="tbl"><table>
+<thead><tr><th>Band</th><th>Light</th><th class="num">Pixel</th><th>Kept?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code>B02 B03 B04</code></td><td>blue, green, red</td><td class="num">10 m</td><td>yes</td><td>visible colour; red is absorbed by healthy leaves</td></tr>
+<tr><td><code>B08</code></td><td>near infrared</td><td class="num">10 m</td><td>yes</td><td>strongly reflected by leaves; with red it gives NDVI</td></tr>
+<tr><td><code>B05 B06 B07</code></td><td>red edge</td><td class="num">20 m</td><td>yes</td><td>the slope between red and infrared, sensitive to leaf chlorophyll</td></tr>
+<tr><td><code>B8A</code></td><td>narrow near infrared</td><td class="num">20 m</td><td>yes</td><td>a cleaner infrared band</td></tr>
+<tr><td><code>B11 B12</code></td><td>short-wave infrared</td><td class="num">20 m</td><td>yes</td><td>water in leaves and soil</td></tr>
+<tr><td><code>SCL</code></td><td>scene classification</td><td class="num">20 m</td><td>yes, as <code>cloud_class</code></td><td>ESA's label per pixel: cloud, shadow, vegetation …</td></tr>
+<tr><td><code>B01 B09</code></td><td>aerosol, water vapour</td><td class="num">60 m</td><td>no</td><td>measure the air, not the ground; one pixel is larger than many fields</td></tr>
+</tbody></table></div>
+
+<section class="prose">
+<p>Each image belongs to a <strong>tile</strong>: a fixed 109.8 × 109.8 km square of the military grid (MGRS), 10,980 × 10,980 pixels at 10 m. Neighbouring tiles overlap by about 10 km. Our fields touch six tiles but sit inside three: <code>15RWP</code>, <code>15RXP</code>, <code>15RXQ</code>. The tiles' projection is UTM zone 15 North (EPSG:32615): x and y in metres.</p>
+<p>A <strong>pass</strong> (or image) is one tile photographed on one date. Each tile is seen from one or two <strong>relative orbits</strong>, the fixed tracks the satellites fly. Here they are R126 and R026; more on R026 in <a href="#quirks">section 9</a>.</p>
+
+<h3>CDL: the crop map</h3>
+<p>USDA's Cropland Data Layer: a 30 m raster with one crop code per pixel per year. CSB's crop columns were derived from it. We will use it once per field and year to measure how much of the field agrees with its label (label purity). It never goes into a model.</p>
+
+<h3>Our classes</h3>
+<p>CDL has more than 100 crop codes. We map them to eight classes (agreed 14 November). Shares are over all 89,680 field-years:</p>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>Class</th><th>CDL code</th><th class="num">Share of field-years</th></tr></thead>
+<tbody>
+<tr><td>sugarcane</td><td>45</td><td class="num">62.0 %</td></tr>
+<tr><td>soybeans</td><td>5</td><td class="num">15.7 %</td></tr>
+<tr><td>fallow</td><td>61</td><td class="num">10.0 %</td></tr>
+<tr><td>other</td><td>anything not listed</td><td class="num">3.9 %</td></tr>
+<tr><td>pasture</td><td>176</td><td class="num">3.6 %</td></tr>
+<tr><td>aquaculture</td><td>92</td><td class="num">2.0 %</td></tr>
+<tr><td>corn</td><td>1</td><td class="num">1.8 %</td></tr>
+<tr><td>rice</td><td>3</td><td class="num">1.1 %</td></tr>
+</tbody></table></div>
+<p class="small prose">This imbalance (62 % against 1 %) is why the model plan reports macro F1 and per-class F1, not only overall accuracy.</p>
+
+<!-- ============================================================ 3 -->
+<section class="prose">
+<h2 id="concepts"><span class="n">3</span>Ideas you must hold in your head</h2>
+<p>Five ideas come up in almost every function. If these are clear, the code reads easily.</p>
+
+<h3>3.1 A coordinate reference system says what x and y mean</h3>
+<p>The same farm has different numbers in different systems. In EPSG:5070 (CSB) its corner might be x = 470,000 m, y = 860,000 m. In EPSG:32615 (Sentinel-2) the same corner is about x = 620,000 m, y = 3,330,000 m. (These two pairs are made-up round numbers to show the idea.) Numbers from two systems must never be mixed. So the first thing the code does with the outlines is convert them: <code>g.to_crs("EPSG:32615")</code>. After that line, a polygon and a pixel describe the same piece of ground.</p>
+
+<h3>3.2 The tile grid: from metres to row and column</h3>
+<p>Every image of a tile uses the same grid. Its top-left corner is at (x0, y1) in metres, and each pixel is 10 m. Rows count down from the top, because y grows northwards but images are stored top row first.</p>
+</section>
+<div class="formula">col = floor( (x − x0) / 10 )            row = floor( (y1 − y) / 10 )
+
+centre of pixel (row, col):   x = x0 + 10·col + 5      y = y1 − 10·row − 5</div>
+<section class="prose">
+<p>This is an <em>affine transform</em>: scale by 10 and shift by the corner. The pixel index stores <code>row</code> and <code>col</code> in this tile grid. Because the grid never moves, pixel (2817, 4410) of 15RXP is the same 10 × 10 m of ground on all 2,908 images. That is what lets us build the index once and reuse it for eight years.</p>
+
+<h3>3.3 Which pixels belong to a field: the pixel-centre rule</h3>
+<p>A field edge cuts through pixels. We count a pixel as part of a field when its <strong>centre</strong> is inside the polygon. The alternative, counting every pixel the polygon touches, would add a ring of half-road, half-field pixels around every field and count border pixels for two fields at once. With the centre rule, every pixel belongs to at most one field.</p>
+</section>
+
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 330" role="img" aria-label="A field polygon over a 10 metre grid. Pixels whose centre lies inside the polygon are filled dots and belong to the field. Thicker blue lines mark the 20 metre grid: each 20 metre pixel covers 2 by 2 ten metre pixels, so 10 metre pixel row r, column c reads 20 metre pixel r//2, c//2.">
+  <g transform="translate(20,20)">
+    <!-- 10 m grid 12x10 cells of 26px -->
+    <g class="grid10">
+      <path d="M0 0H312M0 26H312M0 52H312M0 78H312M0 104H312M0 130H312M0 156H312M0 182H312M0 208H312M0 234H312M0 260H312"/>
+      <path d="M0 0V260M26 0V260M52 0V260M78 0V260M104 0V260M130 0V260M156 0V260M182 0V260M208 0V260M234 0V260M260 0V260M286 0V260M312 0V260"/>
+    </g>
+    <g class="grid20">
+      <path d="M0 0H312M0 52H312M0 104H312M0 156H312M0 208H312M0 260H312"/>
+      <path d="M0 0V260M52 0V260M104 0V260M156 0V260M208 0V260M260 0V260M312 0V260"/>
+    </g>
+    <polygon points="40,34 250,20 286,150 230,236 60,222 22,120" class="poly"/>
+    <!-- centres: row r centre y=13+26r, col c x=13+26c ; inside test done by hand for this polygon -->
+    <g id="dots"></g>
+  </g>
+  <g transform="translate(372,24)" font-size="13">
+    <circle cx="8" cy="8" r="5" class="dot-in"/><text x="22" y="12">centre inside: pixel belongs to the field</text>
+    <circle cx="8" cy="34" r="4.5" class="dot-out"/><text x="22" y="38">centre outside: not stored</text>
+    <line x1="0" y1="60" x2="18" y2="60" class="grid10" stroke-width="3"/><text x="22" y="64">10 m grid (B02 B03 B04 B08)</text>
+    <line x1="0" y1="86" x2="18" y2="86" class="grid20" stroke-width="3"/><text x="22" y="90">20 m grid (red edge, SWIR, SCL)</text>
+    <text x="0" y="128" font-weight="600">The 20 m lookup</text>
+    <text x="0" y="150" class="mono" font-size="12.5">10 m pixel (r, c)  →  20 m pixel (r // 2, c // 2)</text>
+    <text x="0" y="176" class="muted" font-size="12.5">Both grids start at the same tile corner, so</text>
+    <text x="0" y="194" class="muted" font-size="12.5">four 10 m pixels share one 20 m value. The 20 m</text>
+    <text x="0" y="212" class="muted" font-size="12.5">bands are repeated 2 × 2, never interpolated</text>
+    <text x="0" y="230" class="muted" font-size="12.5">(nearest neighbour).</text>
+  </g>
+</svg>
+</div>
+<figcaption>The pixel-centre rule and the two grids. In the real data a field has between 86 and 55,735 pixels (median 481).</figcaption>
+</figure>
+
+<section class="prose">
+<h3>3.4 Reflectance numbers and the 1000 offset</h3>
+<p>The stored values are integers: reflectance × 10,000. From January 2022, ESA's processing (baseline 04.00 and later) adds 1,000 to every value, so that slightly negative reflectances, which happen over very dark water and shadow, can be stored as unsigned integers. To put all years on one scale you subtract 1,000 from those images:</p>
+</section>
+<div class="formula">reflectance = (stored − offset) / 10000       offset = 1000 if baseline ≥ 04.00 else 0
+
+NDVI = (B08 − B04) / (B08 + B04)          e.g. B08 = 4600, B04 = 400  →  4200 / 5000 = 0.84</div>
+<section class="prose">
+<p>Earth Engine's <code>S2_SR_HARMONIZED</code> collection has already removed the offset, so with Earth Engine the code subtracts 0. The Planetary Computer reader subtracts it itself. Both readers end on the same scale; this was checked on 81 shared dates (<a href="#tests">section 15</a>).</p>
+
+<h3>3.5 The cloud label (SCL)</h3>
+<p>ESA labels each 20 m pixel with a class:</p>
+</section>
+<div class="tbl"><table>
+<thead><tr><th class="num">SCL</th><th>Meaning</th><th>In our code</th></tr></thead>
+<tbody>
+<tr><td class="num">0</td><td>no data (outside the satellite's strip)</td><td>row not stored</td></tr>
+<tr><td class="num">1</td><td>saturated or defective</td><td>stored, not clear</td></tr>
+<tr><td class="num">2</td><td>dark area / topographic shadow</td><td>stored, not clear</td></tr>
+<tr><td class="num">3</td><td>cloud shadow</td><td>stored, not clear</td></tr>
+<tr><td class="num">4 · 5 · 6 · 7</td><td>vegetation · not vegetated · water · unclassified</td><td>stored, <strong>clear</strong> (<code>clear_classes</code>)</td></tr>
+<tr><td class="num">8 · 9 · 10</td><td>cloud medium · cloud high · thin cirrus</td><td>stored, not clear</td></tr>
+<tr><td class="num">11</td><td>snow or ice</td><td>stored, not clear</td></tr>
+</tbody></table></div>
+<p class="small prose">The "clear" set only feeds the summary counts in <code>pass_fields</code>. Every pixel with data is stored whatever its class, so the clear set can be changed at loading time without downloading again.</p>
+
+<!-- ============================================================ 4 -->
+<section class="prose">
+<h2 id="schema"><span class="n">4</span>The schema: seven tables</h2>
+<p>Each table answers one question and has a <em>grain</em>: what one row means. Getting the grain right is most of database design. If you can say "one row is one X", you understand the table.</p>
+</section>
+
+<figure>
+<div class="fig">
+<svg viewBox="0 0 980 420" role="img" aria-label="Schema diagram. pixel_store rows hold pass_id and pixel_id. pixel_id points to pixel_index, which holds field_id, row and col. field_id with year points to fields. pass_id points to passes, which holds the date and year. pass_fields holds pass_id and field_id. field_outlines holds one outline per field_id. tiles holds the grid corner of each tile_group.">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fill-ink"/></marker></defs>
+  <g font-size="12" class="mono">
+    <!-- pixel_store centre -->
+    <rect x="370" y="150" width="240" height="132" rx="8" class="box-warn"/>
+    <text x="386" y="174" font-weight="600" font-size="13.5">pixel_store</text>
+    <text x="594" y="174" text-anchor="end" class="muted" font-size="11">pixel × pass</text>
+    <line x1="370" y1="184" x2="610" y2="184" class="ln-dash"/>
+    <text x="386" y="204" class="key">pass_id</text><text x="386" y="222" class="key">pixel_id</text>
+    <text x="386" y="242">B02 … B12  (10 × int16)</text><text x="386" y="262">cloud_class  (uint8)</text>
+    <!-- pixel_index -->
+    <rect x="30" y="150" width="250" height="150" rx="8" class="box"/>
+    <text x="46" y="174" font-weight="600" font-size="13.5">pixel_index</text>
+    <text x="264" y="174" text-anchor="end" class="muted" font-size="11">1 row = pixel</text>
+    <line x1="30" y1="184" x2="280" y2="184" class="ln-dash"/>
+    <text x="46" y="204" class="key">pixel_id</text><text x="46" y="222">tile_group</text><text x="46" y="240">field_id</text>
+    <text x="46" y="258">row, col</text><text x="46" y="276">metres_from_edge</text>
+    <!-- fields -->
+    <rect x="30" y="10" width="250" height="118" rx="8" class="box"/>
+    <text x="46" y="34" font-weight="600" font-size="13.5">fields</text>
+    <text x="264" y="34" text-anchor="end" class="muted" font-size="11">field × year</text>
+    <line x1="30" y1="44" x2="280" y2="44" class="ln-dash"/>
+    <text x="46" y="64" class="key">field_id, year</text><text x="46" y="82">crop_code, crop_class</text>
+    <text x="46" y="100">csb_id, parish, area_acres</text><text x="46" y="118">pixel_count, pixels_20m_inside</text>
+    <!-- field_outlines -->
+    <rect x="30" y="328" width="250" height="82" rx="8" class="box"/>
+    <text x="46" y="352" font-weight="600" font-size="13.5">field_outlines</text>
+    <text x="264" y="352" text-anchor="end" class="muted" font-size="11">1 row = field</text>
+    <line x1="30" y1="362" x2="280" y2="362" class="ln-dash"/>
+    <text x="46" y="382" class="key">field_id</text><text x="46" y="400">geometry (UTM 15N), tile_group</text>
+    <!-- passes -->
+    <rect x="700" y="10" width="260" height="136" rx="8" class="box"/>
+    <text x="716" y="34" font-weight="600" font-size="13.5">passes</text>
+    <text x="944" y="34" text-anchor="end" class="muted" font-size="11">1 row = image</text>
+    <line x1="700" y1="44" x2="960" y2="44" class="ln-dash"/>
+    <text x="716" y="64" class="key">pass_id</text><text x="716" y="82">tile_group, date, year</text>
+    <text x="716" y="100">processing_version, platform</text><text x="716" y="118">source, source_id</text>
+    <!-- pass_fields -->
+    <rect x="700" y="176" width="260" height="122" rx="8" class="box"/>
+    <text x="716" y="200" font-weight="600" font-size="13.5">pass_fields</text>
+    <text x="944" y="200" text-anchor="end" class="muted" font-size="11">field × pass</text>
+    <line x1="700" y1="210" x2="960" y2="210" class="ln-dash"/>
+    <text x="716" y="230" class="key">pass_id, field_id</text><text x="716" y="248">pixel_count, valid_pixel_count</text>
+    <text x="716" y="266">clear_pixel_count</text><text x="716" y="284">clear_share</text>
+    <!-- tiles -->
+    <rect x="700" y="328" width="260" height="82" rx="8" class="box"/>
+    <text x="716" y="352" font-weight="600" font-size="13.5">tiles</text>
+    <text x="944" y="352" text-anchor="end" class="muted" font-size="11">1 row = tile</text>
+    <line x1="700" y1="362" x2="960" y2="362" class="ln-dash"/>
+    <text x="716" y="382" class="key">tile_group</text><text x="716" y="400">x0, y0, x1, y1 (metres)</text>
+  </g>
+  <g font-size="11.5">
+    <path d="M370 222 H280" class="ln" marker-end="url(#ar2)"/><text x="292" y="214">pixel_id</text>
+    <path d="M100 150 V128" class="ln" marker-end="url(#ar2)"/><text x="108" y="144">field_id + year</text>
+    <path d="M150 300 V328" class="ln" marker-end="url(#ar2)"/><text x="158" y="318">field_id</text>
+    <path d="M610 204 H650 V80 H700" class="ln" marker-end="url(#ar2)"/><text x="618" y="196">pass_id</text>
+    <text x="520" y="130" class="muted" text-anchor="middle">passes.year picks the label year in fields</text>
+    <path d="M280 370 H700" class="ln-dash"/><text x="490" y="364" class="muted" text-anchor="middle">tile_group: which grid row/col refer to</text>
+  </g>
+</svg>
+</div>
+<figcaption>The tables and how they link. Green names are keys: together they identify one row. An arrow means "look this value up in that table". <code>pixel_store</code> holds only two keys and the measurements; everything else about a row is found by following the arrows.</figcaption>
+</figure>
+
+<div class="tables-grid">
+  <div class="tcard"><div class="th"><b>field_outlines</b><span>11,210 rows · GeoParquet</span></div><div class="tb">
+    <div class="cols"><code class="k">field_id</code><code>csb_id</code><code>parish</code><code>area_acres</code><code>tile_group</code><code>geometry</code></div>
+    <p><strong>One row is one field.</strong> Its outline, repaired and converted to UTM 15N, and the one tile its pixels are read from. <code>field_id</code> is our own small integer, 1 to 11,210 in CSBID order. <code>csb_id</code> keeps the official ID so anything can be traced back to USDA's file.</p></div></div>
+
+  <div class="tcard"><div class="th"><b>fields</b><span>89,680 rows = 11,210 × 8 years</span></div><div class="tb">
+    <div class="cols"><code class="k">field_id</code><code class="k">year</code><code>csb_id</code><code>parish</code><code>area_acres</code><code>crop_code</code><code>crop_class</code><code>tile_group</code><code>pixel_count</code><code>pixels_20m_inside</code></div>
+    <p><strong>One row is one field in one year: one training example.</strong> The CDL code and our class for that year, plus how many pixels the field has in total and how many are at least 20 m from its edge. This is where label purity, spatial block and split will be added.</p></div></div>
+
+  <div class="tcard"><div class="th"><b>tiles</b><span>6 rows</span></div><div class="tb">
+    <div class="cols"><code class="k">tile_group</code><code>x0</code><code>y0</code><code>x1</code><code>y1</code></div>
+    <p><strong>One row is one Sentinel-2 tile</strong> that touches our fields: its extent in UTM metres. (x0, y1) is the grid's top-left corner, the origin for every row and column. Six tiles touch the fields; three hold all of them.</p></div></div>
+
+  <div class="tcard"><div class="th"><b>pixel_index</b><span>9,155,433 rows</span></div><div class="tb">
+    <div class="cols"><code class="k">pixel_id</code><code>tile_group</code><code>field_id</code><code>row</code><code>col</code><code>metres_from_edge</code></div>
+    <p><strong>One row is one 10 m square of ground inside a field.</strong> It says whose pixel it is, where it sits in the tile grid, and how far its centre is from the field edge, rounded down to whole metres. Built once, used by all 2,908 images. Per tile: 15RXP 5,105,428 · 15RXQ 3,592,619 · 15RWP 457,386.</p></div></div>
+
+  <div class="tcard"><div class="th"><b>passes</b><span>2,908 rows · 24 files</span></div><div class="tb">
+    <div class="cols"><code class="k">pass_id</code><code>tile_group</code><code>date</code><code>year</code><code>processing_version</code><code>platform</code><code>source</code><code>source_id</code></div>
+    <p><strong>One row is one image: a tile on a date.</strong> <code>pass_id</code> is ESA's product name, for example <code>S2A_MSIL2A_20180106T165441_N0500_R126_T15RWP_20230722T162151</code>. <code>source_id</code> is the name the image source uses for it (Earth Engine's <code>system:index</code>). One file per tile and year; it doubles as the frozen to-do list of the run.</p></div></div>
+
+  <div class="tcard"><div class="th"><b>pass_fields</b><span>6,359,284 rows · 2,908 files</span></div><div class="tb">
+    <div class="cols"><code class="k">pass_id</code><code class="k">field_id</code><code>pixel_count</code><code>valid_pixel_count</code><code>clear_pixel_count</code><code>clear_share</code></div>
+    <p><strong>One row is one field on one image.</strong> How many of its pixels had data, how many were clear, and clear ÷ all. It is a summary of <code>pixel_store</code>, so the loader can answer "which fields were usable on which dates?" without opening 105 GB. Fields with no data on a pass (outside the strip) get no row.</p></div></div>
+
+  <div class="tcard"><div class="th"><b>pixel_store</b><span>5,193,065,026 rows · 2,908 files · 104.7 GB</span></div><div class="tb">
+    <div class="cols"><code class="k">pass_id</code><code class="k">pixel_id</code><code>B02</code><code>B03</code><code>B04</code><code>B05</code><code>B06</code><code>B07</code><code>B08</code><code>B8A</code><code>B11</code><code>B12</code><code>cloud_class</code></div>
+    <p><strong>One row is one pixel on one image.</strong> Ten reflectances (int16, offset removed) and the SCL class (uint8). This is the only big table. It is stored as one file per image in folders <code>pixel_store/tile_group=15RXP/year=2021/&lt;pass_id&gt;.parquet</code>, so <code>tile_group</code> and <code>year</code> are read from the folder names and are not repeated on every row.</p></div></div>
+</div>
+
+<section class="prose">
+<h3>Following one row back to its meaning</h3>
+<p>Take one row of <code>pixel_store</code>:</p>
+</section>
+<pre><code>pixel_store  pass_id = S2B_MSIL2A_20230714T…_T15RXP_…   pixel_id = 6,021,377   B04 = 400   B08 = 4600   cloud_class = 4
+   │ pixel_id   → pixel_index   field_id = 8,112   row = 2817   col = 4410   metres_from_edge = 34
+   │ pass_id    → passes        date = 2023-07-14   year = 2023
+   └ (field_id, year) → fields  crop_class = sugarcane   pixels_20m_inside = 611</code></pre>
+<p class="small prose">The numbers in this example are made up to show the path; the columns and joins are real. As a sentence: on 14 July 2023, a clear pixel 34 m inside field 8,112 reflected little red and a lot of near-infrared (NDVI 0.84), and that field was sugarcane in 2023.</p>
+
+<!-- ============================================================ 5 -->
+<section class="prose">
+<h2 id="why"><span class="n">5</span>Why this schema</h2>
+
+<h3>5.1 It is a star schema: one fact table, small dimension tables</h3>
+<p>Data warehouses use the same shape. In a shop's database, <em>sales</em> is the huge fact table (one row per item sold) and <em>products</em>, <em>stores</em> and <em>dates</em> are small dimension tables it points to. Here <code>pixel_store</code> is the fact table: one measurement per pixel per date. <code>pixel_index</code>, <code>passes</code> and <code>fields</code> are the dimensions. The fact rows carry only keys and measurements; descriptions live once in the dimensions.</p>
+
+<h3>5.2 Why field_id, date and label are not repeated on every pixel row</h3>
+<p>This is normalisation, and here it is a matter of size, not style. <code>pixel_store</code> has 5.19 billion rows. Adding a 4-byte <code>field_id</code> to each row would add about 21 GB before compression. Adding the date and the label would add more. All of these values are fixed per pixel or per image, so they can always be recovered by a join. If a label changes, for example a class merge, only the small <code>fields</code> table changes, not five billion rows.</p>
+
+<h3>5.3 Why "long" (one row per pixel per date) and not "wide"</h3>
+<p>A wide table would have one row per pixel and a column for every date. That fails here. The dates differ between tiles (15RXP has 65–80 images a year, the others 138–168), so most cells would be empty. Every new image would add columns. And a cloudy pixel on one date would need a special value in a 10-band block. The long shape has no empty cells, appends cleanly, and is what SQL and DataFrames filter fastest.</p>
+
+<h3>5.4 Why keep every pixel, clouds included</h3>
+<p>Your decision on 15 November, and the reason the schema has <code>cloud_class</code> and <code>clear_share</code> instead of a <code>kept</code> flag. The original plan kept a field on a date only when half of it was clear. That would have baked a guess (the 50 % threshold, the cloud classes) into the download. Now each of these is a filter in the loader:</p>
+<ul>
+  <li>which SCL classes count as clear;</li>
+  <li>how far from the edge a pixel must be (10, 20 or 30 m);</li>
+  <li>how clear a field must be on a date to use it;</li>
+  <li>the label purity cut-off;</li>
+  <li>the class list, the years, and how many pixels to sample.</li>
+</ul>
+<p>The cost is size: cloudy rows are stored too. It is acceptable because the run took 3 hours and the disk has 748 GB free.</p>
+
+<h3>5.5 Why Parquet files and not a database server</h3>
+<p>Parquet stores a table column by column, compressed. A query that needs only <code>B04</code>, <code>B08</code> and <code>cloud_class</code> reads only those three columns from disk. Measured here: 20.1 bytes per row, against 25 bytes for the raw values (4 for the pixel id, 2 × 10 for the bands, 1 for the class). <code>pass_id</code> costs almost nothing because each file holds a single value of it, which Parquet's dictionary encoding stores once.</p>
+<p>There is no server to install or keep running, the files copy with <code>rsync</code>, and DuckDB, pandas, pyarrow and Spark all read them. A PostGIS database is still proposed for the web app's field map, where indexed spatial queries matter. For bulk training reads, files win.</p>
+
+<h3>5.6 Why folders by tile, year and image</h3>
+<p>The folder names follow the <code>key=value</code> convention (Hive partitioning). A reader asked for <code>year = 2023</code> skips every other folder without opening it. One file per image also makes the image the <em>unit of work</em>: done or not done, retried or not. That is what makes the run resumable (<a href="#reliable">section 11</a>). 2,908 files of 10–650 MB each is a comfortable size: not millions of tiny files, not one giant file.</p>
+
+<h3>5.7 Why store outlines once</h3>
+<p>The earlier design kept the outline in <code>fields</code>, one copy per field-year. When the data was opened it turned out that CSB 2018–2025 has one geometry per field for all eight years. Eight copies would be pure repetition, so <code>field_outlines</code> holds each shape once.</p>
+
+<h3>5.8 What the schema cannot do</h3>
+<ul>
+  <li><strong>No image patches.</strong> Only pixels inside fields are stored, so models that look at the land around a field (convolutional networks on image chips) cannot be trained from it.</li>
+  <li><strong>No radar.</strong> Sentinel-1 would see through clouds, but it is a separate download.</li>
+  <li><strong>No raw atmospheric layers.</strong> A better cloud mask than SCL would need bands we did not keep (B01, B09, B10).</li>
+</ul>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="prose">
+<h2 id="run"><span class="n">6</span>The run, step by step</h2>
+<p>This is what happens when you type <code>python -m agrimon.extract</code>, in order, with the function that does each part.</p>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>#</th><th>What happens</th><th>Code</th><th>Output</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Read the YAML settings (with inheritance) and make paths absolute; point PROJ at the environment's database before rasterio is imported</td><td><code>config.load</code>, <code>config.fix_proj</code></td><td>a dict</td></tr>
+<tr><td>1</td><td>Read the CSB parquet, keep the two parishes, sort by CSBID, number the fields 1..N, repair 201 broken shapes, convert to UTM 15N</td><td><code>fields.load_outlines</code></td><td>outlines in memory</td></tr>
+<tr><td>2</td><td>Find the extent of every tile that touches the fields; give each field the tile that contains it with the largest margin</td><td><code>tiles.tile_boxes</code>, <code>tiles.assign</code></td><td><code>tiles</code></td></tr>
+<tr><td>3</td><td>For each tile, rasterize its fields onto the tile grid with the pixel-centre rule; record row, col and edge distance; number pixels across tiles</td><td><code>pixel_index.build</code>, <code>extract.build_index</code></td><td><code>pixel_index</code></td></tr>
+<tr><td>4</td><td>Turn the 8 crop columns into 8 rows per field; map codes to classes; count pixels per field</td><td><code>fields.label_table</code></td><td><code>fields</code>, <code>field_outlines</code></td></tr>
+<tr><td>5</td><td>For each tile and year: list the images, keep the newest processing of each date, save the list</td><td><code>EarthEngine.list_passes</code>, <code>passes.dedupe</code></td><td><code>passes</code></td></tr>
+<tr><td>6</td><td>Split the tile's field pixels into read windows (1024-pixel squares shrunk to the field pixels inside)</td><td><code>extract.chunk_plan</code></td><td>a list of windows</td></tr>
+<tr><td>7</td><td>For each image not done yet, two at a time: request each window from Earth Engine (16 requests in flight), place the values at the field pixels</td><td><code>EarthEngine.read_pass</code>, <code>_chunk</code></td><td>arrays in memory</td></tr>
+<tr><td>8</td><td>Remove the offset, convert to int16, drop no-data rows, count valid and clear pixels per field</td><td><code>extract.extract_pass</code>, <code>to_int16</code></td><td>two DataFrames</td></tr>
+<tr><td>9</td><td>Write <code>pass_fields</code>, then <code>pixel_store</code> (last = done marker), each atomically; log time and size</td><td><code>extract.write</code>, <code>run_tile_year</code></td><td>files, <code>runs.csv</code></td></tr>
+</tbody></table></div>
+<section class="prose">
+<p>Steps 1–4 are skipped on a re-run if <code>pixel_index.parquet</code> exists. Steps 5–9 repeat for 3 tiles × 8 years = 24 tile-years.</p>
+</section>
+
+<hr>
+
+<!-- ============================================================ 7 GEO -->
+<section class="prose">
+<h2 id="geo"><span class="n">7</span>Problems: geometry and maths</h2>
+<p>These are the problems you hit when you put shapes and images together.</p>
+</section>
+<div class="probs">
+
+<div class="prob"><h4><span class="chip geo">geometry</span> Two datasets, two map projections <span class="id">fields.py</span></h4><dl>
+<dt>Problem</dt><dd>CSB is in EPSG:5070 (Albers), Sentinel-2 in EPSG:32615 (UTM 15N). Rasterizing a 5070 polygon on a UTM grid would put it tens of kilometres away from the real field.</dd>
+<dt>Solved by</dt><dd><code>g.to_crs(cfg["crs"])</code> right after loading. Everything after that line is in UTM metres. The fit was tested before the build (data check S02): shifting the outlines by up to 30 m made the match worse or no better in five of six areas, so there is no systematic offset.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip geo">geometry</span> Broken polygons <span class="id">fields.py</span></h4><dl>
+<dt>Problem</dt><dd>201 of the 11,210 outlines have rings that cross themselves. Area, distance and rasterizing can fail or give wrong answers on such shapes.</dd>
+<dt>Solved by</dt><dd><code>shapely.make_valid</code> rebuilds them into valid shapes without changing their area.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip geo">geometry</span> A field can lie in two tiles <span class="id">tiles.py</span></h4><dl>
+<dt>Problem</dt><dd>Tiles overlap by about 10 km, so some fields sit in two tiles. On the same date both tiles usually hold the same photograph of the field. Reading both would store duplicate rows and double-count dates.</dd>
+<dt>Solved by</dt><dd>Each field gets one primary tile: the one that contains it whole with the largest margin. The margin is the smallest of the four distances from the field's bounding box to the tile's edges, positive when the field is fully inside:
+<pre><code>margin = np.minimum.reduce([bb.minx - t.x0, bb.miny - t.y0, t.x1 - bb.maxx, t.y1 - bb.maxy])</code></pre>
+It is computed for all fields at once against each tile, and the best is kept. Result: six tiles touch the fields, three hold all of them, and no field was left without a tile.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip geo">geometry</span> Which pixels belong to a field <span class="id">pixel_index.py</span></h4><dl>
+<dt>Problem</dt><dd>Polygons are shapes; images are grids. You need the list of grid cells inside each shape, for 11,210 shapes, on a grid of 120 million cells per tile.</dd>
+<dt>Solved by</dt><dd><code>rasterio.features.rasterize</code> burns each field's <code>field_id</code> into an integer array, using the pixel-centre rule (<code>all_touched=False</code>). The array covers only the bounding box of the tile's fields, not the whole tile. <code>np.nonzero</code> then gives the row and column of every non-zero cell.</dd>
+<dt>Small problem</dt><dd>The array starts at 0 for "no field", so field ids must start at 1. That is why <code>field_id</code> runs 1..N and 0 is reserved.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip geo">maths</span> Rasterize only the box, but keep tile-grid addresses <span class="id">pixel_index.py</span></h4><dl>
+<dt>Problem</dt><dd>Rasterizing the whole 10,980 × 10,980 tile wastes memory: 120 M cells × 4 bytes = 482 MB per tile. But row and column must still be counted from the tile's corner, not the box's corner, or they will not match the images.</dd>
+<dt>Solved by</dt><dd>Snap the fields' bounding box outward to whole pixels. Floor for the top-left, ceiling for the bottom-right:
+<pre><code>c0, r0 = int((fb[0] - x0) // res), int((y1 - fb[3]) // res)
+c1, r1 = int(-((fb[2] - x0) // -res)), int(-((y1 - fb[1]) // -res))</code></pre>
+Rasterize into a small array whose own corner is at tile pixel (r0, c0). Then add r0 and c0 back to every row and column found. <code>-(a // -b)</code> is the integer ceiling (see <a href="#python">section 14</a>).</dd></dl></div>
+
+<div class="prob"><h4><span class="chip geo">maths</span> Distance from each pixel to the field's edge <span class="id">pixel_index.py</span></h4><dl>
+<dt>Problem</dt><dd>Edge pixels mix the field with roads, ditches and neighbours, and the outlines are off by 10–30 m. We want to filter them later with a rule like "at least 20 m inside", without deciding the number now.</dd>
+<dt>Solved by</dt><dd>For each pixel centre (x, y), compute the distance to the boundary of its own field (outer ring and any holes). This is done vectorised with <code>shapely.distance(points, boundaries)</code> for 9 million points at once, then floored to whole metres and stored as int16.
+<pre><code>xs, ys = x0 + (c0 + c) * res + res / 2, y1 - (r0 + r) * res - res / 2
+edge = outlines.set_index("field_id").geometry.boundary.reindex(fid).values
+dist = shapely.distance(shapely.points(xs, ys), edge)</code></pre>
+Real values: median 35 m, 68.5 % of pixels are at least 20 m inside, and 42 fields have no pixel 20 m inside (they are narrow).</dd></dl></div>
+
+<div class="prob"><h4><span class="chip geo">maths</span> 10 m and 20 m bands on one grid <span class="id">extract.py · sources.py</span></h4><dl>
+<dt>Problem</dt><dd>Six bands and the cloud layer are 20 m, four bands are 10 m. A 10 m pixel must read the 20 m value that covers it. If a read window starts on an odd 10 m row, its 20 m version starts halfway through a 20 m pixel, and every lookup is off by one.</dd>
+<dt>Solved by</dt><dd>Every read window has an even start and an even size (<code>// 2 * 2</code>), so the 20 m window is exactly the 10 m window halved, and 10 m pixel (r, c) lies in 20 m pixel (r // 2, c // 2). With Earth Engine, the 20 m bands are requested directly on the 10 m grid and nearest-neighbour resampling repeats each value 2 × 2, which gives the same result. The match with the Planetary Computer reader (99.2 % identical rows) confirms it.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip geo">maths</span> Telling Earth Engine exactly which pixels to return <span class="id">sources.py</span></h4><dl>
+<dt>Problem</dt><dd>Earth Engine can resample to any grid. If the requested grid is shifted by even 1 m from the tile grid, every pixel is a blend of four and nothing lines up with the pixel index.</dd>
+<dt>Solved by</dt><dd>Each request states the grid as an affine transform whose corner is the window's top-left corner on the tile grid, 10 m pixels, y going down:
+<pre><code>"affineTransform": {"scaleX": 10, "shearX": 0, "translateX": x0 + win.col_off * 10,
+                    "shearY": 0, "scaleY": -10, "translateY": y1 - win.row_off * 10},
+"crsCode": "EPSG:32615"</code></pre>
+<code>scaleY</code> is negative because rows go down while y goes up (the formula in 3.2).</dd></dl></div>
+</div>
+
+<!-- ============================================================ 8 NUMBERS -->
+<section class="prose">
+<h2 id="numbers"><span class="n">8</span>Problems: numbers and data types</h2>
+<p>These are problems of how a computer stores numbers. They are invisible until a value is silently wrong.</p>
+</section>
+<div class="probs">
+
+<div class="prob"><h4><span class="chip num">types</span> Choosing a type for 5 billion rows <span class="id">extract.py</span></h4><dl>
+<dt>Problem</dt><dd>Python and NumPy default to 8-byte numbers. With 10 bands × 5.19 billion rows, 8 bytes each would be 415 GB before compression.</dd>
+<dt>Solved by</dt><dd>Pick the smallest type that holds the real range:
+<ul><li>bands are <strong>int16</strong> (−32,768 to 32,767), enough for reflectance × 10,000;</li>
+<li>the cloud class is <strong>uint8</strong> (0–255; SCL has 12 values);</li>
+<li><code>pixel_id</code> and <code>field_id</code> are <strong>int32</strong> (up to 2.1 billion against 9.2 million pixels);</li>
+<li><code>metres_from_edge</code> is int16 and <code>clear_share</code> float32.</li></ul>
+Signed int16, not uint16, so that values that go negative after removing the offset can be stored.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip num">types</span> The overflow that turns bright into negative <span class="id">extract.py · to_int16</span></h4><dl>
+<dt>Problem</dt><dd>Raw values arrive as uint16 (0–65,535). Saturated pixels hold 65,535. Converting straight to int16 wraps around: 65,535 becomes −1, so a blinding white pixel would look like black water. Subtracting 1,000 inside uint16 has the opposite problem: 500 − 1,000 wraps to 64,036.</dd>
+<dt>Solved by</dt><dd>Widen first, subtract, clip, then narrow:
+<pre><code>np.clip(raw.astype("int32") - offset, -32768, 32767).astype("int16")</code></pre>
+The test checks exactly this: <code>[0, 999, 1500, 65535]</code> with offset 1000 becomes <code>[-1000, -1, 500, 32767]</code>.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip num">data</span> The offset that changed in 2022 <span class="id">sources.py</span></h4><dl>
+<dt>Problem</dt><dd>Images processed with baseline 04.00 or later carry +1,000 on every value. Mixing years without removing it makes the newer years look brighter. The model would learn "2022 is bright" instead of "cane is green".</dd>
+<dt>Solved by</dt><dd>The offset is a method of the image source. <code>PlanetaryComputer.offset</code> returns 1,000 or 0 from the baseline; <code>EarthEngine.offset</code> returns 0 because the harmonized collection has already shifted the values. The sample check showed median clear B04 of 492 (2018) and 558–629 (2024) after correction: the same scale.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip num">data</span> Negative reflectances lost in Earth Engine <span class="id">observed 27 Nov</span></h4><dl>
+<dt>Problem</dt><dd>When Earth Engine removes the offset it clamps results below 0 to 0. Very dark pixels (deep water, shadow) that are slightly negative in the raw data become 0.</dd>
+<dt>Handled by</dt><dd>Accepted and recorded. In the 8-field comparison these were the only rows that differed from Planetary Computer (the other 99.2 % were identical). They are pixels a crop model should not rely on anyway.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip num">data</span> "No data" must not look like a measurement <span class="id">extract.py</span></h4><dl>
+<dt>Problem</dt><dd>Where the satellite's strip does not cover part of a tile, the image holds zeros. A row of zeros looks like a real, very dark pixel.</dd>
+<dt>Solved by</dt><dd>SCL 0 means no data. Rows with <code>cloud_class == 0</code> are not stored, and fields with no valid pixel on a pass get no <code>pass_fields</code> row. In Earth Engine, masked pixels are turned into 0 first (<code>.unmask(0)</code>) so both sources mark "outside the strip" the same way.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip num">maths</span> What clear_share divides by <span class="id">extract.py</span></h4><dl>
+<dt>Problem</dt><dd>"Share of the field that is clear" can divide by all pixels or only by pixels with data. On an image that covers half a field, the second choice would call the field 100 % clear.</dd>
+<dt>Solved by</dt><dd><code>clear_share = clear_pixel_count / pixel_count</code>: divided by all of the field's pixels. Both counts are stored, so the loader can compute the other version if it needs it.</dd></dl></div>
+</div>
+
+<!-- ============================================================ 9 QUIRKS -->
+<section class="prose">
+<h2 id="quirks"><span class="n">9</span>Problems: quirks of the real data</h2>
+<p>None of these were in the plan. They only appear when you open the real files.</p>
+</section>
+<div class="probs">
+
+<div class="prob"><h4><span class="chip data">data</span> The same photograph published twice <span class="id">passes.py · dedupe</span></h4><dl>
+<dt>Problem</dt><dd>ESA reprocesses old images with newer software and publishes them again under a new name. All of 2018 was reprocessed in 2023 (baseline 05.00). Without care, the same date is stored twice.</dd>
+<dt>Solved by</dt><dd>A product name has fixed parts separated by <code>_</code>: satellite, product type, acquisition time, baseline, orbit, tile, processing time. Two names are the same photograph when everything except the baseline and the processing time matches. The code builds that key and keeps the largest name for each key:
+<pre><code>key = "_".join(x for x in i.split("_")[:-1] if not re.fullmatch(r"N\d{4}", x))
+if key not in best or i > best[key]:
+    best[key] = i</code></pre>
+<code>[:-1]</code> drops the processing time; the regular expression drops the <code>N0500</code>-style baseline.</dd>
+<dt>Small problem</dt><dd>Why is <code>i &gt; best[key]</code> a valid "newer" test on strings? Because the dates are written <code>YYYYMMDDTHHMMSS</code>: fixed width, biggest unit first. For such strings, alphabetical order equals time order. With Earth Engine names, the comparison is decided at the baseline part first (<code>N0211</code> &lt; <code>N0500</code>), which in practice is also the newer one.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip data">data</span> Earth Engine names carry the baseline; Planetary Computer names do not <span class="id">passes.py</span></h4><dl>
+<dt>Problem</dt><dd>The first version of <code>dedupe</code> was written for Planetary Computer names, which lack the <code>N0511</code> part. With Earth Engine names, two versions of one date then had different keys and both survived.</dd>
+<dt>Solved by</dt><dd>The regular expression filter above. A unit test now covers both name styles.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip data">data</span> A second orbit that mostly misses our fields <span class="id">observed 27 Nov</span></h4><dl>
+<dt>Problem</dt><dd>Earth Engine lists images of tiles 15RWP and 15RXQ from two orbits, R126 and R026. R026 only clips the edge of those tiles. 1,194 of the 2,908 images had no field pixel at all.</dd>
+<dt>Handled by</dt><dd>They cost little (a few seconds each) and are written as empty files, which still mark them as done. 15RXP is seen only from R126, which is why it has about half as many images per year (65–80, against 138–168). Whether R026 images that do cover fields add useful dates is something for the loader to measure.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip data">data</span> Processing versions are mixed <span class="id">passes table</span></h4><dl>
+<dt>Observed</dt><dd>Counts of <code>processing_version</code> across the 2,908 images: 05.00: 1,371 · 05.11: 561 · 05.10: 555 · 05.09: 240 · 04.00: 104 · 02.14: 69 · 99.05: 5 · 02.12: 3. Five images report "99.05", which is not a normal ESA baseline. All five are Sentinel-2C images from 10 and 13 December 2024, the satellite's first weeks in our data. That fits early test-phase products, but this was not verified. The loader should check them before trusting them.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip data">data</span> The sample must use the same field numbers as the full run <span class="id">fields.py</span></h4><dl>
+<dt>Problem</dt><dd>The 8-field sample run numbers its fields too. If it numbered only its 8 fields, they would be 1 to 8, and sample results could not be compared with the full run.</dd>
+<dt>Solved by</dt><dd>Fields are numbered over all 11,210 study fields first, and the sample filter is applied after:
+<pre><code>g["field_id"] = np.arange(1, len(g) + 1, dtype="int32")
+if cfg.get("csb_ids"):               # sample runs: same field_ids as the full run, fewer fields
+    g = g[g.CSBID.isin(cfg["csb_ids"])]</code></pre>
+The order of two lines decides whether ids are stable.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip data">data</span> Columns we did not need <span class="id">fields.py</span></h4><dl>
+<dt>Problem</dt><dd>CSB has 22 columns. Some are constant in our parishes or empty: CSBYEARS, STATEFIPS, STATEASD, ASD, CNTYFIPS, INSIDE_X/Y, ORIG_FID, Shape_Length/Area.</dd>
+<dt>Solved by</dt><dd>Only the needed columns are read (<code>columns=[...]</code> in <code>read_parquet</code>), which is also faster. The checks that the dropped columns are useless were done on 14 November and are noted in the module's docstring.</dd></dl></div>
+</div>
+
+<!-- ============================================================ 10 IO -->
+<section class="prose">
+<h2 id="io"><span class="n">10</span>Problems: speed, memory and the network</h2>
+<p>Downloading was always going to dominate the run. These problems decide whether it takes 3 hours or 3 days.</p>
+</section>
+
+<figure>
+<div class="fig">
+<svg viewBox="0 0 760 300" role="img" aria-label="One tile split into 1024 pixel chunks. Only chunks with field pixels are read, and each read window is shrunk to the box around its field pixels, with even edges.">
+  <g transform="translate(20,20)">
+    <rect x="0" y="0" width="260" height="260" class="box"/>
+    <g class="grid10"><path d="M52 0V260M104 0V260M156 0V260M208 0V260M0 52H260M0 104H260M0 156H260M0 208H260"/></g>
+    <!-- field clusters -->
+    <g class="fill-leaf" opacity=".85">
+      <rect x="62" y="60" width="8" height="6"/><rect x="74" y="64" width="10" height="7"/><rect x="66" y="76" width="7" height="9"/><rect x="84" y="80" width="9" height="6"/>
+      <rect x="112" y="116" width="10" height="8"/><rect x="128" y="120" width="12" height="7"/><rect x="118" y="132" width="9" height="10"/><rect x="134" y="138" width="8" height="8"/><rect x="146" y="114" width="7" height="9"/>
+      <rect x="164" y="118" width="10" height="7"/><rect x="170" y="130" width="12" height="9"/><rect x="186" y="122" width="9" height="12"/>
+      <rect x="116" y="164" width="9" height="8"/><rect x="130" y="170" width="11" height="9"/><rect x="122" y="182" width="8" height="7"/>
+    </g>
+    <!-- shrunk windows -->
+    <g class="ln-sky" stroke-width="1.8">
+      <rect x="60" y="58" width="36" height="30"/>
+      <rect x="110" y="112" width="44" height="36"/>
+      <rect x="162" y="116" width="36" height="26"/>
+      <rect x="114" y="162" width="30" height="30"/>
+    </g>
+    <text x="130" y="282" text-anchor="middle" font-size="12" class="muted">one tile: 10,980 × 10,980 pixels (120.6 M)</text>
+  </g>
+  <g transform="translate(320,30)" font-size="13">
+    <rect x="0" y="0" width="16" height="16" class="box"/><text x="26" y="13">1024 × 1024 chunk of the tile grid</text>
+    <rect x="0" y="28" width="16" height="16" class="fill-leaf"/><text x="26" y="41">field pixels</text>
+    <rect x="0" y="56" width="16" height="16" fill="none" class="ln-sky" stroke-width="2"/><text x="26" y="69">window actually requested</text>
+    <text x="0" y="108" font-weight="600">Real window totals</text>
+    <text x="0" y="130" class="mono" font-size="12.5">15RWP   6 windows    1.28 M px   35.8 % field</text>
+    <text x="0" y="150" class="mono" font-size="12.5">15RXQ  16 windows    7.80 M px   46.1 % field</text>
+    <text x="0" y="170" class="mono" font-size="12.5">15RXP  28 windows   14.70 M px   34.7 % field</text>
+    <text x="0" y="200" class="muted" font-size="12.5">The biggest tile reads 12 % of its area per image.</text>
+    <text x="0" y="218" class="muted" font-size="12.5">About a third of each window is field pixels.</text>
+  </g>
+</svg>
+</div>
+<figcaption>How each image is read. A whole image is never downloaded: only windows around the fields, each kept to the nearest even pixel so it lines up with the 20 m grid. (The tile drawing is schematic; the totals are real.)</figcaption>
+</figure>
+
+<div class="probs">
+
+<div class="prob"><h4><span class="chip io">I/O</span> Do not download whole images <span class="id">extract.py · chunk_plan</span></h4><dl>
+<dt>Problem</dt><dd>One full image is 120.6 million pixels × 11 layers. Downloading 2,908 of them would be several terabytes, mostly forest, towns and water.</dd>
+<dt>Solved by</dt><dd>The tile grid is cut into 1,024 × 1,024 squares (aligned with the files' 512-pixel internal blocks). Only squares that contain field pixels are read. Each square's window is then shrunk to the box around its own field pixels.
+<pre><code>key = (rows // chunk) * 100 + cols // chunk      # which square each pixel falls in
+r0, c0 = rows[pos].min() // 2 * 2, cols[pos].min() // 2 * 2
+r1, c1 = min(TILE_PX, (rows[pos].max() // 2 + 1) * 2), min(TILE_PX, (cols[pos].max() // 2 + 1) * 2)</code></pre>
+Shrinking was added after the sample run: for two sparse 15RWP fields it cut the download from about 45 MB to about 14 MB per image.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip io">I/O</span> Put the values back in the right place <span class="id">extract.py · sources.py</span></h4><dl>
+<dt>Problem</dt><dd>A window returns a rectangle of values, but we want one value per field pixel, in the same order as the pixel index.</dd>
+<dt>Solved by</dt><dd>The plan stores, for each window, the positions of its pixels in the index (<code>pos</code>) and their row and column inside the window (<code>lr, lc</code>). Arrays for the whole tile are allocated once and filled by position:
+<pre><code>vals[b][pos] = window_array[lr, lc]</code></pre>
+<code>window_array[lr, lc]</code> picks many cells at once with two index arrays (NumPy "fancy indexing"). The assignment drops them into their slots. No loops over pixels in Python.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip io">I/O</span> Many small requests in parallel <span class="id">extract.py</span></h4><dl>
+<dt>Problem</dt><dd>Each request spends most of its time waiting for the network, and the CPU sits idle. One request at a time would take many times longer.</dd>
+<dt>Solved by</dt><dd>Two levels of thread pools. An outer pool works on 2 images at once (<code>passes_parallel</code>). A shared inner pool of 16 threads keeps 16 window requests in flight (<code>threads</code>). Threads, not processes, because the work is waiting, and Python releases its global lock (GIL) while a thread waits on the network.</dd>
+<dt>Small problem</dt><dd>The outer tasks submit work to the inner pool and wait for it. If both were the same pool, its threads could all be busy waiting on tasks that have no free thread to run them, and the program would deadlock. Two separate pools avoid that.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip io">I/O</span> One request per window, not one per band <span class="id">sources.py</span></h4><dl>
+<dt>Problem</dt><dd>The Planetary Computer reader opens each band file separately: 11 requests per window.</dd>
+<dt>Solved by</dt><dd>Earth Engine's <code>computePixels</code> returns all 11 layers of a window in one reply, as a NumPy structured array (one named field per band). 1024 × 1024 pixels × 11 layers × 2 bytes is at most about 23 MB per reply. Earth Engine limits how large one request may be; we stayed under that limit, but its exact value was not checked.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip io">memory</span> Memory per image <span class="id">extract.py</span></h4><dl>
+<dt>Problem</dt><dd>15RXP has 5.1 million field pixels. Per image that is 10 uint16 arrays + 1 uint8 array ≈ 107 MB, plus int32 temporaries while converting and the DataFrame copy. Two images at once.</dd>
+<dt>Handled by</dt><dd>Well inside the lab PC's 30 GB, so it was not optimised further. On the 16 GB laptop the same run would still fit. Converting band by band (not all bands at once to int32) keeps the peak lower.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip io">I/O</span> The connection pool is smaller than the thread pool <span class="id">extract.log</span></h4><dl>
+<dt>Observed</dt><dd>About 5,000 warnings "Connection pool is full, discarding connection: earthengine.googleapis.com. Connection pool size: 10". The HTTP library under the Earth Engine client keeps 10 open connections; we run 16 threads. Extra connections are closed after use and new ones opened.</dd>
+<dt>Effect</dt><dd>No data lost and no failures, only a little extra connection setup. If the run is repeated, sizing the pool to match <code>threads</code> would silence it. Not changed, because the run is finished.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip io">I/O</span> GDAL settings for cloud files <span class="id">sources.py · GDAL</span></h4><dl>
+<dt>Problem</dt><dd>When GDAL (the library under rasterio) opens a remote file, by default it first lists the folder to look for side files. That is an extra slow request per file, and on cloud storage it is useless.</dd>
+<dt>Solved by</dt><dd>Settings for the Planetary Computer reader:
+<ul><li><code>GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR</code> skips the folder listing;</li>
+<li><code>CPL_VSIL_CURL_ALLOWED_EXTENSIONS=.tif</code> stops probes for other file types;</li>
+<li><code>GDAL_HTTP_MERGE_CONSECUTIVE_RANGES=YES</code> joins neighbouring byte ranges into one request;</li>
+<li>retries and a timeout handle short network faults.</li></ul>
+Earth Engine does not use GDAL, so these only matter for the Planetary Computer path.</dd></dl></div>
+</div>
+
+<!-- ============================================================ 11 RELIABILITY -->
+<section class="prose">
+<h2 id="reliable"><span class="n">11</span>Problems: crashes, retries and resuming</h2>
+<p>A run of thousands of network requests over hours will be interrupted at some point: a reboot, a dropped connection, a server error. The pipeline was built so that an interruption costs minutes, not the whole run.</p>
+</section>
+<div class="probs">
+
+<div class="prob"><h4><span class="chip rel">reliability</span> A crash must not leave a file that looks finished <span class="id">extract.py · write</span></h4><dl>
+<dt>Problem</dt><dd>If the program dies while writing a Parquet file, a half-written file stays on disk under its final name. The next run would think that image is done.</dd>
+<dt>Solved by</dt><dd>Write to a temporary name, then rename:
+<pre><code>tmp = path.with_suffix(".tmp")
+df.to_parquet(tmp, index=False)
+tmp.rename(path)</code></pre>
+On Linux, renaming within one disk is atomic: other programs see either the old state or the complete new file, never half of one.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip rel">reliability</span> How the run knows what is done <span class="id">extract.py · run_tile_year</span></h4><dl>
+<dt>Problem</dt><dd>On restart, the run must skip finished images and redo unfinished ones, without a separate status database that could disagree with the files.</dd>
+<dt>Solved by</dt><dd>The data is its own status. An image counts as done exactly when its <code>pixel_store</code> file exists. That file is written last, after <code>pass_fields</code>. A crash between the two leaves no <code>pixel_store</code> file, so the image is redone and <code>pass_fields</code> overwritten. Images with no field pixels still get an (empty) file, so they too count as done. The same idea one level up: steps 1–4 are skipped when <code>pixel_index.parquet</code> exists, and it is written last of the four index files.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip rel">reliability</span> The to-do list must not change under a resumed run <span class="id">extract.py</span></h4><dl>
+<dt>Problem</dt><dd>Earth Engine keeps adding images and reprocessing old ones. If a resumed run asked for the image list again, it could get a different list from the first run.</dd>
+<dt>Solved by</dt><dd>The list for each tile-year is saved the first time (<code>passes/tile_group=T/year=Y.parquet</code>) and read back on every later run. The run's inputs stay fixed. This is also a reproducibility record: it says exactly which processing of which image was used.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip rel">reliability</span> Short network faults <span class="id">sources.py · retry</span></h4><dl>
+<dt>Problem</dt><dd>Some requests fail for no lasting reason: a timeout, a DNS hiccup, a "service unavailable" (HTTP 503).</dd>
+<dt>Solved by</dt><dd>Two layers. The Earth Engine client retries 503 replies itself; it did so 22 times in this run, all successfully. Around every window request, our own <code>retry</code> tries up to 4 times, waiting 5, 10 and 15 s (growing waits, so a struggling server gets room). If the last try fails, the error rises to the image level.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip rel">reliability</span> One bad image must not stop the run <span class="id">extract.py · one()</span></h4><dl>
+<dt>Problem</dt><dd>An error in a worker thread is easy to lose (it sits in a future nobody reads) or, the other way, to let crash the whole program.</dd>
+<dt>Solved by</dt><dd><code>fut.result()</code> re-raises the window's error inside <code>extract_pass</code>. <code>one()</code> catches it, logs it, adds a line to <code>failures.csv</code> and moves on. The failed image has no <code>pixel_store</code> file, so running the same command again retries it. In this run: 0 failures.</dd></dl></div>
+</div>
+
+<!-- ============================================================ 12 ENV -->
+<section class="prose">
+<h2 id="env"><span class="n">12</span>Problems: the network and the machine</h2>
+<p>These cost the most time on 27 November, and none of them is about satellites.</p>
+</section>
+<div class="probs">
+
+<div class="prob"><h4><span class="chip env">network</span> The campus link is slow to Microsoft and fast to Google <span class="id">LOG 27 Nov</span></h4><dl>
+<dt>Problem</dt><dd>The first lab PC run, reading from Planetary Computer (Microsoft storage), did not finish a single image in 10 minutes.</dd>
+<dt>Diagnosed</dt><dd>By measuring download speed from campus to several providers:
+<div class="tbl" style="margin:8px 0"><table><thead><tr><th>Destination</th><th class="num">Speed</th></tr></thead><tbody>
+<tr><td>Microsoft storage (Planetary Computer)</td><td class="num">0.27–0.45 MB/s, even with 32 parallel requests</td></tr>
+<tr><td>Amazon (Earth Search)</td><td class="num">0.07 MB/s</td></tr>
+<tr><td>Cloudflare</td><td class="num">12–18 MB/s</td></tr>
+<tr><td>Google storage</td><td class="num">7.5 MB/s</td></tr>
+<tr><td>Earth Engine <code>computePixels</code>, lab PC</td><td class="num">about 30 MB/s</td></tr></tbody></table></div>
+So the bottleneck was the route from campus to Microsoft and Amazon, not the lab PC.</dd>
+<dt>Solved by</dt><dd>Switching the image source to Earth Engine (your decision). Because the code already had a source interface (next card), this was a new class and one config line, not a rewrite.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip env">design</span> Two image sources behind one interface <span class="id">sources.py</span></h4><dl>
+<dt>Problem</dt><dd>Planetary Computer and Earth Engine name images differently, list them differently, read them differently, and handle the offset differently. The rest of the pipeline should not care.</dd>
+<dt>Solved by</dt><dd>Both classes offer the same four methods: <code>list_passes</code>, <code>load_passes</code>, <code>offset</code>, <code>read_pass</code>. <code>make(cfg, …)</code> picks one from <code>source:</code> in the config. Nothing else in the code mentions either provider. In Python this is "duck typing": no shared base class is needed, only the same method names. The test's <code>FakeSource</code> uses the same trick to run the pipeline with no network at all.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip env">network</span> The lab PC reaches the internet only through a proxy <span class="id">proxy.sh</span></h4><dl>
+<dt>Problem</dt><dd>Direct connections from the lab PC fail. The university proxy is <code>172.30.10.10:3128</code>.</dd>
+<dt>Solved by</dt><dd><code>~/agrimon/proxy.sh</code> exports <code>http_proxy</code>, <code>https_proxy</code> and their upper-case forms (different libraries read different spellings) and excludes localhost. Every command starts with <code>source proxy.sh</code>. Nothing was changed system-wide; there is no admin access.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip env">machine</span> Keep running after you log out <span class="id">runbook</span></h4><dl>
+<dt>Problem</dt><dd>A program started in an SSH session normally dies when the session closes. The usual tool for this, <code>tmux</code>, is not installed, and there is no sudo to install it.</dd>
+<dt>Solved by</dt><dd><code>setsid nohup python -m agrimon.extract &gt; full_run.out 2&gt;&amp;1 &lt; /dev/null &amp;</code>. Each part:
+<ul><li><code>setsid</code> starts a new session, detached from the terminal;</li>
+<li><code>nohup</code> ignores the hang-up signal;</li>
+<li>output goes to a file;</li>
+<li><code>&lt; /dev/null</code> means it never waits for keyboard input;</li>
+<li><code>&amp;</code> runs it in the background.</li></ul></dd></dl></div>
+
+<div class="prob"><h4><span class="chip env">machine</span> PROJ database not found under nohup <span class="id">config.py · fix_proj</span></h4><dl>
+<dt>Problem</dt><dd>rasterio and pyproj need PROJ's database of coordinate systems. The code found it through <code>$CONDA_PREFIX</code>, which only exists when the environment has been "activated". A background run started with the environment's Python directly has no such variable.</dd>
+<dt>Solved by</dt><dd>Fall back to <code>sys.prefix</code>, the folder of the Python actually running, which is the environment either way. It must run before rasterio is imported, which is why <code>extract.py</code> calls <code>config.fix_proj()</code> between its imports (and why those imports carry <code># noqa: E402</code>, telling the linter this order is deliberate).</dd></dl></div>
+
+<div class="prob"><h4><span class="chip env">machine</span> Same environment on two machines <span class="id">environment-spikes.lock.txt</span></h4><dl>
+<dt>Problem</dt><dd>"Install pandas" gives a different version next month. Code that works on the laptop can then fail on the lab PC.</dd>
+<dt>Solved by</dt><dd>An explicit lock file listing the exact build of all 440 packages. <code>mamba create --file</code> rebuilds the identical environment. The 7 tests were run on the lab PC before the real run.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip env">access</span> Earth Engine login on a shared machine <span class="id">~/.config/earthengine</span></h4><dl>
+<dt>Problem</dt><dd>Earth Engine needs your Google login. The lab PC has no browser to sign in with.</dd>
+<dt>Solved by</dt><dd>The credentials file was copied from the laptop (permissions 600: only your user can read it). It is still there. Anyone with your lab PC account can use your Earth Engine access until it is deleted. Earth Engine is licensed for noncommercial use, which covers university work but not the future startup.</dd></dl></div>
+</div>
+
+<!-- ============================================================ 13 OBS -->
+<section class="prose">
+<h2 id="watch"><span class="n">13</span>Problems: watching a run you cannot see</h2>
+</section>
+<div class="probs">
+
+<div class="prob"><h4><span class="chip obs">logging</span> Records that outlive the terminal <span class="id">extract.py</span></h4><dl>
+<dt>Solved by</dt><dd>Three records:
+<ul><li><code>extract.log</code> holds every event with a timestamp; the logger writes to the file and the screen at once.</li>
+<li><code>runs.csv</code> has one line per finished image: rows, seconds, MB received, file size.</li>
+<li><code>failures.csv</code> has one line per failed image.</li></ul>
+CSV lines are appended, with the header written only when the file is new.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip obs">measuring</span> Download per image is overcounted <span class="id">extract.py · net_bytes</span></h4><dl>
+<dt>Problem</dt><dd>The download size is read from the machine's network counter (<code>/proc/net/dev</code>) before and after each image. With two images running at once, each one's figure includes the other's traffic.</dd>
+<dt>Handled by</dt><dd>Documented in the function. Use <code>mb_received</code> only for rough comparisons; summing it overcounts.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip obs">progress</span> A progress screen that cannot disturb the run <span class="id">progress.py</span></h4><dl>
+<dt>Problem</dt><dd>You wanted a loading screen. Adding it inside the running program would have meant restarting the run.</dd>
+<dt>Solved by</dt><dd>A separate program that only reads: it counts finished files, reads <code>runs.csv</code>, and never writes into the output folder. Starting or closing it does nothing to the run. <code>\033[2J\033[H</code> is the terminal code for "clear the screen, cursor to the top".</dd>
+<dt>Small problems</dt><dd>
+<ul>
+<li><strong>The total isn't known up front:</strong> a tile-year's image list exists only once the run reaches it. The screen asks Earth Engine once for the missing counts and caches them in <code>~/.cache/agrimon</code>.</li>
+<li><strong>Not every image costs the same:</strong> an image of 15RXP has 11 times the pixels of one of 15RWP. Progress and the ETA are therefore weighted by pixels per tile, not by number of images.</li>
+<li><strong>Speed changes during the run:</strong> the ETA uses the speed over the last 15 minutes only.</li>
+<li><strong>"Is it running?"</strong> <code>pgrep -f agrimon.extract</code> also matched the shell that ran the check, because its own command line contained the text. The screen now reads each process's exact argument list from <code>/proc/&lt;pid&gt;/cmdline</code> and checks for <code>python … -m agrimon.extract</code>.</li>
+</ul></dd>
+<dt>Gap found</dt><dd>The "Retries" figure on the screen counts only our own retry messages. The 22 retries made by the Earth Engine client log a different message, so the screen showed 0. Worth fixing before the next long run.</dd></dl></div>
+</div>
+
+<!-- ============================================================ 14 PYTHON -->
+<section class="prose">
+<h2 id="python"><span class="n">14</span>Problems: Python, NumPy and pandas themselves</h2>
+<p>These are the "constraints of the language" kind: things you only meet when you write the line.</p>
+</section>
+<div class="probs">
+
+<div class="prob"><h4><span class="chip py">python</span> Integer ceiling without floats</h4><dl>
+<dt>Problem</dt><dd>Python has <code>//</code> for floor division but no integer ceiling operator. <code>math.ceil(a / b)</code> goes through floats, and on arrays you want to stay in integers.</dd>
+<dt>Solved by</dt><dd><code>-(a // -b)</code>. Floor division rounds towards minus infinity, so dividing by −b and negating gives the ceiling. Example: a = 25, b = 10 → 25 // −10 = −3 → 3. Used for the far edges of boxes and for halving window sizes (<code>-(-win.width // 2)</code>).</dd></dl></div>
+
+<div class="prob"><h4><span class="chip py">numpy</span> Two numbers into one grouping key</h4><dl>
+<dt>Problem</dt><dd>Pixels must be grouped by (chunk row, chunk column): two numbers.</dd>
+<dt>Solved by</dt><dd><code>(rows // 1024) * 100 + cols // 1024</code>. A tile has 11 chunks per side (0–10), so multiplying the row part by 100 can never collide with the column part. One integer per pixel then goes into <code>np.unique</code>.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip py">pandas</span> Eight year columns into eight rows</h4><dl>
+<dt>Problem</dt><dd>CSB has the crop of each year side by side (<code>CDL2018</code> … <code>CDL2025</code>). A training example is one field in one year.</dd>
+<dt>Solved by</dt><dd><code>label_table</code> builds one small frame per year and concatenates them (the "wide to long" reshape; <code>pandas.melt</code> does the same in one call). Codes are mapped to classes with a dictionary built from the config, and any code not listed becomes "other" (<code>.map(lut).fillna("other")</code>).</dd></dl></div>
+
+<div class="prob"><h4><span class="chip py">pandas</span> Several counts per field in one pass</h4><dl>
+<dt>Solved by</dt><dd>Named aggregation, which states the output column, the input column and the function in one place:
+<pre><code>pf.groupby("field_id").agg(pixel_count=("valid", "size"), valid_pixel_count=("valid", "sum"),
+                           clear_pixel_count=("clear", "sum"))</code></pre>
+Summing a column of True/False counts the Trues.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip py">python</span> Settings that inherit <span class="id">config.py</span></h4><dl>
+<dt>Problem</dt><dd>The sample run needs the same settings as the full run, except the output folder, the years and the field list. Copying the file means two copies that drift apart.</dd>
+<dt>Solved by</dt><dd><code>base: extraction.yaml</code> at the top of the sample config. <code>_read</code> loads the base first, then lets the child's keys override. It calls itself, so a base can have its own base (the first version handled only one level). Paths are made absolute against the repository root (<code>Path(__file__).resolve().parents[2]</code>), so commands work from any folder.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip py">python</span> Import only what is used</h4><dl>
+<dt>Problem</dt><dd>Someone using the Planetary Computer source should not need the Earth Engine package installed, nor log in to Earth Engine.</dd>
+<dt>Solved by</dt><dd><code>import ee</code> sits inside <code>EarthEngine.__init__</code>, so it runs only when that source is chosen.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip py">pandas</span> Dates from two sources <span class="id">sources.py · passes.py</span></h4><dl>
+<dt>Problem</dt><dd>STAC gives a time-zone-aware timestamp; Earth Engine gives milliseconds since 1970. The <code>passes</code> table needs one plain date.</dd>
+<dt>Solved by</dt><dd><code>pd.Timestamp(t).tz_localize(None).normalize()</code> for STAC, and <code>pd.to_datetime(t, unit="ms").dt.normalize()</code> for Earth Engine. <code>normalize</code> sets the time to midnight, leaving only the date.</dd></dl></div>
+
+<div class="prob"><h4><span class="chip py">python</span> Iterating rows without losing speed</h4><dl>
+<dt>Solved by</dt><dd><code>itertuples()</code> gives each row as a light named tuple (<code>row.pass_id</code>, <code>row.tile_group</code>). It is much faster than <code>iterrows()</code>, and fine for 2,908 images. For 9 million pixels, every operation is a whole-array NumPy call instead.</dd></dl></div>
+</div>
+
+<!-- ============================================================ 15 TESTS -->
+<section class="prose">
+<h2 id="tests"><span class="n">15</span>How it was tested</h2>
+<h3>Unit tests (7, in <code>tests/test_pipeline.py</code>, no network)</h3>
+<p>Each one checks a rule where a mistake would silently corrupt data, using a case small enough to work out by hand.</p>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>Test</th><th>The hand-worked case</th><th>Catches</th></tr></thead>
+<tbody>
+<tr><td>pixel-centre rule and edge distance</td><td>A 40 m square on the grid covers exactly 4 × 4 = 16 pixels; 12 centres are 5 m from the edge, 4 are 15 m</td><td>wrong rule, off-by-one rows, wrong distances</td></tr>
+<tr><td>shifted square</td><td>The same square moved by 4 m still holds 16 pixel centres</td><td>"touches" counted instead of "centre inside"</td></tr>
+<tr><td>classes</td><td>45 → sugarcane, 5 → soybeans, 190 → other</td><td>unmapped codes becoming empty values</td></tr>
+<tr><td>dedupe</td><td>Two processings of one date keep the newer; Earth Engine names with N-parts also collapse</td><td>duplicate dates</td></tr>
+<tr><td>offset and int16</td><td><code>[0, 999, 1500, 65535]</code> − 1000 → <code>[-1000, -1, 500, 32767]</code></td><td>wrap-around overflow</td></tr>
+<tr><td>chunk plan</td><td>Five pixels spread across a tile: each in exactly one window, all windows even, the corner pixel gets a 2 × 2 window</td><td>lost or doubled pixels, 20 m misalignment</td></tr>
+<tr><td>extract_pass with a fake source</td><td>Four pixels sharing two 20 m cloud pixels: one clear, one no-data</td><td>20 m lookup, no-data rows stored, wrong counts</td></tr>
+</tbody></table></div>
+<section class="prose">
+<h3>End-to-end checks on real data</h3>
+<ul>
+  <li><strong>8-field sample run:</strong> one field per tile and crop, 2018 and 2024, through the real pipeline. Inspected table by table in <code>pipeline_sample.ipynb</code>, including rebuilding a picture of one image from the pixel rows.</li>
+  <li><strong>Equal to an independent script:</strong> for 15RWP 2024, the pipeline's 159,579 rows matched the earlier test script (S04) exactly, in all 10 bands and SCL.</li>
+  <li><strong>Two sources agree:</strong> Earth Engine against Planetary Computer, same 8 fields. Where both had the same processing of a date (81 dates), 99.2 % of rows were identical; every other row was a dark pixel clamped to 0 by Earth Engine. 313 dates differed because Earth Engine holds another processing.</li>
+  <li><strong>Timing run on the lab PC:</strong> 15RWP 2024 took 2.7 minutes (138 images, 28.8 M rows) before the full run was started.</li>
+</ul>
+</section>
+
+<!-- ============================================================ 16 RESULT -->
+<section class="prose">
+<h2 id="result"><span class="n">16</span>What the run produced</h2>
+<p>Started 27 November 02:04, finished 05:20. 2,908 images, 0 failures, 22 server retries (all recovered).</p>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>Tile</th><th class="num">Fields</th><th class="num">Pixels</th><th class="num">Images / year</th><th class="num">Rows / year</th><th class="num">GB / year</th><th class="num">s / image</th></tr></thead>
+<tbody>
+<tr><td><code>15RWP</code></td><td class="num">695</td><td class="num">457,386</td><td class="num">138–166</td><td class="num">29–36 M</td><td class="num">0.58–0.75</td><td class="num">2.2–2.5</td></tr>
+<tr><td><code>15RXP</code></td><td class="num">7,332</td><td class="num">5,105,428</td><td class="num">65–80</td><td class="num">322–406 M</td><td class="num">6.35–8.23</td><td class="num">13.7–18.8</td></tr>
+<tr><td><code>15RXQ</code></td><td class="num">3,183</td><td class="num">3,592,619</td><td class="num">138–168</td><td class="num">234–280 M</td><td class="num">4.64–5.67</td><td class="num">8.5–11.9</td></tr>
+<tr><td><strong>All</strong></td><td class="num"><strong>11,210</strong></td><td class="num"><strong>9,155,433</strong></td><td class="num">2,908 total</td><td class="num"><strong>5,193,065,026</strong></td><td class="num"><strong>104.7</strong></td><td class="num"></td></tr>
+</tbody></table></div>
+<section class="prose">
+<ul>
+  <li><strong>Field size:</strong> 86 to 55,735 pixels, median 481 (about 4.8 ha).</li>
+  <li><strong>Edge distance:</strong> median 35 m; 68.5 % of pixels are at least 20 m inside their field.</li>
+  <li><strong>Clouds (15RWP 2024):</strong> across 43,784 field-image rows, the median field was 65 % clear; 52 % of rows were at least half clear.</li>
+  <li><strong>Satellites:</strong> Sentinel-2B 1,401 images, 2A 1,335, 2C 172. 2C appears from December 2024 (5 images) and has 167 in 2025, when 2A drops to 85.</li>
+  <li><strong>Storage:</strong> 20.1 bytes per row; Snappy compression, one row group per file.</li>
+  <li><strong>Time:</strong> 3 h 16 min, against an earlier estimate of about 7 h (from the timing run) and about 29–37 h (from the Planetary Computer plan).</li>
+</ul>
+<div class="note"><p>These are counts and summaries. The content has not been checked beyond them yet: label purity, per-class cloud shares and sanity plots on the full data are the next step.</p></div>
+</section>
+
+<!-- ============================================================ 17 CHANGED -->
+<section class="prose">
+<h2 id="changed"><span class="n">17</span>What changed from the earlier plan</h2>
+<p>The two earlier pages ("Data Pipeline" of 14 November and "Data Tables" of 15 November) showed the design before it was built. The ideas held; these details changed.</p>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>The plan said</th><th>What was built</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Keep a field on a date only if at least half its pixels are clear; never fetch the others</td><td>Every in-field pixel on every image is stored with its cloud class; <code>pass_fields</code> has <code>clear_share</code>, not <code>kept</code></td><td>Your decision, 15 Nov: decide at loading time</td></tr>
+<tr><td>Read the cloud layer first, then the bands only where needed</td><td>All layers read for every window</td><td>Follows from storing everything; one Earth Engine request returns all layers anyway</td></tr>
+<tr><td>Subtract 1,000 for images processed since 2022</td><td>Earth Engine source subtracts 0 (already done by the collection)</td><td>Source switched to Earth Engine, 27 Nov</td></tr>
+<tr><td>Five tables; the outline sits in <code>fields</code></td><td>Seven: <code>field_outlines</code> and <code>tiles</code> added</td><td>CSB has one outline per field for all years</td></tr>
+<tr><td>Band names <code>blue</code>, <code>red</code>, <code>nir</code> …</td><td>ESA codes <code>B02</code>, <code>B04</code>, <code>B08</code> …</td><td>The codes are what papers, Earth Engine and STAC use</td></tr>
+<tr><td><code>fields</code> holds <code>label_purity</code>, <code>inner_pixel_count</code>, <code>clear_date_count</code>, <code>split_block</code></td><td><code>pixel_count</code> and <code>pixels_20m_inside</code> only</td><td>Purity and splits are the next step; clear dates depend on loading choices</td></tr>
+<tr><td>Images from Planetary Computer, about 37 h of download</td><td>Earth Engine, 3 h 16 min</td><td>Campus link to Microsoft too slow (section 12)</td></tr>
+<tr><td>About 1,700 images, 6 M <code>pass_fields</code> rows, about 2 bn <code>pixel_store</code> rows</td><td>2,908 images, 6.36 M, 5.19 bn</td><td>Second orbit in Earth Engine; all pixels stored, not only clear dates</td></tr>
+<tr><td>"Dates when a field was under half clear: not covered"</td><td>Covered</td><td>Everything is stored</td></tr>
+</tbody></table></div>
+
+<!-- ============================================================ 18 OPEN -->
+<section class="prose">
+<h2 id="open"><span class="n">18</span>Limits, open questions and what is next</h2>
+<h3>Known limits of this data</h3>
+<ul>
+  <li><strong>Dark pixels:</strong> negative reflectances are 0 (Earth Engine clamp).</li>
+  <li><strong>Haze:</strong> SCL misses some of it. The sample's NDVI curves of "clear" pixels still dip on some dates. A model or the loader will need to cope, for example with a median over neighbouring dates.</li>
+  <li><strong>Labels:</strong> they are CDL's, not ground truth. Their quality is unknown until label purity is computed.</li>
+  <li><strong>Not yet investigated:</strong>
+    <ul><li>the five Sentinel-2C images of December 2024 with processing version 99.05;</li>
+    <li>the value of R026 images that do cover fields.</li></ul></li>
+</ul>
+<h3>Next: the loader</h3>
+<p>The loader turns the stored data into what models need. All the choices that were deferred live here:</p>
+<ol>
+  <li><strong>Filter:</strong> clear classes, edge distance, minimum clear share, label purity.</li>
+  <li><strong>Join:</strong> pixels → fields → labels.</li>
+  <li><strong>Shape:</strong> field statistics per date (Random Forest, LightGBM), field-mean series (TempCNN), or pixel sets (PSE-TAE).</li>
+</ol>
+<p>DuckDB is planned because it queries the Parquet files in place without loading 105 GB into memory. Before it: label purity from CDL, spatial blocks and splits. After it: the four models of the plan (H-04).</p>
+</section>
+
+<!-- ============================================================ 19 FILES -->
+<section class="prose">
+<h2 id="files"><span class="n">19</span>Where everything is</h2>
+</section>
+<div class="tbl"><table>
+<thead><tr><th>What</th><th>Where</th></tr></thead>
+<tbody>
+<tr><td>Settings</td><td><code>configs/extraction.yaml</code>, <code>configs/extraction_sample.yaml</code></td></tr>
+<tr><td>Pipeline code</td><td><code>src/agrimon/</code>: <code>config</code>, <code>fields</code>, <code>tiles</code>, <code>pixel_index</code>, <code>passes</code>, <code>sources</code>, <code>extract</code>, <code>report</code>, <code>progress</code></td></tr>
+<tr><td>Tests</td><td><code>tests/test_pipeline.py</code> (<code>pytest -q</code>)</td></tr>
+<tr><td>The code in reading order</td><td><code>notebooks/walkthrough/pipeline_code.ipynb</code></td></tr>
+<tr><td>The tables on 8 real fields</td><td><code>notebooks/walkthrough/pipeline_sample.ipynb</code></td></tr>
+<tr><td>How to run it on the lab PC</td><td><code>docs/run_extraction_lab_pc.md</code></td></tr>
+<tr><td>The full data</td><td>lab PC <code>talha@172.30.33.30</code>: <code>~/agrimon/data/processed/v1</code></td></tr>
+<tr><td>Sample data (laptop)</td><td><code>data/processed/sample</code> (Planetary Computer), <code>data/processed/sample_ee</code> (Earth Engine)</td></tr>
+<tr><td>Decisions and numbers over time</td><td><code>docs/LOG.md</code>, <code>docs/STATUS.md</code>, <code>docs/design/hypothesis_register.md</code></td></tr>
+</tbody></table></div>
+<p class="small prose">Written 27 November 2026 from the code at commit <code>72e3611</code> on branch <code>build/preprocessing</code> and the finished run on the lab PC.</p>
+
+</main>
+</div>
+
+<script>
+// Draw the pixel-centre dots for the grid figure: test each 10 m cell centre against the polygon.
+(function () {
+  var g = document.getElementById('dots'); if (!g) return;
+  var P = [[40,34],[250,20],[286,150],[230,236],[60,222],[22,120]];
+  function inside(x, y) {
+    var c = false;
+    for (var i = 0, j = P.length - 1; i < P.length; j = i++) {
+      var xi = P[i][0], yi = P[i][1], xj = P[j][0], yj = P[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+    }
+    return c;
+  }
+  var ns = 'http://www.w3.org/2000/svg', s = 26;
+  for (var r = 0; r < 10; r++) for (var col = 0; col < 12; col++) {
+    var x = col * s + s / 2, y = r * s + s / 2, el = document.createElementNS(ns, 'circle');
+    el.setAttribute('cx', x); el.setAttribute('cy', y);
+    if (inside(x, y)) { el.setAttribute('r', 4.5); el.setAttribute('class', 'dot-in'); }
+    else { el.setAttribute('r', 3.5); el.setAttribute('class', 'dot-out'); }
+    g.appendChild(el);
+  }
+})();
+</script>

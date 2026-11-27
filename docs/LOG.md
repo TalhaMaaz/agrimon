@@ -115,3 +115,9 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Log noise, not errors:** about 5,000 "connection pool is full" warnings (16 threads share a pool of 10 connections; connections are discarded and reopened, no data lost). Worth fixing by sizing the pool to `threads` if the run is ever repeated.
 - **Not yet checked:** the content of the stored data beyond counts (label purity, clear-pixel shares per class, sanity plots). Data stays on the lab PC under `~/agrimon/data/processed/v1`; nothing committed.
 - **Next:** label purity from CDL, the DuckDB loader, sanity checks, spatial blocks and splits.
+
+## 2026-11-27 · pipeline handbook
+
+- **Request (user):** one up-to-date document merging the earlier "Data Pipeline" and "Data Tables" pages, covering every table, the schema and why, and every problem solved while building the pipeline.
+- **Done:** `docs/learning/pipeline_handbook.html` (also published as a private artifact). Numbers taken from the finished tables on the lab PC.
+- **New observations while writing it:** 1,194 of 2,908 images hold no field pixel (mostly orbit R026); read windows cover 12 % of tile 15RXP per image, about a third of each window is field pixels; 42 fields have no pixel 20 m inside; the 5 images with processing version 99.05 are all Sentinel-2C, 10 and 13 Dec 2024 (not investigated); the progress screen's retry count misses the Earth Engine client's own 22 retries.
