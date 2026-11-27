@@ -8,9 +8,9 @@ tags: [status]
 
 Updated 2026-11-27 · laptop (Photon)
 
-- **Now:** full extraction running on the lab PC (`talha@172.30.33.30`, started 2026-11-27 02:07, estimate about 7 h, about 95 GB), image source Earth Engine. Progress: `python -m agrimon.report` there.
-- **Done last:** mid-semester presentation given; user reported on 2026-11-12 that it went well. Data checks S01 and S02 passed earlier.
-- **Next:** check the finished run (report, failures, sizes); then label purity, spatial blocks, splits, sanity checks, loader.
+- **Now:** full extraction finished on the lab PC (2026-11-27, 3 h 16 min, 2,908 images, 0 failures). Data: `~/agrimon/data/processed/v1` on `talha@172.30.33.30`, about 5.19 billion rows, 104.7 GB.
+- **Done last:** model ladder for Module A decided (H-04, provisional); code notebook `notebooks/walkthrough/pipeline_code.ipynb`.
+- **Next:** label purity from CDL, DuckDB loader, sanity checks, spatial blocks and splits.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `build/preprocessing`.
 
@@ -21,8 +21,10 @@ Updated 2026-11-27 · laptop (Photon)
 - Code licence (MIT or Apache-2.0), needed before the first code milestone.
 - Confirm that the company's 8 lakh digitised acres include JDW's 4.5 lakh (speaker notes, slide 8).
 
-## Disk (2026-11-06)
+## Disk
 
-`data/raw/csb` 3.76 GB zip + 5.4 GB unzipped; `data/raw/cdl` 2.06 GB zip + 7.9 GB unzipped; `data/interim` under 0.2 GB; conda environment 2.3 GB.
+Lab PC (2026-11-27): `data/processed/v1` 104.7 GB; 748 GB free.
+
+Laptop (2026-11-06): `data/raw/csb` 3.76 GB zip + 5.4 GB unzipped; `data/raw/cdl` 2.06 GB zip + 7.9 GB unzipped; `data/interim` under 0.2 GB; conda environment 2.3 GB.
 
 Previous, longer STATUS: [archive/kit-v1/STATUS_v1.md](archive/kit-v1/STATUS_v1.md).

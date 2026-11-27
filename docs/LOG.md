@@ -106,3 +106,12 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Read:** Pelletier et al. 2019 and Garnot et al. 2020 (full text, `papers/`), BreizhCrops (Russwurm et al. 2020, results table via ar5iv), web search on LightGBM/XGBoost for Sentinel-2 crop types.
 - **Decision (Claude, on the user's request):** Random Forest + LightGBM on approach A (baselines), TempCNN on field-mean series (first deep model), PSE-TAE on pixel sets (main model); macro and per-class F1 reported. H-04 revised to provisional with the numbers.
 - **Correction:** `literature_round2.md` misread Garnot's 48.9 mIoU as a plain mean+std baseline; it is MS+TAE (deep). Random Forest on mean+std is 32.5 mIoU. Fixed.
+
+## 2026-11-27 · full extraction finished on the lab PC
+
+- **Result:** all 2,908 Earth Engine images for 3 tiles (15RWP, 15RXP, 15RXQ), 2018 to 2025, done. 0 failures; 22 Earth Engine 503 replies, all recovered by the client's own retry. Ran 02:04 to 05:20 (about 3 h 16 min), well under the 7 h estimate.
+- **Size:** about 5.19 billion rows (`pixel_store`), 104.7 GB on disk (98 GiB by `du`); lab PC disk 748 GB still free. 11,210 fields, 9,155,433 in-field pixels, 0 fields without a pixel.
+- **Per tile (rows per year, roughly):** 15RWP about 29 to 36 M (138 to 166 images/year); 15RXP about 320 to 406 M (65 to 80 images/year; one orbit only); 15RXQ about 234 to 280 M (138 to 168 images/year). 2025 has the most images in every tile.
+- **Log noise, not errors:** about 5,000 "connection pool is full" warnings (16 threads share a pool of 10 connections; connections are discarded and reopened, no data lost). Worth fixing by sizing the pool to `threads` if the run is ever repeated.
+- **Not yet checked:** the content of the stored data beyond counts (label purity, clear-pixel shares per class, sanity plots). Data stays on the lab PC under `~/agrimon/data/processed/v1`; nothing committed.
+- **Next:** label purity from CDL, the DuckDB loader, sanity checks, spatial blocks and splits.
