@@ -142,3 +142,8 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - 2024 has unusual pasture and other counts.
 - **Open:** the user's decisions on multi-class or binary, the cut-offs, pixel Random Forest and protocol approval; whether annual NASS parish acreage exists (needs a Quick Stats key); the Di Tommaso licence; reading Roberts, Karasiak and Olofsson in full.
 - **Next:** on approval, label purity from Earth Engine CDL, then blocks and folds, the loader, and E1.
+- **Later the same day:**
+  - The user chose to keep working in this one chat until the end of the semester.
+  - The chat has been summarised three times (2026-11-14, 2026-11-26, 2026-12-12), so explanations that existed only in the chat were saved from the transcript:
+    - [project_explained.md](learning/project_explained.md): the current start-to-finish explanation, with the papers behind each choice;
+    - [chat_answers.md](learning/chat_answers.md): 16 earlier answers, word for word, each with a "Status now" note on what has changed since. Topics: tool list, build order, roadmap, Earth Engine models, the model choice, tiles, the worked 481-column example, why 105 GB, data size per model, the declined extra baselines, the gap analysis.
