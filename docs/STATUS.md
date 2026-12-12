@@ -6,13 +6,13 @@ tags: [status]
 
 # STATUS
 
-Updated 2026-11-27 · laptop (Photon)
+Updated 2026-12-12 · laptop (Photon)
 
-- **Now:** full extraction finished on the lab PC (2026-11-27, 3 h 16 min, 2,908 images, 0 failures). Data: `~/agrimon/data/processed/v1` on `talha@172.30.33.30`, about 5.19 billion rows, 104.7 GB.
-- **Done last:** model ladder for Module A decided (H-04, provisional); code notebook `notebooks/walkthrough/pipeline_code.ipynb`.
-- **Next:** label purity from CDL, DuckDB loader, sanity checks, spatial blocks and splits.
+- **Now:** baseline experiment protocol drafted ([design/experiment_protocol.md](design/experiment_protocol.md)), waiting for the user's approval and decisions (multi-class or binary, cut-offs, pixel Random Forest). This semester: baselines only.
+- **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
+- **Next:** label purity from Earth Engine CDL, then blocks and folds (10 km), the loader, and experiment E1.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
-- **Branch:** `build/preprocessing`.
+- **Branch:** `build/training-data` (from `build/preprocessing`, which has no PR yet).
 
 ## Open decisions (user)
 

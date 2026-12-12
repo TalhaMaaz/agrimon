@@ -121,3 +121,24 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Request (user):** one up-to-date document merging the earlier "Data Pipeline" and "Data Tables" pages, covering every table, the schema and why, and every problem solved while building the pipeline.
 - **Done:** `docs/learning/pipeline_handbook.html` (also published as a private artifact). Numbers taken from the finished tables on the lab PC.
 - **New observations while writing it:** 1,194 of 2,908 images hold no field pixel (mostly orbit R026); read windows cover 12 % of tile 15RXP per image, about a third of each window is field pixels; 42 fields have no pixel 20 m inside; the 5 images with processing version 99.05 are all Sentinel-2C, 10 and 13 Dec 2024 (not investigated); the progress screen's retry count misses the Earth Engine client's own 22 retries.
+
+## 2026-12-12 · literature round 3 and the baseline experiment protocol
+
+- **Decisions (user):** this semester delivers baselines only; deep models come after. Baseline set: majority class, phenology rule, logistic regression, Random Forest, LightGBM, optional pixel Random Forest with a field vote. "Last year's label" was proposed and declined. The user asked for a literature check of the experiment design before any build.
+- **Done:** [literature_round3.md](research/literature_round3.md), covering spatial validation, accuracy assessment, label noise, sugarcane and calibration (all citations checked; most read at abstract level only, which is marked). [experiment_protocol.md](design/experiment_protocol.md): research questions RQ1–RQ9, cleaning C1–C8, 10 km block folds, experiments E1–E8. H-03, H-04 and H-24 updated. New branch `build/training-data`.
+- **Problems found in the earlier plan and fixed in the protocol:**
+  - purity filtering of the test set would flatter scores, so tests are reported on all, clean, and by purity band;
+  - coverage is now reported;
+  - fold-to-fold uncertainty with a block bootstrap replaces seeds on a single split;
+  - an independent check against NASS and Di Tommaso was added;
+  - calibration (R-F-02) was added;
+  - error analysis was added.
+- **Data facts (lab PC):**
+  - Earth Engine has CDL for 1997–2025.
+  - 61.7 % of field-years keep last year's class.
+  - Classes differ by parish: corn 11 field-years in Iberia against 1,609 in Pointe Coupee, which limits the parish swap.
+  - Label similarity falls from 0.65 (< 0.5 km) to about 0.50 from 7.5 km, so 10 km blocks were chosen (43 blocks).
+  - Median clear dates per field-year are 30–43 (lowest 2023); none has fewer than 10.
+  - 2024 has unusual pasture and other counts.
+- **Open:** the user's decisions on multi-class or binary, the cut-offs, pixel Random Forest and protocol approval; whether annual NASS parish acreage exists (needs a Quick Stats key); the Di Tommaso licence; reading Roberts, Karasiak and Olofsson in full.
+- **Next:** on approval, label purity from Earth Engine CDL, then blocks and folds, the loader, and E1.

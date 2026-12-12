@@ -1,0 +1,193 @@
+---
+type: design
+status: draft (awaiting user approval)
+tags: [module-a, experiments, protocol, baselines]
+---
+
+# Module A experiment protocol: baselines (semester 1)
+
+Draft 2026-12-12. It defines what the baseline experiments test, on which data, how they are scored, and what would count as an answer. It is written before any model is trained, so the results cannot shape the questions. Evidence for each choice is in [literature round 3](../research/literature_round3.md). Deep models come after this semester and get their own section later; they will use the same data, splits and metrics.
+
+Items marked **(decide)** need the user's decision. Items marked **(provisional)** are proposals to be confirmed by a check described in the text.
+
+## 1. Research questions
+
+| ID | Question | Answered by |
+|---|---|---|
+| RQ1 | How well can open Sentinel-2 time series classify crop type, and sugarcane in particular, on Louisiana fields, compared with no-skill and rule-based floors? | E1 |
+| RQ2 | How much do the model families differ (rule, linear, Random Forest, boosted trees)? Are the differences larger than the uncertainty? | E1 |
+| RQ3 | Does performance hold in years the model has not seen? | E2 |
+| RQ4 | Does it hold in a region the model has not seen (parish to parish)? This is the rehearsal for Stage 2. | E3 |
+| RQ5 | How much would a random (non-spatial) split overstate performance on this data? | E4 |
+| RQ6 | Are the predicted confidence values trustworthy (R-F-02)? | E5 |
+| RQ7 | Do the predictions agree with sources independent of CDL? | E6 |
+| RQ8 | Where and why does the model fail? | E7 |
+| RQ9 | Do the conclusions depend on the cleaning choices? | E8 |
+
+## 2. Data
+
+**Source:** extraction v1 on the lab PC, `~/agrimon/data/processed/v1`: 11,210 fields, 89,680 field-years (2018–2025), 5.19 billion pixel rows. Details are in the [pipeline handbook](../learning/pipeline_handbook.html).
+
+**Classes (decide, recommended: multi-class):** train on 8 classes (sugarcane, soybeans, fallow, pasture, aquaculture, corn, rice, other). Report the 8-class results and cane vs non-cane, made by merging the 7 non-cane predictions. The alternative is to train cane vs non-cane only.
+
+**Season:** a label covers one calendar year, January–December. In Louisiana, cane is planted in August–September and harvested from about October to early January (literature round 3, section 4), so the calendar window holds the growth and most of the harvest. This is a stated assumption (H-20), not tested this semester.
+
+### 2.1 Cleaning (training data)
+
+Applied in the loader, in this order. Each step records how many field-years it removes, per class.
+
+| # | Step | Rule | Status |
+|---|---|---|---|
+| C1 | Label purity | share of the field's pixels whose CDL code (Earth Engine `USDA/NASS/CDL`, the field's year) equals its label; drop below the cut-off | cut-off **(decide)**, set from per-class plots |
+| C2 | Crop-sequence flag | flag implausible histories (e.g. cane, then rice, then cane); count them, then decide | after the counts are seen |
+| C3 | Edge | keep pixels at least 20 m inside the field; fields with no such pixel fall back to 10 m (42 fields) | **(decide)**, recommended 20 m |
+| C4 | Clouds | keep pixels with SCL 4–7 | fixed |
+| C5 | Impossible values | drop pixels with any band ≤ 0 or > 10,000 | fixed |
+| C6 | Mostly cloudy dates | drop a field's date if its clear share is below the minimum | minimum **(decide)**, start 0.5 |
+| C7 | Odd images | inspect the 5 Sentinel-2C images with processing version 99.05; drop them if abnormal | check |
+| C8 | Too few real observations | drop field-years with too few 10-day slots holding a real observation | threshold set from data; currently no field-year has fewer than 10 clear dates |
+
+**Training** uses cleaned field-years only. **Testing** is reported three ways (section 5.3), because removing hard fields from the test set would flatter the score.
+
+### 2.2 Features (approach A)
+
+Per field-year:
+- For each date, the median of each band over the field's clean pixels, plus NDVI, NDWI and one red-edge index (13 numbers).
+- These go onto 37 ten-day slots (slot 37 is 5–6 days). A slot with several dates takes their median; empty slots are filled by straight-line interpolation between the nearest real slots, or by the nearest real slot at the start or end of the year.
+- A count of real slots is kept for C8 and for error analysis.
+
+That gives 481 feature columns. The table has at most 89,680 rows, about 173 MB as float32.
+
+**Phenology features** for the rule baseline, computed from the slot NDVI:
+- the number of slots with NDVI above 0.6;
+- the slot of peak NDVI and the peak value;
+- the first slot of green-up;
+- the last slot before the drop.
+
+## 3. Splits
+
+### 3.1 Spatial blocks (provisional: 10 km)
+
+A square grid in UTM metres; each field takes the block its centroid falls in. All 8 years of a field share its block.
+
+Evidence for the size:
+- **Label similarity falls with distance and levels off from about 7.5 km** (literature round 3, section 6). A 10 km block puts most near neighbours of a field in the same block.
+- **10 km gives 43 blocks with fields.** That is enough for 5 folds of about 8–9 blocks each.
+- **Rare classes are spread across many 10 km blocks** (rice in 19, corn in 15 in 2023), so every fold can contain them.
+
+Check before fixing it: once features exist, measure how similarity of the features (not the labels) falls with distance. If it reaches clearly beyond 10 km, use 20 km blocks (17 blocks) or a gap between training and test blocks. E8 also compares 5 km and 10 km blocks.
+
+### 3.2 Folds
+
+- **Outer:** 5 folds of blocks, assigned so each fold has a similar share of every class. A greedy search over block assignments with a fixed seed; the assignment is saved and reused by every model, so all models see identical folds.
+- **Inner (tuning):** within the 4 training folds, one fold of blocks is held out for tuning and for LightGBM's early stopping. The outer test fold is never used for any choice.
+
+## 4. Models (baselines)
+
+All models get the same rows and the same folds.
+
+| Model | Input | Settings |
+|---|---|---|
+| Majority class | none | always predicts the most frequent training class |
+| Phenology rule | 5 phenology features | a decision tree of depth at most 3: a readable rule, fitted on training data |
+| Logistic regression | 481 features, standardised on training data | L2 penalty, balanced class weights; regularisation strength tuned |
+| Random Forest | 481 features | 500 trees, √features per split, balanced class weights; leaf size and depth tuned |
+| LightGBM | 481 features | balanced class weights; leaves, learning rate and minimum leaf data tuned; early stopping on the inner fold |
+| Pixel Random Forest with a field vote (decide, optional) | 20 sampled clean pixels per field-year, 481 features each | Random Forest as above; the field's prediction is the majority vote of its pixels |
+
+**Tuning budget:** the same for every tuned model, 20 random configurations scored by inner-fold macro F1.
+
+**Seeds:** fixed and recorded.
+
+**"Last year's label"** was considered as an extra floor and left out by the user's choice (2026-12-12). E7 reports changed and unchanged field-years separately, which shows much of the same thing.
+
+## 5. Scoring
+
+### 5.1 Metrics
+
+| Metric | Why |
+|---|---|
+| Macro F1 (8 classes) | **primary**: every class counts equally |
+| Per-class F1, precision, recall; confusion matrix | where the errors are |
+| Cane vs non-cane F1 | the product's headline (R-F-02) |
+| Overall accuracy, per field and area-weighted (by acres) | comparability with the literature; acres matter to mills (Olofsson et al. 2014) |
+| Coverage | share of field-years that receive a prediction after cleaning |
+
+### 5.2 Uncertainty and model comparison
+
+- **Each metric:** mean and spread over the 5 outer folds. A 95 % interval comes from a block bootstrap: resampling whole test blocks, 1,000 times, with a fixed seed.
+- **Comparing models:** take the paired difference in macro F1 on the same folds, with a block-bootstrap interval. A difference counts as real when the interval excludes 0. McNemar's test (Foody 2004) is reported only as a secondary check, because test fields are spatially correlated and the test assumes independence.
+
+### 5.3 What the test set contains
+
+| View | Test field-years | Purpose |
+|---|---|---|
+| All | every field-year in the test fold that has features | what a real map faces |
+| Clean | those passing purity C1 | comparable with literature that cleans its test set |
+| By purity band | all, split into purity bands (e.g. < 0.6, 0.6–0.8, ≥ 0.8) | how label mixing affects the score |
+
+## 6. Experiments
+
+| ID | Question | Design | Models | Answer looks like |
+|---|---|---|---|---|
+| **E1** | RQ1, RQ2 | 5-fold spatial block cross-validation, all years | all baselines | macro F1 and cane F1 with intervals; the order of models and whether the gaps are real |
+| **E2** | RQ3 | (a) **same fields, future years:** train 2018–2023 on all blocks, test 2024–2025 (the product case: a mill's own fields next season); (b) **new blocks and future years:** train 2018–2023 on 4 folds, test 2024–2025 on the held-out fold | Random Forest, LightGBM (+ logistic regression) | the drop from E1, if any. 2025 also adds Sentinel-2C dates, and 2024 has unusual pasture and other counts; both are noted. |
+| **E3** | RQ4 | train on Iberia, test on Pointe Coupee, and the reverse | Random Forest, LightGBM (+ logistic regression) | cane vs non-cane F1, plus per-class F1 only for classes with at least 100 training and 100 test field-years. Corn has 11 field-years in Iberia, so corn cannot be learned from Iberia; this is reported as a limit, not a failure. |
+| **E4** | RQ5 | the same Random Forest with a random field-year split, against E1's block split | Random Forest | the size of the overestimate on our data (Karasiak et al. 2022; Ploton et al. 2020) |
+| **E5** | RQ6 | reliability plot, Brier score and expected calibration error on the outer folds; if poorly calibrated, isotonic calibration fitted on the inner fold | Random Forest, LightGBM | whether "80 % sure" is right about 80 % of the time, before and after calibration |
+| **E6** | RQ7 | (a) predicted sugarcane acres per parish and year against NASS harvested acres (availability to verify; at least the 2022 Census of Agriculture); (b) agreement with the Di Tommaso et al. 2024 stable-sugarcane map 2019–2022 (licence to check) | best model | agreement with sources independent of CDL; still not ground truth |
+| **E7** | RQ8 | break E1 errors down by: class; field size; purity band; real-slot count; year (2023 cloudiest); tile; parish; changed against unchanged label from the year before; fields with only edge pixels | best model | a short list of failure types with counts |
+| **E8** | RQ9 | change one setting at a time: purity cut-off (lower and higher), edge distance (10, 20, 30 m), minimum clear share (0.3, 0.5, 0.7), block size (5 against 10 km) | Random Forest | whether E1's conclusions survive. Small changes mean the results do not hinge on one arbitrary number. |
+
+**Feature importance (part of E1):** permutation importance on the outer folds, grouped by month and by band, for Random Forest and LightGBM. It answers which months and bands carry the decision, and is a sanity check that cane is recognised by its long season.
+
+**Optional, if time:**
+- E9: early-season accuracy, using slots up to the end of June, August and October (Random Forest; related work Rußwurm et al. 2023).
+- The pixel Random Forest.
+
+## 7. Expected results, written down in advance
+
+These are guesses recorded so they can be checked honestly, not targets:
+1. Random Forest and LightGBM clearly beat logistic regression; all three beat the phenology rule, and it beats the majority class on macro F1.
+2. Cane vs non-cane F1 is high (the literature commonly reports over 0.8–0.9). Macro F1 is much lower, pulled down by rice, corn, pasture and other.
+3. E4's random split scores higher than E1's block split.
+4. E3's parish swap scores lower than E1, most of all for classes that are rare in the training parish.
+5. Random Forest probabilities are not well calibrated before calibration (Niculescu-Mizil & Caruana 2005).
+
+## 8. Reproducibility and reporting
+
+- **Recorded for every run:** a config file (data version, cleaning settings, fold file, model, settings, seed), the git commit, and the results appended to a results table. Experiment tracking with MLflow is optional.
+- **Saved artefacts (local, never committed):** the fold assignment, the cleaned feature table (with its loader version), and the per-field predictions with probabilities, which the map (R-F-03) and E5–E7 need.
+- **The thesis tables:**
+  - E1 results with intervals;
+  - the removal table from cleaning;
+  - E2–E4 against E1;
+  - the calibration plot;
+  - the E7 failure types;
+  - the E8 sensitivity table.
+
+## 9. Not in this protocol
+
+- Deep models: next semester, same data, splits and metrics.
+- Modules B and C.
+- Area of applicability (Meyer & Pebesma 2021): later, for the parish swap and Stage 2.
+- Testing the season window (H-20): stated as a limit.
+
+## 10. Order of work
+
+```
+ 1  label purity (C1) from Earth Engine CDL  ──►  plots for the cut-off (user decides)
+ 2  crop-sequence counts (C2), odd images (C7)
+ 3  blocks + folds (3.1, 3.2), saved
+ 4  loader: cleaning C3–C8 + features (2.2)  ──►  feature similarity check (3.1)
+ 5  E1, then E4, E5, E2, E3, E7, E8          ──►  results table, LOG
+ 6  E6 when the NASS and Di Tommaso data are confirmed
+```
+
+## 11. Decisions needed from the user
+
+1. Multi-class (recommended) or binary.
+2. Edge 20 m (recommended), and approval of the purity and clear-share cut-offs after the plots.
+3. Pixel Random Forest: include if time allows, or drop.
+4. Approve this protocol, including E4 (random-split comparison) and E5–E8.
+5. NASS Quick Stats needs a free API key from the user if annual parish acreage is wanted for E6(a).
