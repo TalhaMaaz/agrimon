@@ -1,0 +1,13 @@
+# Environment for the presentation animation only (notebooks/animation/): Manim renders the
+# pipeline clips. Kept apart from the data environment so its pins cannot disturb the pipeline.
+# Exact versions are recorded in environment-animation.lock.txt (conda list --explicit,
+# exported 2026-12-12); rebuild exactly with:
+#   mamba create -n agrimon-anim --file environment-animation.lock.txt
+# Rendering also needs ffmpeg (system, 8.0.1 here) and the fonts Inter and Space Grotesk
+# (OFL, installed in ~/.local/share/fonts). No LaTeX: the scenes use Text only.
+name: agrimon-anim
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - manim=0.19           # Manim Community 0.19.1 at export

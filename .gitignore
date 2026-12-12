@@ -51,3 +51,7 @@ apps/web/dist/
 
 # Paper PDFs (publisher copyright; keep local only)
 papers/
+
+# Rendered animation, caches and clips (notebooks/animation): rebuilt by render.sh, never committed
+media/
+*.mp4
