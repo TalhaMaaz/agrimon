@@ -1,0 +1,54 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-12T12:32:43Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "AgriMon: the data pipeline, compact (end of semester)",
+  "order": [
+    "cover",
+    "sources",
+    "overview",
+    "prepare",
+    "getpixels",
+    "schema",
+    "next"
+  ],
+  "sections": {
+    "s1": {
+      "description": "Where the data starts: three sources.",
+      "start": "cover"
+    },
+    "s2": {
+      "description": "The six steps in two groups, following field 7.",
+      "start": "overview"
+    },
+    "s3": {
+      "description": "What comes out, read back, and what is planned next.",
+      "start": "schema"
+    }
+  },
+  "cover": "cover",
+  "faces": {
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,48 @@
+<section id="sources" data-transition="fade">
+<div class="head">
+<p class="kicker">Where the data starts</p>
+<h2>Three sources, each stored its own way</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:32px">
+<div class="colcard rise" style="--i:0">
+<h3>1 · Field outlines</h3>
+<div class="visual"><img style="width:190px; height:200px; object-fit:contain" src="/_blob/4360fc9e8f1669e0b1709b959ea39b6a" alt="Field outlines drawn as black lines, with one field filled orange"></div>
+<p class="txt">One outline per field, with the crop code planted each year.</p>
+<table class="tbl">
+<tr><th class="th" style="width:134px">field_id</th><th class="tho" style="width:149px">crop_2018</th><th class="tho" style="width:40px">…</th><th class="tho">crop_2025</th></tr>
+<tr><td class="me">7</td><td class="me">45</td><td class="me">…</td><td class="me">45</td></tr>
+<tr><td>8</td><td>5</td><td>…</td><td>5</td></tr>
+</table>
+</div>
+<div class="colcard fragment" data-fragment-index="1">
+<h3>2 · Satellite images</h3>
+<div class="visual"><div style="position:relative; width:220px; height:170px">
+<div style="position:absolute; left:70px; top:40px; width:130px; height:130px; background:#6d4c41; border-radius:4px"></div>
+<div style="position:absolute; left:56px; top:32px; width:130px; height:130px; background:#b0603a; border-radius:4px"></div>
+<div style="position:absolute; left:42px; top:24px; width:130px; height:130px; background:#8e3b5c; border-radius:4px"></div>
+<div style="position:absolute; left:28px; top:16px; width:130px; height:130px; background:#c0504d; border-radius:4px"></div>
+<div style="position:absolute; left:14px; top:8px; width:130px; height:130px; background:#3f9a4a; border-radius:4px"></div>
+<div style="position:absolute; left:0px; top:0px; width:130px; height:130px; background:#3b6fb6; border-radius:4px"></div>
+<div style="position:absolute; left:62px; top:44px; width:20px; height:20px; box-sizing:border-box; border:4px solid #ffd166"></div>
+</div></div>
+<p class="txt">One layer per colour of light; a new image every few days.</p>
+<table class="tbl">
+<tr><th class="th" style="width:62%">one pixel (10 m)</th><th class="th">value</th></tr>
+<tr><td>near-infrared</td><td>5104</td></tr>
+<tr><td>cloud flag</td><td><b>clear</b></td></tr>
+</table>
+</div>
+<div class="colcard fragment" data-fragment-index="2">
+<h3>3 · Crop maps</h3>
+<div class="visual"><img style="width:300px; height:200px; object-fit:contain" src="/_blob/ac89c1f4a21dc640281dcf218d781a0b" alt="Grid of squares, each with a crop code and colour; a black outline marks a field whose squares are all 45, sugarcane"></div>
+<p class="txt">A crop code for every square, one map per year.</p>
+<table class="tbl">
+<tr><th class="th" style="width:40%">code</th><th class="th">crop</th></tr>
+<tr><td class="me">45</td><td class="me">sugarcane</td></tr>
+<tr><td>5</td><td>soybeans</td></tr>
+</table>
+</div>
+</div>
+<p class="foot">02 · Data pipeline</p>
+<aside>The pipeline starts from three sources, and each stores its data its own way. First, a file of field outlines: every field is one shape, stored once, with the crop code planted in it each year. Field 7, in orange, is the field I will follow. Click. Second, satellite images: each image is a stack of layers, one per colour of light, and each 10 metre pixel holds one number per layer plus a cloud flag. A new image arrives every few days. Click. Third, crop maps: a crop code for every square, one map per year. Inside field 7 every square says 45, sugarcane; that is where the crop codes in the outline file come from.</aside>
+</section>

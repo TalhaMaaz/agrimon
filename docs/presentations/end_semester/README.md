@@ -8,7 +8,8 @@ tags: [presentation, end-of-semester, animation, pipeline]
 
 The data pipeline is presented as a 14-slide deck with click-by-click builds: each click reveals the next part of a slide, and the step strip at the top right slides along between steps. One example field (field 7) is followed through every slide.
 
-- **Deck (private, claude.ai):** https://claude.ai/artifact/MZDML8ncmVFd44g1HbwCBk
+- **Full deck, 14 slides (private, claude.ai):** https://claude.ai/artifact/MZDML8ncmVFd44g1HbwCBk
+- **Compact deck, 7 slides (private, claude.ai):** https://claude.ai/artifact/KCGHN47zXPtnzb57GouusX. Same story with the sources, steps 1–3, steps 4–6, and schema + sentence each merged onto one slide; source in `notebooks/presentation/deck_compact/project/`.
 - **Deck source:** `notebooks/presentation/deck/project/` (a copy of the deck's files); figures from `notebooks/presentation/build_figures.py` into `media/deck/` (not in git).
 - **Speaker notes:** in English, in each slide's notes.
 

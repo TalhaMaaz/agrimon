@@ -1,0 +1,40 @@
+<section id="prepare" data-transition="fade">
+<div class="head">
+<p class="kicker">Steps 1–3 · done once</p>
+<h2>Prepare the fields</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:32px">
+<div class="colcard rise" style="--i:0">
+<h3>1 · Clean outlines</h3>
+<div class="visual"><svg aria-label="An outline that crosses itself, shaped like a bow tie, turned into two valid triangles" width="360" height="150" viewBox="0 0 360 150"><path d="M10 10 L130 140 L130 10 L10 140 Z" fill="#f6e3cf" stroke="#b4621f" stroke-width="5"/><line x1="152" y1="75" x2="196" y2="75" stroke="#3d4a42" stroke-width="4"/><path d="M188 66 L200 75 L188 84" fill="none" stroke="#3d4a42" stroke-width="4"/><path d="M220 10 L280 75 L220 140 Z" fill="#cfe5d0" stroke="#2e7d32" stroke-width="5"/><path d="M350 10 L350 140 L290 75 Z" fill="#cfe5d0" stroke="#2e7d32" stroke-width="5"/></svg></div>
+<p class="txt">Repair broken shapes; convert every outline to the satellite’s coordinates.</p>
+<p class="tname" style="font-size:24px">fields · 11,210 rows</p>
+<table class="tbl">
+<tr><th class="thk" style="width:134px">field_id</th><th class="th" style="width:80px">tile</th><th class="th">outline</th></tr>
+<tr><td class="me">7</td><td class="me">A</td><td class="me">POLYGON((…))</td></tr>
+</table>
+</div>
+<div class="colcard fragment" data-fragment-index="1">
+<h3>2 · Labels</h3>
+<div class="visual"><svg aria-label="One row of eight crop codes turning into a column of eight rows" width="360" height="160" viewBox="0 0 360 160"><g fill="#f6e3cf" stroke="#b4621f" stroke-width="2"><rect x="0" y="60" width="22" height="22"/><rect x="24" y="60" width="22" height="22"/><rect x="48" y="60" width="22" height="22"/><rect x="72" y="60" width="22" height="22"/><rect x="96" y="60" width="22" height="22"/><rect x="120" y="60" width="22" height="22"/><rect x="144" y="60" width="22" height="22"/><rect x="168" y="60" width="22" height="22"/></g><line x1="206" y1="71" x2="250" y2="71" stroke="#3d4a42" stroke-width="4"/><path d="M242 62 L254 71 L242 80" fill="none" stroke="#3d4a42" stroke-width="4"/><g fill="#f6e3cf" stroke="#b4621f" stroke-width="2"><rect x="280" y="2" width="70" height="17"/><rect x="280" y="21" width="70" height="17"/><rect x="280" y="40" width="70" height="17"/><rect x="280" y="59" width="70" height="17"/><rect x="280" y="78" width="70" height="17"/><rect x="280" y="97" width="70" height="17"/><rect x="280" y="116" width="70" height="17"/><rect x="280" y="135" width="70" height="17"/></g></svg></div>
+<p class="txt">Eight year columns become eight rows: 11,210 × 8 = 89,680.</p>
+<p class="tname" style="font-size:24px">labels · 89,680 rows</p>
+<table class="tbl">
+<tr><th class="thk" style="width:134px">field_id</th><th class="thk" style="width:90px">year</th><th class="th">crop_class</th></tr>
+<tr><td class="me">7</td><td class="me">2018</td><td class="me">sugarcane</td></tr>
+</table>
+</div>
+<div class="colcard fragment" data-fragment-index="2">
+<h3>3 · Pixel index</h3>
+<div class="visual"><img style="width:460px; height:200px; object-fit:contain" src="/_blob/fc499dbb21291a9b3e5a4dd488ba1112" alt="Field 7's outline over a grid of 10 m pixels; pixels inside are shaded from light at the edge to dark in the middle"></div>
+<p class="txt">A pixel is in a field if its centre is inside; keep its distance to the edge.</p>
+<p class="tname" style="font-size:24px">pixels · 9,155,433 rows</p>
+<table class="tbl">
+<tr><th class="thk" style="width:134px">pixel_id</th><th class="th" style="width:134px">field_id</th><th class="th">edge_m</th></tr>
+<tr><td class="me">1</td><td class="me">7</td><td class="me">48</td></tr>
+</table>
+</div>
+</div>
+<p class="foot">04 · Data pipeline</p>
+<aside>Steps 1 to 3 prepare the fields, and they run only once. Step 1 cleans the outlines: 201 outlines that crossed themselves were rebuilt as valid shapes, and every outline is converted into the satellite's coordinates so it lines up with the pixel grid. The output is the fields table, one row per field. Click. Step 2 makes the labels: the eight year columns become eight rows, one per field and year, 89,680 training examples, and each code becomes a class name. Click. Step 3 builds the pixel index: a pixel belongs to a field if its centre is inside the outline. Each pixel keeps its distance to the edge, because edge pixels can mix field and road; the cut-off is chosen later. 9.16 million pixels, built once and reused for every image.</aside>
+</section>

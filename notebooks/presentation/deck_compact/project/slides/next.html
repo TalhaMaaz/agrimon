@@ -1,0 +1,23 @@
+<section id="next" data-transition="fade">
+<div class="head">
+<p class="kicker">Next · planned · protocol draft, cut-offs to be decided</p>
+<h2>From stored rows to a model-ready table</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px">
+<div class="card fragment" data-fragment-index="1" style="gap:8px"><p class="kicker" style="color:#b4621f">1 · clean</p><h3>Clear pixels only</h3><p class="note">Keep only pixels the cloud flag marks as clear.</p></div>
+<div class="card fragment" data-fragment-index="1" style="gap:8px"><p class="kicker" style="color:#b4621f">2 · clean</p><h3>Inner pixels only</h3><p class="note">Drop pixels within 20 m of the field’s edge.</p></div>
+<div class="card fragment" data-fragment-index="1" style="gap:8px"><p class="kicker" style="color:#b4621f">3 · clean</p><h3>Clear dates only</h3><p class="note">Drop a field’s date when most of its pixels are cloudy.</p></div>
+<div class="card fragment" data-fragment-index="2" style="gap:8px"><p class="kicker" style="color:#b4621f">4 · summarise</p><h3>One summary per date</h3><p class="note">Per field and date: the median of each layer + 3 vegetation indices = 13 numbers.</p></div>
+<div class="card fragment" data-fragment-index="2" style="gap:8px"><p class="kicker" style="color:#b4621f">5 · align</p><h3>Same time steps</h3><p class="note">37 ten-day slots per year; empty slots filled by interpolation.</p></div>
+<div class="card fragment" data-fragment-index="3" style="gap:8px"><p class="kicker" style="color:#b4621f">6 · split</p><h3>Fair test split</h3><p class="note">Split by 10 km blocks, so neighbouring fields never sit on both sides.</p></div>
+</div>
+<div class="col fragment" data-fragment-index="4" style="gap:10px">
+<p class="tname">model table <span style="color:#5e6b63; font-weight:400">· one row per field and year</span></p>
+<table class="tbl">
+<tr><th class="thk" style="width:140px">field_id</th><th class="thk" style="width:100px">year</th><th class="th">slot_1</th><th class="th">slot_2</th><th class="th" style="width:60px">…</th><th class="th">slot_37</th><th class="tho" style="width:190px">crop_class</th></tr>
+<tr><td class="me">7</td><td class="me">2024</td><td class="me">13 numbers</td><td class="me">13 numbers</td><td class="me">…</td><td class="me">13 numbers</td><td class="me">sugarcane</td></tr>
+</table>
+</div>
+<p class="foot">07 · Data pipeline</p>
+<aside>Next semester's first job is preprocessing: turning the stored rows into a table a model can learn from. This is planned in the experiment protocol, which is still a draft, and the cut-off values are not decided yet. Click. First we clean: keep only clear pixels, keep only pixels at least 20 metres inside the field, and drop dates that are mostly cloud. Click. Then we summarise each field on each date into 13 numbers, and put every year onto the same 37 ten-day time steps, filling empty slots by interpolation. Click. Finally we split the data by 10 kilometre blocks, so neighbouring fields never end up in both training and testing. Click. The result is one row per field and year: 37 time steps of 13 numbers, and the crop class to predict.</aside>
+</section>
