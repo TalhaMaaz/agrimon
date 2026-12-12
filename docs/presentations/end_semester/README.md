@@ -26,6 +26,10 @@ Design rule (user, 2026-12-12): the clips explain **how the pipeline is built**,
 - **Rendered clips:** `media/clips/` (not in git; run `notebooks/animation/render.sh` to rebuild).
 - **Environment:** `environment-animation.yml` and `.lock.txt`, plus ffmpeg and the fonts Inter and Space Grotesk.
 
+## What comes next in the deck
+
+The user's plan (2026-12-12): the deck continues from its last slide (the planned preprocessing) once preprocessing is done and the baselines have scores. New slides then cover preprocessing as built and the baseline results. Until then, the compact deck ends at the preprocessing slide.
+
 ## What is real and what is an example
 
 - **Real, from the pipeline (sources in `facts.py`):**

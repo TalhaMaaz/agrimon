@@ -147,3 +147,16 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - The chat has been summarised three times (2026-11-14, 2026-11-26, 2026-12-12), so explanations that existed only in the chat were saved from the transcript:
     - [project_explained.md](learning/project_explained.md): the current start-to-finish explanation, with the papers behind each choice;
     - [chat_answers.md](learning/chat_answers.md): 16 earlier answers, word for word, each with a "Status now" note on what has changed since. Topics: tool list, build order, roadmap, Earth Engine models, the model choice, tiles, the worked 481-column example, why 105 GB, data size per model, the declined extra baselines, the gap analysis.
+
+## 2026-12-12 · end-of-semester pipeline presentation
+
+- **Request (user, via the main chat):** an end-of-semester presentation of the data pipeline, explained one step at a time, in the mid-semester deck's look.
+- **Done:**
+  - first a Manim animation in 13 clips (`notebooks/animation/`, committed). After two rounds of review the user found the pipeline still unclear;
+  - then a native claude.ai Slides deck with click-by-click builds, 14 slides, following one example field ("field 7") through three sources, six steps, the schema and the planned preprocessing;
+  - then a compact 7-slide copy at the user's request (sources, steps 1–3 and steps 4–6 each on one slide; the schema and the read-back sentence on one slide). The 14-slide deck stays as the full version.
+  - Figures with real geometry: `notebooks/presentation/build_figures.py`. Deck sources: `notebooks/presentation/deck/` and `deck_compact/`. Links and the table-name mapping: [README](presentations/end_semester/README.md).
+- **User decisions on content:** no dataset, place or service names on slides; no label check anywhere; no "example rows" tags (the example rows are illustrative, consistent across slides, and listed in the README); the schema as an ER diagram with PK/FK and crow's-foot notation; one sentence read back from four tables; no model table and no planned blocks on the overview.
+- **Real numbers on slides:** 11,210 fields, 8 years, 89,680 labels, 9,155,433 pixels, 2,908 images, 5,193,065,026 rows, 104.7 GB, 3 h 16 min, 0 failures, 12 % of the largest image read, 362 pixels in the example field (field 616 in the data).
+- **Problems:** Playwright is not installed, so slides were checked in a local browser preview instead; the click builds themselves were not checked. The laptop's NVIDIA driver fails (`nvidia-smi`), so Manim rendered on the CPU.
+- **Next:** the deck continues from its last slide once preprocessing is done and the baselines have scores.
