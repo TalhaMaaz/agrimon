@@ -1,0 +1,39 @@
+<section id="step-clean" data-transition="magic">
+<div class="head">
+<p class="kicker">Step 1 of 6 · prepare the fields</p>
+<h2>Clean the outlines</h2>
+</div>
+<div class="row fill" style="gap:64px">
+<div class="col" style="width:820px; gap:28px">
+<div class="card rise" style="--i:0; flex-direction:row; align-items:center; gap:32px">
+<svg aria-label="An outline that crosses itself, shaped like a bow tie, turned into two valid triangles" width="360" height="150" viewBox="0 0 360 150"><path d="M10 10 L130 140 L130 10 L10 140 Z" fill="#f6e3cf" stroke="#b4621f" stroke-width="5"/><line x1="152" y1="75" x2="196" y2="75" stroke="#3d4a42" stroke-width="4"/><path d="M188 66 L200 75 L188 84" fill="none" stroke="#3d4a42" stroke-width="4"/><path d="M220 10 L280 75 L220 140 Z" fill="#cfe5d0" stroke="#2e7d32" stroke-width="5"/><path d="M350 10 L350 140 L290 75 Z" fill="#cfe5d0" stroke="#2e7d32" stroke-width="5"/></svg>
+<div class="col" style="gap:6px"><p class="strong">Repair broken shapes</p><p class="txt">An outline that crosses itself is rebuilt as valid shapes.</p></div>
+</div>
+<div class="card fragment" style="flex-direction:row; align-items:center; gap:32px">
+<svg aria-label="An outline tilted against the pixel grid, then lined up with it" width="360" height="150" viewBox="0 0 360 150"><g stroke="#c9d3cc" stroke-width="1.5"><line x1="0" y1="10" x2="360" y2="10"/><line x1="0" y1="40" x2="360" y2="40"/><line x1="0" y1="70" x2="360" y2="70"/><line x1="0" y1="100" x2="360" y2="100"/><line x1="0" y1="130" x2="360" y2="130"/><line x1="10" y1="0" x2="10" y2="150"/><line x1="40" y1="0" x2="40" y2="150"/><line x1="70" y1="0" x2="70" y2="150"/><line x1="100" y1="0" x2="100" y2="150"/><line x1="130" y1="0" x2="130" y2="150"/><line x1="230" y1="0" x2="230" y2="150"/><line x1="260" y1="0" x2="260" y2="150"/><line x1="290" y1="0" x2="290" y2="150"/><line x1="320" y1="0" x2="320" y2="150"/><line x1="350" y1="0" x2="350" y2="150"/></g><path d="M24 30 L122 18 L132 112 L34 124 Z" fill="none" stroke="#b4621f" stroke-width="4" stroke-dasharray="10 6"/><line x1="152" y1="75" x2="196" y2="75" stroke="#3d4a42" stroke-width="4"/><path d="M188 66 L200 75 L188 84" fill="none" stroke="#3d4a42" stroke-width="4"/><path d="M230 25 L330 25 L330 125 L230 125 Z" fill="#cfe5d0" stroke="#2e7d32" stroke-width="4"/></svg>
+<div class="col" style="gap:6px"><p class="strong">Use the satellite’s coordinates</p><p class="txt">Every outline is converted so it lines up with the pixel grid.</p></div>
+</div>
+</div>
+<div class="col fill fragment" style="gap:16px">
+<p class="pill">out</p>
+<p class="tname">fields</p>
+<table class="tbl">
+<tr><th class="thk" style="width:150px">field_id</th><th class="th" style="width:100px">tile</th><th class="th">outline</th></tr>
+<tr><td class="me">7</td><td class="me">A</td><td class="me">POLYGON((…))</td></tr>
+<tr><td>8</td><td>A</td><td>POLYGON((…))</td></tr>
+<tr><td>9</td><td>B</td><td>POLYGON((…))</td></tr>
+<tr><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td></tr>
+</table>
+<p class="note">11,210 rows · one per field</p>
+</div>
+</div>
+<p class="foot">06 · Data pipeline</p>
+<div id="stepnow" class="snow" style="left:1300px"></div>
+<div class="sdot cur" style="left:1300px"><p>1</p></div>
+<div class="sdot" style="left:1384px"><p>2</p></div>
+<div class="sdot" style="left:1468px"><p>3</p></div>
+<div class="sdot" style="left:1552px"><p>4</p></div>
+<div class="sdot" style="left:1636px"><p>5</p></div>
+<div class="sdot" style="left:1720px"><p>6</p></div>
+<aside>Step 1 cleans the outlines. Some outlines cross over themselves, which breaks area and inside-outside tests, so they are rebuilt as valid shapes; 201 needed this. Click. The outlines and the images use different coordinate systems, so every outline is converted into the satellite's coordinates and lines up with the pixel grid. Click. The result is the fields table: one row per field, 11,210 rows.</aside>
+</section>

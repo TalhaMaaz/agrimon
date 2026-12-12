@@ -1,0 +1,20 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-12-12T12:12:35Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "AgriMon: the data pipeline (end of semester)",
+  "order": ["cover", "src-outlines", "src-images", "src-cropmap", "overview", "step-clean", "step-labels", "step-pixels", "step-images", "step-fetch", "step-store", "schema", "datapoint", "next"],
+  "sections": {
+    "s1": {"description": "What the pipeline starts from: three sources, as each one stores its data.", "start": "cover"},
+    "s2": {"description": "The six steps, following one field from outline to stored pixels.", "start": "overview"},
+    "s3": {"description": "What comes out: the schema, one row read back, and the planned next stage.", "start": "schema"}
+  },
+  "cover": "cover",
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"},
+    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"}
+  },
+  "designSystems": []
+}

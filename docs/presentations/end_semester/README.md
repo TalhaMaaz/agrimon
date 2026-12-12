@@ -6,11 +6,16 @@ tags: [presentation, end-of-semester, animation, pipeline]
 
 # End-of-semester presentation: the pipeline animation
 
-The data pipeline is shown as 13 short animated clips, one per slide. On each slide, press next, click the picture to start the clip, and explain while it plays. Each clip holds its last frame for 90 seconds, so it does not restart while you talk.
+The data pipeline is presented as a 14-slide deck with click-by-click builds: each click reveals the next part of a slide, and the step strip at the top right slides along between steps. One example field (field 7) is followed through every slide.
+
+- **Deck (private, claude.ai):** https://claude.ai/artifact/MZDML8ncmVFd44g1HbwCBk
+- **Deck source:** `notebooks/presentation/deck/project/` (a copy of the deck's files); figures from `notebooks/presentation/build_figures.py` into `media/deck/` (not in git).
+- **Speaker notes:** in English, in each slide's notes.
+
+The Manim clips below came first (two rounds of user review on 2026-12-12) and were replaced by the deck at the user's request; their code stays in `notebooks/animation/`.
 
 Design rule (user, 2026-12-12): the clips explain **how the pipeline is built**, not the dataset. No place, dataset or service names appear on screen. Table rows are simple example rows, and table names are simplified (mapping below).
 
-- **Deck:** the private claude.ai deck. Its link is added here once it is published.
 - **Code:** `notebooks/animation/`:
   - `pipeline.py`: the 13 scenes;
   - `theme.py`: the old deck's colours and fonts;
@@ -31,7 +36,7 @@ Design rule (user, 2026-12-12): the clips explain **how the pipeline is built**,
   - the field and its 362 pixels in clip 8;
   - the image dates in clips 3 and 9 (one tile, one year);
   - the field locations inside the image in clip 10.
-- **Examples, tagged on screen:**
+- **Examples (written for teaching; at the user's request, not tagged on screen):**
   - every table row;
   - the pixel values in clip 3;
   - the crop-map grid and the label check in clip 4;

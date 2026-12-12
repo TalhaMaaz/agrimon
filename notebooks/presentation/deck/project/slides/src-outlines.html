@@ -1,0 +1,26 @@
+<section id="src-outlines" data-transition="fade">
+<div class="head">
+<p class="kicker">Source 1 of 3 · as stored</p>
+<h2>Every field is stored once, as an outline</h2>
+</div>
+<div class="row fill">
+<div class="col fill" style="gap:28px">
+<div class="card rise" style="--i:0; align-self:flex-start"><p class="strong">Field outlines and their planted crop codes</p></div>
+<table class="tbl rise" style="--i:1">
+<tr><th class="th" style="width:140px">field_id</th><th class="th" style="width:240px">outline</th><th class="tho" style="width:160px">crop_2018</th><th class="tho" style="width:160px">crop_2019</th><th class="tho" style="width:70px">…</th><th class="tho" style="width:160px">crop_2025</th></tr>
+<tr><td class="me">7</td><td class="me">POLYGON((…))</td><td class="me">45</td><td class="me">45</td><td class="me">…</td><td class="me">45</td></tr>
+<tr><td>8</td><td>POLYGON((…))</td><td>5</td><td>45</td><td>…</td><td>5</td></tr>
+<tr><td>9</td><td>POLYGON((…))</td><td>61</td><td>45</td><td>…</td><td>45</td></tr>
+<tr><td>10</td><td>POLYGON((…))</td><td>45</td><td>1</td><td>…</td><td>61</td></tr>
+<tr><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td></tr>
+</table>
+<p class="accent fragment">Orange columns: the crop code in that field, that year</p>
+</div>
+<div class="col" style="width:540px; gap:14px">
+<img class="figure rise" style="--i:1; width:540px; height:573px" src="/_blob/937449df4b35dbfeed5282a9138534a5" alt="Field outlines drawn as black lines, with one field filled orange">
+<p class="note">Field 7 (orange) and its neighbours</p>
+</div>
+</div>
+<p class="foot">02 · Data pipeline</p>
+<aside>The first source is a file of field outlines. Every field is one shape, stored once. Next to the shape, each year has its own column holding the crop code planted in that field that year, for example 45 for sugarcane. Field 7, in orange, is the field I will follow through the whole pipeline.</aside>
+</section>

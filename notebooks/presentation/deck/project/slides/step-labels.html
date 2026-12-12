@@ -1,0 +1,43 @@
+<section id="step-labels" data-transition="magic">
+<div class="head">
+<p class="kicker">Step 2 of 6 · prepare the fields</p>
+<h2>Turn eight crop columns into eight rows</h2>
+</div>
+<div class="col fill" style="gap:24px">
+<div class="col rise" style="--i:0; gap:12px">
+<p class="pill">in · one row per field</p>
+<table class="tbl" style="width:1340px">
+<tr><th class="thk" style="width:140px">field_id</th><th class="th">crop_2018</th><th class="th">crop_2019</th><th class="th">crop_2020</th><th class="th">crop_2021</th><th class="th">crop_2022</th><th class="th">crop_2023</th><th class="th">crop_2024</th><th class="th">crop_2025</th></tr>
+<tr><td class="me">7</td><td class="me">45</td><td class="me">45</td><td class="me">5</td><td class="me">45</td><td class="me">45</td><td class="me">61</td><td class="me">45</td><td class="me">45</td></tr>
+</table>
+</div>
+<div class="row fragment" style="gap:72px; align-items:flex-start">
+<div class="col" style="gap:12px">
+<p class="pill">out · one row per field and year</p>
+<p class="tname">labels</p>
+<table class="tbl" style="width:760px">
+<tr><th class="thk" style="width:150px">field_id</th><th class="thk" style="width:120px">year</th><th class="th" style="width:190px">crop_code</th><th class="th">crop_class</th></tr>
+<tr><td class="me">7</td><td class="me">2018</td><td class="me">45</td><td class="me">sugarcane</td></tr>
+<tr><td class="me">7</td><td class="me">2019</td><td class="me">45</td><td class="me">sugarcane</td></tr>
+<tr><td class="me">7</td><td class="me">2020</td><td class="me">5</td><td class="me">soybeans</td></tr>
+<tr><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td></tr>
+<tr><td class="me">7</td><td class="me">2025</td><td class="me">45</td><td class="me">sugarcane</td></tr>
+</table>
+</div>
+<div class="col fragment" style="gap:10px; padding-top:96px">
+<p class="lead">11,210 fields × 8 years</p>
+<p class="bignum">= 89,680 rows</p>
+<p class="txt">One row = one training example.</p>
+</div>
+</div>
+</div>
+<p class="foot">07 · Data pipeline</p>
+<div id="stepnow" class="snow" style="left:1384px"></div>
+<div class="sdot" style="left:1300px"><p>1</p></div>
+<div class="sdot cur" style="left:1384px"><p>2</p></div>
+<div class="sdot" style="left:1468px"><p>3</p></div>
+<div class="sdot" style="left:1552px"><p>4</p></div>
+<div class="sdot" style="left:1636px"><p>5</p></div>
+<div class="sdot" style="left:1720px"><p>6</p></div>
+<aside>Step 2 makes the labels. The outline file has one row per field, with the eight years side by side. A model needs one example per field and year, so the eight columns become eight rows, and each crop code becomes a class name, like 45 to sugarcane. Click. That gives 11,210 fields times 8 years, 89,680 rows: our training examples.</aside>
+</section>

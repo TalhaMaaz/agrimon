@@ -1,0 +1,39 @@
+<section id="step-store" data-transition="fade">
+<div class="head">
+<p class="kicker">Step 6 of 6 · get the pixels</p>
+<h2>Store every field pixel from every image</h2>
+</div>
+<div class="row fill" style="gap:72px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:560px; gap:16px">
+<div class="card">
+<p class="mono">observations/<br>├ tile=A/<br>│ ├ year=2024/<br>│ │ ├ image_412.parquet<br>│ │ └ …<br>│ └ year=2025/ …<br>└ tile=B/ …</p>
+</div>
+<p class="txt">One file per image, in folders by tile and year.</p>
+</div>
+<div class="col fill" style="gap:40px">
+<div class="col fragment" style="gap:12px">
+<p class="pill">out · one row per pixel per image</p>
+<p class="tname">observations</p>
+<table class="tbl">
+<tr><th class="thk" style="width:150px">image_id</th><th class="thk" style="width:150px">pixel_id</th><th class="th">blue</th><th class="th">green</th><th class="th">red</th><th class="th">nir</th><th class="th" style="width:60px">…</th><th class="th">cloud</th></tr>
+<tr><td class="me">412</td><td class="me">1</td><td class="me">351</td><td class="me">692</td><td class="me">374</td><td class="me">5104</td><td class="me">…</td><td class="me">clear</td></tr>
+<tr><td class="me">412</td><td class="me">2</td><td class="me">347</td><td class="me">688</td><td class="me">371</td><td class="me">5150</td><td class="me">…</td><td class="me">clear</td></tr>
+<tr><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td></tr>
+</table>
+</div>
+<div class="col fragment" style="gap:6px">
+<p class="bignum">5,193,065,026 rows</p>
+<p class="txt">104.7 GB on disk</p>
+</div>
+</div>
+</div>
+<p class="foot">11 · Data pipeline</p>
+<div id="stepnow" class="snow" style="left:1720px"></div>
+<div class="sdot" style="left:1300px"><p>1</p></div>
+<div class="sdot" style="left:1384px"><p>2</p></div>
+<div class="sdot" style="left:1468px"><p>3</p></div>
+<div class="sdot" style="left:1552px"><p>4</p></div>
+<div class="sdot" style="left:1636px"><p>5</p></div>
+<div class="sdot cur" style="left:1720px"><p>6</p></div>
+<aside>Step 6 stores the pixels. Each image becomes one file, in folders by tile and year, so a reader can skip what it does not need. Every field pixel is kept, cloudy ones too, with its cloud flag, so cloud rules can be decided later. Click. This is the observations table: one row per pixel per image. Click. In total 5.19 billion rows, 104.7 gigabytes. The full run took 3 hours 16 minutes with no failures.</aside>
+</section>

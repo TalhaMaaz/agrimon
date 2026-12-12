@@ -1,0 +1,41 @@
+<section id="step-pixels" data-transition="magic">
+<div class="head">
+<p class="kicker">Step 3 of 6 · prepare the fields</p>
+<h2>Find which pixels belong to each field</h2>
+</div>
+<div class="row fill" style="gap:56px; align-items:flex-start">
+<div class="col" style="width:1000px; gap:20px">
+<img class="figure rise" style="--i:0; width:1000px; height:435px" src="/_blob/6ede4ac90258e5c7634c5171c2e72999" alt="Field 7's outline over a grid of 10 m pixels; pixels inside are shaded from light at the edge to dark in the middle">
+<div class="card rise" style="--i:1">
+<p class="strong">A pixel belongs to a field if its centre is inside the outline.</p>
+</div>
+</div>
+<div class="col fill" style="gap:24px">
+<div class="col fragment" style="gap:12px">
+<div class="row" style="gap:14px; align-items:center"><div style="width:32px; height:32px; background:#dcedc8"></div><p class="txt">under 10 m from the edge</p></div>
+<div class="row" style="gap:14px; align-items:center"><div style="width:32px; height:32px; background:#81c784"></div><p class="txt">10–19 m from the edge</p></div>
+<div class="row" style="gap:14px; align-items:center"><div style="width:32px; height:32px; background:#1b5e20"></div><p class="txt">20 m or more inside</p></div>
+<p class="note">Each pixel keeps its distance to the edge; the cut-off is chosen later.</p>
+</div>
+<div class="col fragment" style="gap:12px">
+<p class="tname">pixels</p>
+<table class="tbl">
+<tr><th class="thk" style="width:140px">pixel_id</th><th class="th" style="width:140px">field_id</th><th class="th">row</th><th class="th">col</th><th class="th">edge_m</th></tr>
+<tr><td class="me">1</td><td class="me">7</td><td class="me">772</td><td class="me">5396</td><td class="me">48</td></tr>
+<tr><td class="me">2</td><td class="me">7</td><td class="me">772</td><td class="me">5397</td><td class="me">45</td></tr>
+<tr><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td><td class="dim">…</td></tr>
+</table>
+<p class="note">9,155,433 rows · built once, reused for every image</p>
+</div>
+</div>
+</div>
+<p class="foot">08 · Data pipeline</p>
+<div id="stepnow" class="snow" style="left:1468px"></div>
+<div class="sdot" style="left:1300px"><p>1</p></div>
+<div class="sdot" style="left:1384px"><p>2</p></div>
+<div class="sdot cur" style="left:1468px"><p>3</p></div>
+<div class="sdot" style="left:1552px"><p>4</p></div>
+<div class="sdot" style="left:1636px"><p>5</p></div>
+<div class="sdot" style="left:1720px"><p>6</p></div>
+<aside>Step 3 finds which pixels belong to each field. The satellite sees 10 metre squares, not fields, so we lay the pixel grid over each outline. The rule is simple: a pixel belongs to a field if its centre is inside the outline. Click. Pixels near the edge can mix field and road, so each pixel keeps its distance to the edge, and we choose the cut-off later. Click. The result is the pixels table, 9.16 million rows. The grid never moves, so this is built once and reused for every image.</aside>
+</section>

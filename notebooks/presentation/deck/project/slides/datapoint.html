@@ -1,0 +1,46 @@
+<section id="datapoint" data-transition="fade">
+<div class="head">
+<p class="kicker">Result · one value, read back</p>
+<h2>Every stored number becomes a sentence</h2>
+</div>
+<div style="display:flex; flex-direction:row; flex-wrap:wrap; column-gap:16px; row-gap:4px">
+<p class="seg c1 fragment" data-fragment-index="1">On 15 Mar 2024,</p>
+<p class="seg c2 fragment" data-fragment-index="2">a clear pixel</p>
+<p class="seg c3 fragment" data-fragment-index="3">48 m inside field 7</p>
+<p class="seg c2 fragment" data-fragment-index="2">had NDVI 0.86;</p>
+<p class="seg c4 fragment" data-fragment-index="4">the field was sugarcane.</p>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+<div class="fragment" data-fragment-index="1" style="background:#fbfbf8; border:3px solid #1f6fb0; border-radius:12px; padding:16px 24px; display:flex; flex-direction:column; gap:10px">
+<p class="tname" style="font-size:24px; color:#1f6fb0">images</p>
+<table class="tbl">
+<tr><th class="th" style="width:40%">image_id</th><th class="th">date</th></tr>
+<tr><td>412</td><td style="background:#dbe8f5; font-weight:700">2024-03-15</td></tr>
+</table>
+</div>
+<div class="fragment" data-fragment-index="2" style="background:#fbfbf8; border:3px solid #2e7d32; border-radius:12px; padding:16px 24px; display:flex; flex-direction:column; gap:10px">
+<p class="tname" style="font-size:24px; color:#2e7d32">observations</p>
+<table class="tbl">
+<tr><th class="th">image_id</th><th class="th">pixel_id</th><th class="th">red</th><th class="th">nir</th><th class="th">cloud</th></tr>
+<tr><td>412</td><td>1</td><td style="background:#d7ead8; font-weight:700">374</td><td style="background:#d7ead8; font-weight:700">5104</td><td style="background:#d7ead8; font-weight:700">clear</td></tr>
+</table>
+<p class="note">NDVI = (nir − red) / (nir + red) = (5104 − 374) / (5104 + 374) = 0.86</p>
+</div>
+<div class="fragment" data-fragment-index="3" style="background:#fbfbf8; border:3px solid #b4621f; border-radius:12px; padding:16px 24px; display:flex; flex-direction:column; gap:10px">
+<p class="tname" style="font-size:24px; color:#b4621f">pixels</p>
+<table class="tbl">
+<tr><th class="th">pixel_id</th><th class="th">field_id</th><th class="th">edge_m</th></tr>
+<tr><td>1</td><td style="background:#f6e3cf; font-weight:700">7</td><td style="background:#f6e3cf; font-weight:700">48</td></tr>
+</table>
+</div>
+<div class="fragment" data-fragment-index="4" style="background:#fbfbf8; border:3px solid #6a4c93; border-radius:12px; padding:16px 24px; display:flex; flex-direction:column; gap:10px">
+<p class="tname" style="font-size:24px; color:#6a4c93">labels</p>
+<table class="tbl">
+<tr><th class="th">field_id</th><th class="th">year</th><th class="th">crop_class</th></tr>
+<tr><td>7</td><td>2024</td><td style="background:#e6dff0; font-weight:700">sugarcane</td></tr>
+</table>
+</div>
+</div>
+<p class="foot">13 · Data pipeline</p>
+<aside>This is how the schema reads. Take one row from the big table and follow its keys. Click: its image_id leads to the images table, which gives the date, 15 March 2024. Click: the row itself gives the red and near-infrared values and says the pixel was clear; from red and near-infrared we get NDVI, a greenness index, 0.86. Click: its pixel_id leads to the pixels table, which says the pixel is in field 7, 48 metres from the edge. Click: field 7 and the year lead to the labels table: sugarcane. So one stored row becomes one sentence: on 15 March 2024, a clear pixel 48 metres inside field 7 had NDVI 0.86, and the field was sugarcane. This is exactly the kind of example a model will learn from.</aside>
+</section>

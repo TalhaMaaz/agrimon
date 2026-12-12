@@ -1,0 +1,30 @@
+<section id="step-fetch" data-transition="magic">
+<div class="head">
+<p class="kicker">Step 5 of 6 · get the pixels</p>
+<h2>Fetch only the pixels inside fields</h2>
+</div>
+<div class="row fill" style="gap:80px; align-items:center">
+<img class="figure rise" style="--i:0; width:600px; height:600px" src="/_blob/eaf87e0b75ccfb7d41d58cf6e7959095" alt="One satellite image as a square cut into a grid of windows; field pixels in green; only the windows holding fields are shaded orange">
+<div class="col fill" style="gap:40px">
+<div class="col rise" style="--i:1; gap:14px">
+<p class="lead">Each image is cut into windows.</p>
+<p class="lead">We ask only for the windows that hold field pixels.</p>
+<p class="accent">Only 12 % of the largest image is read.</p>
+</div>
+<div class="card fragment">
+<p class="pill">out</p>
+<p class="strong">For field 7, every image gives 362 pixels.</p>
+<p class="txt">Each pixel: one number per colour layer, plus the cloud flag.</p>
+</div>
+</div>
+</div>
+<p class="foot">10 · Data pipeline</p>
+<div id="stepnow" class="snow" style="left:1636px"></div>
+<div class="sdot" style="left:1300px"><p>1</p></div>
+<div class="sdot" style="left:1384px"><p>2</p></div>
+<div class="sdot" style="left:1468px"><p>3</p></div>
+<div class="sdot" style="left:1552px"><p>4</p></div>
+<div class="sdot cur" style="left:1636px"><p>5</p></div>
+<div class="sdot" style="left:1720px"><p>6</p></div>
+<aside>Step 5 fetches the pixels. Downloading whole images would waste time and disk, because our fields cover a small part of each image. So each image is cut into windows, and we ask only for the windows that hold field pixels. For the largest image that is only 12 percent. Click. For field 7, every image gives 362 pixels, each with one number per colour layer and the cloud flag.</aside>
+</section>
