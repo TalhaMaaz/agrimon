@@ -45,7 +45,7 @@ Applied in the loader, in this order. Each step records how many field-years it 
 | C5 | Impossible values | drop pixels with any band ≤ 0 or > 10,000 | fixed |
 | C6 | Mostly cloudy dates | drop a field's date if its clear share is below the minimum | minimum proposed from plots (start 0.5), approved by the user before use |
 | C7 | Odd images | the 5 Sentinel-2C images with processing version 99.05 | dropped: 1–12 % brighter than the same-day Sentinel-2A image ([cleaning_checks.md](../research/cleaning_checks.md)) |
-| C8 | Too few real observations | drop field-years with too few 10-day slots holding a real observation | threshold set from data; currently no field-year has fewer than 10 clear dates |
+| C8 | Too few real observations | drop field-years with too few 10-day slots holding a real observation | nothing removed: minimum 11 real slots, 1st percentile 20 ([loader_checks.md](../research/loader_checks.md)) |
 
 **Training** uses cleaned field-years only. **Testing** is reported three ways (section 5.3), because removing hard fields from the test set would flatter the score.
 
@@ -92,7 +92,9 @@ Evidence for the size:
 
 As built (2026-12-13, [splits.md](../research/splits.md)): 43 blocks in 5 folds; every class is in every fold, but rice is concentrated (two blocks hold 58 % of it), so per-class F1 is reported on pooled out-of-fold predictions.
 
-Check before fixing it: once features exist, measure how similarity of the features (not the labels) falls with distance. If it reaches clearly beyond 10 km, use 20 km blocks (17 blocks) or a gap between training and test blocks. E8 also compares 5 km and 10 km blocks.
+Feature check done (2026-12-13, [loader_checks.md](../research/loader_checks.md)): feature similarity levels off at 7.5–10 km, like label similarity, so 10 km stands with no gap.
+
+The check as planned: once features exist, measure how similarity of the features (not the labels) falls with distance. If it reaches clearly beyond 10 km, use 20 km blocks (17 blocks) or a gap between training and test blocks. E8 also compares 5 km and 10 km blocks.
 
 ### 3.2 Folds
 

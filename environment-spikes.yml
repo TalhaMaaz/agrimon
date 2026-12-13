@@ -1,7 +1,8 @@
 # Phase R spike environment only (throwaway exploration notebooks).
 # The real project environment is decided in the scaffold, issue #7.
 # Exact versions installed are recorded in environment-spikes.lock.txt
-# (conda list --explicit, re-exported 2026-11-15), so the environment can be rebuilt exactly,
+# (conda list --explicit, re-exported 2026-11-15), so the environment can be rebuilt exactly;
+# the pip packages below are pinned here because the explicit conda list does not include them.
 # e.g. on the lab PC: mamba create -n agrimon-spikes --file environment-spikes.lock.txt
 name: agrimon-spikes
 channels:
@@ -36,3 +37,9 @@ dependencies:
   - pyyaml               # pipeline configs (configs/*.yaml)
   - pytest               # pipeline tests (tests/)
   - python-dotenv        # reads API keys from .env (never committed)
+  - pip
+  # Module A baselines (added 2026-12-13, pip, pinned; same versions on the laptop and the lab PC)
+  - pip:
+      - duckdb==2.0.1      # SQL over the Parquet pixel store (loader); MIT
+      - lightgbm==4.7.0    # gradient-boosted trees baseline; MIT
+      - aeon==1.7.0        # MiniRocket baseline; BSD-3-Clause

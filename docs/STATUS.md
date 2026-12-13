@@ -8,9 +8,9 @@ tags: [status]
 
 Updated 2026-12-13 · laptop (Photon)
 
-- **Now:** cleaning checks C1 (purity ≥ 0.7), C2 and C7 done; blocks and folds built. Next is the loader (cleaning C3–C8 plus features), which needs the user's OK on its plan.
+- **Now:** loader built and run; feature table ready (89,680 field-years, 82,990 training rows). Waiting for the user's OK on minimum clear share 0.5 ([research/loader_checks.md](research/loader_checks.md)). Then the pixel sample export and E1.
 - **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
-- **Next:** loader, then the clear-share plots and the feature-similarity check, then the pixel sample export and E1. Lab PC disk: v1 104.7 GB + cdl_pixels 0.3 GB.
+- **Next:** pixel sample export (pixel Random Forest), the training/evaluation code (folds, tuning, block bootstrap), then E1. Lab PC disk: v1 104.7 GB + cdl_pixels 0.3 GB + features about 0.4 GB.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `build/training-data` (from `build/preprocessing`, which has no PR yet).
 

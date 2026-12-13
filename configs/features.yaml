@@ -1,0 +1,18 @@
+# Loader settings for Module A features (docs/design/experiment_protocol.md, sections 2.1-2.2).
+# Every choice that E8 varies is a setting here; the defaults are the main (approved) setting.
+base: extraction.yaml
+
+# Stage 1: pixels -> one row per field and image date (expensive: reads the pixel store on the lab PC)
+edge_m: 20                 # C3: pixels at least this far inside the field
+edge_fallback_m: 10        # C3: fields with no pixel that far in use this instead (42 fields at 20 m)
+clear_classes: [4, 5, 6, 7]  # C4: SCL vegetation, not vegetated, water, unclassified
+reflectance_max: 10000     # C5: a pixel is dropped if any band is <= 0 or above this
+drop_processing: ["99.05"] # C7: Sentinel-2C commissioning images, 1-12 % too bright (cleaning_checks.md)
+
+# Stage 2: field dates -> slot table (cheap: runs on the laptop from the stage 1 table)
+min_clear_share: 0.5       # C6: skip a field's date if less than this share of the field is clear
+slot_days: 10              # 10 (main, 37 slots) or 5 (73 slots)
+gaps: fill                 # fill (straight line between real slots) or nan (left empty)
+window: jan                # jan (January-December) or mar (March-February; year 2025 is left out)
+purity_min: 0.7            # C1: training rows need inner class purity >= this (all-pixel if no inner pixel)
+folds_file: splits/blocks_10km.parquet

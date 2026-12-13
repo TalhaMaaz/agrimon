@@ -174,3 +174,12 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - **E7:** field-size bands and an under-2-ha test (1,617 fields; only 27 under 1 ha).
   - **Model features:** data-quality measures are kept out of the model features (they encode tile, orbit and year).
   - Recorded in the protocol, H-03, H-04 and H-20.
+- **Packages:** DuckDB 2.0.1 (MIT), LightGBM 4.7.0 (MIT) and aeon 1.7.0 (BSD-3) installed on both machines and pinned in `environment-spikes.yml`. LightGBM had been missing on both.
+- **Loader built and run:** `src/agrimon/loader.py`, `src/agrimon/features.py` and `configs/features.yaml`, with tests (17 passing).
+  - Stage 1 (DuckDB, lab PC, about 12 min) gave 3.41 M field-dates. The first run ran out of memory on 15RXQ 2023 (DuckDB's median keeps every value of a group); fixed with batches of 20 images.
+  - Stage 2 gave 89,680 field-years × (481 values + 37 masks): **coverage 100 %, 82,990 training rows.**
+- **Checks** ([loader_checks.md](research/loader_checks.md)):
+  - **Class curves:** NDVI per class looks right (cane green April–October with a harvest drop, rice flooded in April).
+  - **Clear share:** NDVI error falls steadily as clear share rises, and is bad below 0.3. Cut-offs of 0.3–0.7 cost at most 1–3 slots. Proposed 0.5; **waiting for the user.**
+  - **Feature similarity:** levels off at 7.5–10 km, so the 10 km blocks are confirmed.
+  - **C8:** removes nothing (minimum 11 real slots).
