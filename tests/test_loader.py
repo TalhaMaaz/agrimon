@@ -70,3 +70,26 @@ def test_phenology_and_time_features():
     assert np.isclose(tf.tf_NDVI_maxdrop, -0.55) and tf.tf_NDVI_maxdrop_slot == 31
     assert np.isclose(tf.tf_NDVI_area_above_03, 21 * 0.5) and tf.tf_peak_swir1_nir == 1.0
     assert FT.slot_month(37, 10)[0] == 1 and FT.slot_month(37, 10)[36] == 12
+
+
+def test_fill_linear_matches_numpy_interp():
+    rng = np.random.default_rng(1)
+    v = rng.random((200, 37)).astype("float32")
+    v[rng.random(v.shape) < 0.6] = np.nan
+    v[0] = np.nan                                         # a row with no real value stays empty
+    got = L.fill_linear(v.copy())
+    x = np.arange(37)
+    for i in range(1, 200):
+        ok = ~np.isnan(v[i])
+        if ok.any():
+            assert np.allclose(got[i], np.interp(x, x[ok], v[i, ok]), atol=1e-6)
+    assert np.isnan(got[0]).all()
+
+
+def test_sample_pixels_caps_per_field():
+    from agrimon import pixels as PX
+    pix = pd.DataFrame({"pixel_id": range(30), "field_id": [1] * 25 + [2] * 5, "metres_from_edge": [25] * 30,
+                        "tile_group": "T"})
+    s = PX.sample_pixels(pix, 20, 10, n=20)
+    assert s.groupby("field_id").size().to_dict() == {1: 20, 2: 5}
+    assert s.equals(PX.sample_pixels(pix, 20, 10, n=20))       # same seed, same pixels

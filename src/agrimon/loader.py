@@ -147,6 +147,22 @@ def slot_of(dates, slot_days, window):
     return season, slot
 
 
+def fill_linear(v):
+    """Fill NaN along axis 1 by straight lines between the nearest real values on each side; before the
+    first and after the last real value, the nearest real value. Rows without any real value stay NaN.
+    Vectorised (same result as numpy.interp per row), because the pixel table has about 1.8 M rows."""
+    n, S = v.shape
+    ok = ~np.isnan(v)
+    idx = np.broadcast_to(np.arange(S), (n, S))
+    prev = np.maximum.accumulate(np.where(ok, idx, -1), axis=1)
+    nxt = np.minimum.accumulate(np.where(ok, idx, S)[:, ::-1], axis=1)[:, ::-1]
+    p, q = np.clip(prev, 0, S - 1), np.clip(nxt, 0, S - 1)
+    vp, vq = np.take_along_axis(v, p, 1), np.take_along_axis(v, q, 1)
+    w = np.where((prev >= 0) & (nxt < S), (idx - prev) / np.maximum(nxt - prev, 1), 0.0)
+    out = np.where(prev < 0, vq, np.where(nxt >= S, vp, vp + w * (vq - vp)))
+    return np.where(ok, v, out).astype(v.dtype)
+
+
 def to_slots(fd, slot_days=10, gaps="fill"):
     """Wide slot table from field dates with columns field_id, season, slot and FEATURES.
 
@@ -162,15 +178,8 @@ def to_slots(fd, slot_days=10, gaps="fill"):
     cube[g.row.values, g.slot.values, :] = g[FEATURES].values
     real = ~np.isnan(cube[:, :, FEATURES.index("NDVI")])
     if gaps == "fill":
-        x = np.arange(S)
-        for i in range(len(keys)):
-            r = real[i]
-            if r.sum() == 0 or r.all():
-                continue
-            for j in range(len(FEATURES)):
-                ok = r & ~np.isnan(cube[i, :, j])
-                if ok.any():
-                    cube[i, :, j] = np.interp(x, x[ok], cube[i, ok, j])
+        for j in range(len(FEATURES)):
+            cube[:, :, j] = fill_linear(cube[:, :, j])
     elif gaps != "nan":
         raise ValueError(f"unknown gaps {gaps!r}")
     cols = {f"{f}_s{s + 1:02d}": cube[:, s, j] for j, f in enumerate(FEATURES) for s in range(S)}
