@@ -52,7 +52,7 @@ Source: `docs/archive/kit-v1/agent/RESEARCH_AND_ARCHITECTURE.md` step 1, `MODULE
 | DQ-11 | Which metrics are headline metrics (accuracy, macro-F1, per-class scores), and how is uncertainty in them reported (seeds, block bootstrap)? | Class imbalance makes plain accuracy misleading. | H-03 | P2 | open |
 | DQ-12 | Are calibrated probabilities needed, and with which method? | The map shows confidence; Module B may use it. | H-15 | P2 | open |
 | DQ-13 | Which model ladder: majority and rule baselines, gradient boosting, temporal CNN, attention models? Is a pretrained foundation model worth it? | Defines the experiments; needs to fit a 6 GB GPU or CPU-only lab PC. | H-04 | P2 | open |
-| DQ-14 | Which class list and what policy for rare classes? Binary (sugarcane vs non-sugarcane), multi-class, or multi-class trained and shown as cane vs non-cane? | Depends on the dataset audit; affects every metric. The user prefers cane vs non-cane only if it makes the work easier (product spec P-2); "non-cane" is a mixed, varied class, so it may not. | H-08, H-19 | P2 | open |
+| DQ-14 | Which class list and what policy for rare classes? Binary (sugarcane vs non-sugarcane), multi-class, or multi-class trained and shown as cane vs non-cane? | Depends on the dataset audit; affects every metric. The user prefers cane vs non-cane only if it makes the work easier (product spec P-2); "non-cane" is a mixed, varied class, so it may not. | H-08, H-19 | P2 | decided 2026-12-13 (user): train 8 classes; report 8-class and cane vs non-cane. See experiment_protocol.md |
 
 ## Product and later modules
 

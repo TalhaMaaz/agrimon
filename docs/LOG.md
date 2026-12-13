@@ -147,3 +147,10 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - The chat has been summarised three times (2026-11-14, 2026-11-26, 2026-12-12), so explanations that existed only in the chat were saved from the transcript:
     - [project_explained.md](learning/project_explained.md): the current start-to-finish explanation, with the papers behind each choice;
     - [chat_answers.md](learning/chat_answers.md): 16 earlier answers, word for word, each with a "Status now" note on what has changed since. Topics: tool list, build order, roadmap, Earth Engine models, the model choice, tiles, the worked 481-column example, why 105 GB, data size per model, the declined extra baselines, the gap analysis.
+
+## 2026-12-13 · protocol approved
+
+- **Decisions (user):** train on 8 classes and also report cane vs non-cane (DQ-14 closed); 20 m edge; purity and clear-share cut-offs proposed from plots, approved before use; the pixel Random Forest is **required**, not optional; protocol approved as written, including E4. Recorded in [experiment_protocol.md](design/experiment_protocol.md) section 11.
+- **Checked:** the lab PC is reachable, the v1 store is in place, 746 GB free, and the Earth Engine credentials are still there (needed for purity).
+- **Presentation:** a separate session built the deck on its own branch `docs/presentation`. Slides for preprocessing and baseline results are added once scores exist.
+- **Next:** label purity.

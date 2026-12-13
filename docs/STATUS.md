@@ -6,9 +6,9 @@ tags: [status]
 
 # STATUS
 
-Updated 2026-12-12 · laptop (Photon)
+Updated 2026-12-13 · laptop (Photon)
 
-- **Now:** baseline experiment protocol drafted ([design/experiment_protocol.md](design/experiment_protocol.md)), waiting for the user's approval and decisions (multi-class or binary, cut-offs, pixel Random Forest). This semester: baselines only.
+- **Now:** experiment protocol approved (2026-12-13); building label purity first. This semester: baselines only.
 - **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
 - **Next:** label purity from Earth Engine CDL, then blocks and folds (10 km), the loader, and experiment E1.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
@@ -17,7 +17,6 @@ Updated 2026-12-12 · laptop (Photon)
 ## Open decisions (user)
 
 - Exact study area and years for Stage 1 (Iberia parish checked so far).
-- Crop task: binary cane vs non-cane, or multi-class shown as cane vs non-cane (DQ-14).
 - Code licence (MIT or Apache-2.0), needed before the first code milestone.
 - Confirm that the company's 8 lakh digitised acres include JDW's 4.5 lakh (speaker notes, slide 8).
 

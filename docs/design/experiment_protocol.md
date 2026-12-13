@@ -1,14 +1,14 @@
 ---
 type: design
-status: draft (awaiting user approval)
+status: approved (2026-12-13)
 tags: [module-a, experiments, protocol, baselines]
 ---
 
 # Module A experiment protocol: baselines (semester 1)
 
-Draft 2026-12-12. It defines what the baseline experiments test, on which data, how they are scored, and what would count as an answer. It is written before any model is trained, so the results cannot shape the questions. Evidence for each choice is in [literature round 3](../research/literature_round3.md). Deep models come after this semester and get their own section later; they will use the same data, splits and metrics.
+Draft 2026-12-12, approved by the user 2026-12-13 (decisions in section 11). It defines what the baseline experiments test, on which data, how they are scored, and what would count as an answer. It is written before any model is trained, so the results cannot shape the questions. Evidence for each choice is in [literature round 3](../research/literature_round3.md). Deep models come after this semester and get their own section later; they will use the same data, splits and metrics.
 
-Items marked **(decide)** need the user's decision. Items marked **(provisional)** are proposals to be confirmed by a check described in the text.
+Items marked **(provisional)** are proposals to be confirmed by a check described in the text.
 
 ## 1. Research questions
 
@@ -28,7 +28,7 @@ Items marked **(decide)** need the user's decision. Items marked **(provisional)
 
 **Source:** extraction v1 on the lab PC, `~/agrimon/data/processed/v1`: 11,210 fields, 89,680 field-years (2018–2025), 5.19 billion pixel rows. Details are in the [pipeline handbook](../learning/pipeline_handbook.html).
 
-**Classes (decide, recommended: multi-class):** train on 8 classes (sugarcane, soybeans, fallow, pasture, aquaculture, corn, rice, other). Report the 8-class results and cane vs non-cane, made by merging the 7 non-cane predictions. The alternative is to train cane vs non-cane only.
+**Classes (decided 2026-12-13: multi-class):** train on 8 classes (sugarcane, soybeans, fallow, pasture, aquaculture, corn, rice, other). Report the 8-class results and cane vs non-cane, made by merging the 7 non-cane predictions.
 
 **Season:** a label covers one calendar year, January–December. In Louisiana, cane is planted in August–September and harvested from about October to early January (literature round 3, section 4), so the calendar window holds the growth and most of the harvest. This is a stated assumption (H-20), not tested this semester.
 
@@ -38,12 +38,12 @@ Applied in the loader, in this order. Each step records how many field-years it 
 
 | # | Step | Rule | Status |
 |---|---|---|---|
-| C1 | Label purity | share of the field's pixels whose CDL code (Earth Engine `USDA/NASS/CDL`, the field's year) equals its label; drop below the cut-off | cut-off **(decide)**, set from per-class plots |
+| C1 | Label purity | share of the field's pixels whose CDL code (Earth Engine `USDA/NASS/CDL`, the field's year) equals its label; drop below the cut-off | cut-off proposed from per-class plots, approved by the user before use |
 | C2 | Crop-sequence flag | flag implausible histories (e.g. cane, then rice, then cane); count them, then decide | after the counts are seen |
-| C3 | Edge | keep pixels at least 20 m inside the field; fields with no such pixel fall back to 10 m (42 fields) | **(decide)**, recommended 20 m |
+| C3 | Edge | keep pixels at least 20 m inside the field; fields with no such pixel fall back to 10 m (42 fields) | 20 m (decided 2026-12-13) |
 | C4 | Clouds | keep pixels with SCL 4–7 | fixed |
 | C5 | Impossible values | drop pixels with any band ≤ 0 or > 10,000 | fixed |
-| C6 | Mostly cloudy dates | drop a field's date if its clear share is below the minimum | minimum **(decide)**, start 0.5 |
+| C6 | Mostly cloudy dates | drop a field's date if its clear share is below the minimum | minimum proposed from plots (start 0.5), approved by the user before use |
 | C7 | Odd images | inspect the 5 Sentinel-2C images with processing version 99.05; drop them if abnormal | check |
 | C8 | Too few real observations | drop field-years with too few 10-day slots holding a real observation | threshold set from data; currently no field-year has fewer than 10 clear dates |
 
@@ -93,7 +93,7 @@ All models get the same rows and the same folds.
 | Logistic regression | 481 features, standardised on training data | L2 penalty, balanced class weights; regularisation strength tuned |
 | Random Forest | 481 features | 500 trees, √features per split, balanced class weights; leaf size and depth tuned |
 | LightGBM | 481 features | balanced class weights; leaves, learning rate and minimum leaf data tuned; early stopping on the inner fold |
-| Pixel Random Forest with a field vote (decide, optional) | 20 sampled clean pixels per field-year, 481 features each | Random Forest as above; the field's prediction is the majority vote of its pixels |
+| Pixel Random Forest with a field vote (required, decided 2026-12-13) | 20 sampled clean pixels per field-year, 481 features each | Random Forest as above; the field's prediction is the majority vote of its pixels |
 
 **Tuning budget:** the same for every tuned model, 20 random configurations scored by inner-fold macro F1.
 
@@ -143,7 +143,6 @@ All models get the same rows and the same folds.
 
 **Optional, if time:**
 - E9: early-season accuracy, using slots up to the end of June, August and October (Random Forest; related work Rußwurm et al. 2023).
-- The pixel Random Forest.
 
 ## 7. Expected results, written down in advance
 
@@ -180,14 +179,15 @@ These are guesses recorded so they can be checked honestly, not targets:
  2  crop-sequence counts (C2), odd images (C7)
  3  blocks + folds (3.1, 3.2), saved
  4  loader: cleaning C3–C8 + features (2.2)  ──►  feature similarity check (3.1)
+ 4b pixel sample export for the pixel Random Forest (20 clean pixels per field-year)
  5  E1, then E4, E5, E2, E3, E7, E8          ──►  results table, LOG
  6  E6 when the NASS and Di Tommaso data are confirmed
 ```
 
-## 11. Decisions needed from the user
+## 11. Decisions (user, 2026-12-13)
 
-1. Multi-class (recommended) or binary.
-2. Edge 20 m (recommended), and approval of the purity and clear-share cut-offs after the plots.
-3. Pixel Random Forest: include if time allows, or drop.
-4. Approve this protocol, including E4 (random-split comparison) and E5–E8.
-5. NASS Quick Stats needs a free API key from the user if annual parish acreage is wanted for E6(a).
+1. Classes: train on 8 classes; report 8-class results and cane vs non-cane.
+2. Edge 20 m. Purity and clear-share cut-offs are proposed from plots and approved by the user before use.
+3. Pixel Random Forest: required (not optional).
+4. Protocol approved as written, including E4 and E5–E8.
+5. Still open: NASS Quick Stats needs a free API key from the user if annual parish acreage is wanted for E6(a).
