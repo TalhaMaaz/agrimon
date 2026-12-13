@@ -8,9 +8,9 @@ tags: [status]
 
 Updated 2026-12-13 · laptop (Photon)
 
-- **Now:** E1 running unattended on the lab PC (`~/agrimon/queue_e1.sh`, logs `train_e1.out` and `queue_e1.out`, report to `data/results/e1_report.md`). Expected to finish overnight.
+- **Now:** E1: 7 of 9 baselines finished. The lab PC is still running LightGBM + time features, then the pixel export and the pixel Random Forest (`~/agrimon/queue_e1.sh`, log `data/results/train.log`, `QUEUE_DONE` in `queue_e1.out`). Laptop runs are done; predictions are in laptop `data/results/e1_*`.
 - **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
-- **Next:** read the E1 report, write results up (docs/research/e1_results.md), then E4, E5, E2, E3, E7, E8. Open: NASS Quick Stats key (user) for E6.
+- **Next:** copy the remaining lab runs to the laptop, run `notebooks/results/e1_report.py`, write `docs/research/e1_results.md`; then E4, E5, E2, E3, E7, E8. Open: NASS Quick Stats key (user) for E6; laptop NVIDIA driver (only for deep models).
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `build/training-data` (from `build/preprocessing`, which has no PR yet).
 

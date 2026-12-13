@@ -198,3 +198,11 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - majority and the phenology rule are done (inner macro F1 0.28–0.33 for the rule);
   - LightGBM is slow (about 2 min per tuning configuration), so the full queue is expected to take most of the night;
   - the queue (`~/agrimon/queue_e1.sh`) then runs RF/LightGBM + time features, MiniRocket, the pixel export, the pixel Random Forest and the E1 report.
+- **E1 progress (2026-12-13 evening):**
+  - **Runs split across two machines** (user's suggestion): the lab PC runs LightGBM (raw, + time features), the pixel export and the pixel Random Forest; the laptop (Ryzen 7 5800H, 16 threads) runs logistic regression, Random Forest (raw, + time features) and MiniRocket. Same pinned versions, folds and seeds on both; each run records its host.
+  - **LightGBM fix:** the first search was far too slow (learning rate down to 0.02, up to 3,000 rounds × 8 classes). Narrowed to learning rate 0.05–0.2, at most 1,500 rounds, 127 leaves, patience 50 (`f5a02a5`); it now takes about 30–80 s per configuration.
+  - **Finished:** majority, phenology rule, LightGBM raw (67 min, lab); logistic regression (47 min), Random Forest raw (22 min), Random Forest + time features (35 min), MiniRocket (60 min) (laptop).
+  - **Still running on the lab PC:** LightGBM + time features, then the pixel export and the pixel Random Forest.
+  - Predictions: laptop `data/results/e1_*` (lab runs copied as they finish) and lab `~/agrimon/data/results/`. Not committed.
+- **GPU:** the baselines need none; all run on CPU. The laptop's NVIDIA driver is not loading (no `/proc/driver/nvidia`), which matters only for the deep models, planned on a lab GPU.
+- **Publication (discussed):** the baselines alone are not new. A possible paper is an honest-evaluation study of sugarcane mapping (E2–E6), later with Louisiana → Pakistan transfer. This is to be decided on the E1–E8 numbers.
