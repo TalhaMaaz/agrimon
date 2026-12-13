@@ -154,3 +154,10 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Checked:** the lab PC is reachable, the v1 store is in place, 746 GB free, and the Earth Engine credentials are still there (needed for purity).
 - **Presentation:** a separate session built the deck on its own branch `docs/presentation`. Slides for preprocessing and baseline results are added once scores exist.
 - **Next:** label purity.
+- **Label purity built and run (C1):**
+  - Code: `src/agrimon/purity.py`, with 3 unit tests. It gets CDL codes at every 10 m pixel centre through Earth Engine on the tile grid.
+  - **Found:** CDL is 30 m for 2018–2023 and 10 m for 2024–2025.
+  - **Checked:** Earth Engine and the local 2023 GeoTIFF agree at 6,724/6,724 sample pixels. CSB's label equals the field's majority CDL code in 99.24 % of field-years.
+  - **Run:** lab PC, about 100 s; `cdl_pixels/` is 332 MB and `field_purity.parquet` 2.6 MB, both next to v1.
+  - **Results:** median inner purity ranges from 0.87 (pasture) to 0.99 (sugarcane), and inner pixels are much purer than all pixels. Proposed cut-off: inner class purity ≥ 0.7, which keeps 72–96 % per class and 708 rice field-years.
+  - Details: [label_purity.md](research/label_purity.md). **Waiting on the user's cut-off decision.**

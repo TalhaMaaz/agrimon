@@ -8,9 +8,9 @@ tags: [status]
 
 Updated 2026-12-13 · laptop (Photon)
 
-- **Now:** experiment protocol approved (2026-12-13); building label purity first. This semester: baselines only.
+- **Now:** label purity done ([research/label_purity.md](research/label_purity.md)); waiting for the user's cut-off choice (proposed: inner purity ≥ 0.7). Then blocks and folds, and the loader.
 - **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
-- **Next:** label purity from Earth Engine CDL, then blocks and folds (10 km), the loader, and experiment E1.
+- **Next:** crop-sequence counts (C2) and the odd images (C7), then blocks and folds (10 km), the loader with the clear-share plots, and E1. Lab PC disk: v1 104.7 GB + cdl_pixels 0.3 GB.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `build/training-data` (from `build/preprocessing`, which has no PR yet).
 
