@@ -165,3 +165,12 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **C7 odd images:** the 5 Sentinel-2C `N9905` images read 1–12 % brighter than the same-day, same-orbit Sentinel-2A image. **Dropped** (no date lost). See [cleaning_checks.md](research/cleaning_checks.md).
 - **C2 crop sequences:** 16.1 % of middle years are one-year switches. Most are the cane cycle: cane → fallow → cane (5,519) and cane → soybeans → cane (2,976), with high purity. The suspicious ones are rare and mostly below 0.7 purity. **Nothing removed;** a flag is kept for E7.
 - **Blocks and folds:** `src/agrimon/splits.py`, with a unit test; 43 blocks of 10 km in 5 folds, and a 5 km version (123 blocks) for E8. Rice cannot be balanced at 10 km (two blocks hold 58 % of it), so per-class F1 is reported on pooled out-of-fold predictions. See [splits.md](research/splits.md).
+- **Protocol additions (user, via the side chat, confirmed here):**
+  - **Loader settings:** slot mask columns; slot length (10 or 5 days), gap mode (filled or NaN) and season window (Jan–Dec or Mar–Feb).
+  - **E8 variants:** a three-way slot comparison chosen on the inner folds, and a Mar–Feb window without 2025.
+  - **Models:** time-feature ablation for Random Forest and LightGBM; MiniRocket (aeon 1.7.0, BSD-3-Clause per PyPI); DTW left out.
+  - **E2:** leave-one-year-out.
+  - **Scoring:** macro F1 without `other`; one primary comparison named in advance (the tree model chosen on the inner folds, against the phenology rule and logistic regression), with everything else labelled exploratory.
+  - **E7:** field-size bands and an under-2-ha test (1,617 fields; only 27 under 1 ha).
+  - **Model features:** data-quality measures are kept out of the model features (they encode tile, orbit and year).
+  - Recorded in the protocol, H-03, H-04 and H-20.
