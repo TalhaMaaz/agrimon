@@ -94,7 +94,8 @@ def sample_config(name, rng):
     if name == "rf":
         return {"min_samples_leaf": int(rng.choice([1, 2, 5, 10, 20])), "max_depth": rng.choice([None, 20, 30, 40])}
     if name == "lgbm":
-        return {"num_leaves": int(rng.integers(15, 256)), "learning_rate": float(10 ** rng.uniform(-1.7, -0.7)),
+        # learning rate 0.05-0.2: lower rates needed thousands of rounds x 8 classes per fit (too slow on 8 cores)
+        return {"num_leaves": int(rng.integers(15, 128)), "learning_rate": float(10 ** rng.uniform(-1.3, -0.7)),
                 "min_child_samples": int(rng.integers(10, 201))}
     if name == "minirocket":
         return {"alpha": float(10 ** rng.uniform(-1, 4))}
@@ -121,7 +122,7 @@ def make_model(name, cfg, seed, tuning=False):
                                       class_weight="balanced", n_jobs=-1, random_state=seed, **cfg)
     if name == "lgbm":
         import lightgbm as lgb
-        return lgb.LGBMClassifier(n_estimators=cfg.get("n_estimators", 3000), class_weight="balanced",
+        return lgb.LGBMClassifier(n_estimators=cfg.get("n_estimators", 1500), class_weight="balanced",
                                   subsample=0.8, subsample_freq=1, colsample_bytree=0.8, random_state=seed,
                                   n_jobs=8, verbose=-1, **{k: v for k, v in cfg.items() if k != "n_estimators"})
     if name == "minirocket":
@@ -133,7 +134,7 @@ def fit(name, model, X, y, Xval=None, yval=None):
     """Fit; LightGBM stops early on the validation rows when they are given."""
     if name == "lgbm" and Xval is not None:
         import lightgbm as lgb
-        model.fit(X, y, eval_set=[(Xval, yval)], callbacks=[lgb.early_stopping(100, verbose=False)])
+        model.fit(X, y, eval_set=[(Xval, yval)], callbacks=[lgb.early_stopping(50, verbose=False)])
     else:
         model.fit(X, y)
     return model
@@ -162,6 +163,7 @@ def run_cv(t, name, kind, seed=0, k=5):
             if name == "lgbm":
                 c = {**c, "n_estimators": int(m.best_iteration_ or m.n_estimators)}
             tuning.append({"fold": f, "config": json.dumps(c, default=str), "inner_macro_f1": s, "seconds": time.time() - t0})
+            log.info("%s fold %d config %d/%d: inner macro F1 %.3f, %.0f s", name, f, i + 1, len(configs), s, time.time() - t0)
             if s > best_score:
                 best, best_score = c, s
         tr = ok & (fold != f)
