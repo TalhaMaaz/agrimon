@@ -8,9 +8,9 @@ tags: [status]
 
 Updated 2026-12-13 · laptop (Photon)
 
-- **Now:** loader built and run; feature table ready (89,680 field-years, 82,990 training rows). Waiting for the user's OK on minimum clear share 0.5 ([research/loader_checks.md](research/loader_checks.md)). Then the pixel sample export and E1.
+- **Now:** E1 running unattended on the lab PC (`~/agrimon/queue_e1.sh`, logs `train_e1.out` and `queue_e1.out`, report to `data/results/e1_report.md`). Expected to finish overnight.
 - **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
-- **Next:** pixel sample export (pixel Random Forest), the training/evaluation code (folds, tuning, block bootstrap), then E1. Lab PC disk: v1 104.7 GB + cdl_pixels 0.3 GB + features about 0.4 GB.
+- **Next:** read the E1 report, write results up (docs/research/e1_results.md), then E4, E5, E2, E3, E7, E8. Open: NASS Quick Stats key (user) for E6.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `build/training-data` (from `build/preprocessing`, which has no PR yet).
 

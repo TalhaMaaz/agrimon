@@ -183,3 +183,18 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - **Clear share:** NDVI error falls steadily as clear share rises, and is bad below 0.3. Cut-offs of 0.3–0.7 cost at most 1–3 slots. Proposed 0.5; **waiting for the user.**
   - **Feature similarity:** levels off at 7.5–10 km, so the 10 km blocks are confirmed.
   - **C8:** removes nothing (minimum 11 real slots).
+- **User:** minimum clear share 0.5 (E8 tests 0.3 and 0.7).
+- **Training code:**
+  - `src/agrimon/train.py`: 5 outer folds; inner fold (k + 1) mod 5 for tuning; 20 seeded configurations; refit on 4 folds; every test row predicted.
+  - `src/agrimon/evaluate.py`: macro F1 (with and without `other`), cane F1, accuracy per field and by acres, and block-bootstrap intervals with paired differences.
+  - `src/agrimon/pixels.py`: 20 inner pixels per field, slot features per pixel-year.
+  - Also MiniRocket (aeon) with ridge, and `notebooks/results/e1_report.py`.
+  - 22 tests; smoke-tested on a synthetic table.
+- **Implementation choices, recorded in the protocol:**
+  - Random Forest tunes with 200 trees (final 500).
+  - The pixel Random Forest uses 20 % row subsampling per tree and 100-tree tuning fits.
+  - MiniRocket "probabilities" are a softmax of ridge scores, not calibrated, so E5 covers Random Forest and LightGBM only.
+- **E1 running on the lab PC** (started 20:43):
+  - majority and the phenology rule are done (inner macro F1 0.28–0.33 for the rule);
+  - LightGBM is slow (about 2 min per tuning configuration), so the full queue is expected to take most of the night;
+  - the queue (`~/agrimon/queue_e1.sh`) then runs RF/LightGBM + time features, MiniRocket, the pixel export, the pixel Random Forest and the E1 report.

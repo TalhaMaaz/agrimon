@@ -110,12 +110,12 @@ All models get the same rows and the same folds.
 | Majority class | none | always predicts the most frequent training class |
 | Phenology rule | 5 phenology features | a decision tree of depth at most 3: a readable rule, fitted on training data |
 | Logistic regression | 481 features, standardised on training data | L2 penalty, balanced class weights; regularisation strength tuned |
-| Random Forest | 481 features | 500 trees, √features per split, balanced class weights; leaf size and depth tuned |
+| Random Forest | 481 features + 37 slot masks | 500 trees, √features per split, balanced class weights; leaf size and depth tuned (with 200 trees while tuning, to save time) |
 | LightGBM | 481 features | balanced class weights; leaves, learning rate and minimum leaf data tuned; early stopping on the inner fold |
 | Random Forest + time features | raw slots + time features (2.2) | as Random Forest |
 | LightGBM + time features | raw slots + time features (2.2) | as LightGBM |
 | MiniRocket | the 13 slot series (filled 10-day) | random convolution features + a linear classifier (Dempster, Schmidt & Webb, KDD 2021; DOI to verify), package `aeon` 1.7.0 (BSD-3-Clause, pinned); the bridge to TempCNN |
-| Pixel Random Forest with a field vote (required, decided 2026-12-13) | 20 sampled clean pixels per field-year, 481 features each | Random Forest as above; the field's prediction is the majority vote of its pixels |
+| Pixel Random Forest with a field vote (required, decided 2026-12-13) | 20 sampled clean pixels per field-year, 481 features each | Random Forest as above, but each tree sees a random 20 % of the pixel rows and tuning fits use 100 trees (about 20× more rows than field-years); the same pixels are used in every year; the field's prediction is the majority vote of its pixels, scored at field level |
 
 **Ladder (user, 2026-12-13):** majority → phenology rule → logistic regression → Random Forest / LightGBM on raw slots → Random Forest / LightGBM + time features → MiniRocket, plus the pixel Random Forest with a vote. DTW nearest-neighbour was considered and left out: it is slow on 90,000 field-years and overlaps the phenology rule and MiniRocket.
 
