@@ -14,7 +14,9 @@ probabilities), tuning.csv and run.json.
 import argparse
 import json
 import logging
+import os
 import re
+import socket
 import time
 from pathlib import Path
 
@@ -274,6 +276,7 @@ def main(argv=None):
         preds.to_parquet(run / "predictions.parquet", index=False)
         tuning.to_csv(run / "tuning.csv", index=False)
         (run / "run.json").write_text(json.dumps({"model": name, "features": kind, "table": a.table, "seed": a.seed,
+                                                  "host": socket.gethostname(), "cpus": os.cpu_count(),
                                                   "minutes": round((time.time() - t0) / 60, 1)}, indent=1))
         log.info("%s done in %.1f min", run.name, (time.time() - t0) / 60)
 
