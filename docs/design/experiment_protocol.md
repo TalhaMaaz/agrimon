@@ -43,7 +43,7 @@ Applied in the loader, in this order. Each step records how many field-years it 
 | C3 | Edge | keep pixels at least 20 m inside the field; fields with no such pixel fall back to 10 m (42 fields) | 20 m (decided 2026-12-13) |
 | C4 | Clouds | keep pixels with SCL 4–7 | fixed |
 | C5 | Impossible values | drop pixels with any band ≤ 0 or > 10,000 | fixed |
-| C6 | Mostly cloudy dates | drop a field's date if its clear share is below the minimum | minimum proposed from plots (start 0.5), approved by the user before use |
+| C6 | Mostly cloudy dates | drop a field's date if its clear share is below the minimum | 0.5 (user, 2026-12-13; E8 tests 0.3 and 0.7; [loader_checks.md](../research/loader_checks.md)) |
 | C7 | Odd images | the 5 Sentinel-2C images with processing version 99.05 | dropped: 1–12 % brighter than the same-day Sentinel-2A image ([cleaning_checks.md](../research/cleaning_checks.md)) |
 | C8 | Too few real observations | drop field-years with too few 10-day slots holding a real observation | nothing removed: minimum 11 real slots, 1st percentile 20 ([loader_checks.md](../research/loader_checks.md)) |
 

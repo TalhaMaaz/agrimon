@@ -1,6 +1,6 @@
 ---
 type: research
-status: awaiting user decision (minimum clear share)
+status: done (minimum clear share 0.5, user 2026-12-13)
 tags: [module-a, loader, cleaning, validation]
 ---
 
@@ -56,7 +56,7 @@ Training rows per class: sugarcane 53,668; soybeans 12,515; fallow 8,030; other 
 
 **Interpretation:** the features carry the expected crop calendars, so the loader is doing what it should.
 
-## Check 2: minimum clear share (C6), decision needed
+## Check 2: minimum clear share (C6), decided 0.5 (user, 2026-12-13)
 
 ![NDVI deviation by clear share](figures/clear_share_ndvi_deviation.png)
 
