@@ -161,3 +161,7 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - **Run:** lab PC, about 100 s; `cdl_pixels/` is 332 MB and `field_purity.parquet` 2.6 MB, both next to v1.
   - **Results:** median inner purity ranges from 0.87 (pasture) to 0.99 (sugarcane), and inner pixels are much purer than all pixels. Proposed cut-off: inner class purity ≥ 0.7, which keeps 72–96 % per class and 708 rice field-years.
   - Details: [label_purity.md](research/label_purity.md). **Waiting on the user's cut-off decision.**
+- **User:** purity cut-off 0.7 on inner purity, approved.
+- **C7 odd images:** the 5 Sentinel-2C `N9905` images read 1–12 % brighter than the same-day, same-orbit Sentinel-2A image. **Dropped** (no date lost). See [cleaning_checks.md](research/cleaning_checks.md).
+- **C2 crop sequences:** 16.1 % of middle years are one-year switches. Most are the cane cycle: cane → fallow → cane (5,519) and cane → soybeans → cane (2,976), with high purity. The suspicious ones are rare and mostly below 0.7 purity. **Nothing removed;** a flag is kept for E7.
+- **Blocks and folds:** `src/agrimon/splits.py`, with a unit test; 43 blocks of 10 km in 5 folds, and a 5 km version (123 blocks) for E8. Rice cannot be balanced at 10 km (two blocks hold 58 % of it), so per-class F1 is reported on pooled out-of-fold predictions. See [splits.md](research/splits.md).

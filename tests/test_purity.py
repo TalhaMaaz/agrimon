@@ -42,3 +42,4 @@ def test_field_without_inner_pixels_has_nan_inner_purity():
     t = PU.purity_table(pix, codes, labels, CLASSES).set_index("field_id")
     assert t.loc[1, "n_inner"] == 0 and np.isnan(t.loc[1, "purity_code_inner"])
     assert t.loc[1, "purity_code"] == 1.0
+

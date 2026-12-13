@@ -1,6 +1,6 @@
 ---
 type: research
-status: awaiting user decision (cut-off)
+status: decided (cut-off 0.7, user 2026-12-13)
 tags: [module-a, labels, cleaning, purity]
 ---
 
@@ -72,4 +72,4 @@ Further observations:
 - **E8 tests the choice.** It reruns Random Forest at 0.6 and 0.8, so we can show the results do not hinge on 0.7.
 - **Test sets are not filtered** (protocol 5.3). Purity is used to report results by purity band.
 
-**Decision needed from the user:** the cut-off (proposed 0.7 on inner class purity).
+**Decision (user, 2026-12-13):** inner class purity ≥ 0.7 (all-pixel purity for field-years with no inner pixel).

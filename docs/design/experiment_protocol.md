@@ -38,7 +38,7 @@ Applied in the loader, in this order. Each step records how many field-years it 
 
 | # | Step | Rule | Status |
 |---|---|---|---|
-| C1 | Label purity | share of the field's pixels whose CDL code (Earth Engine `USDA/NASS/CDL`, the field's year) equals its label; drop below the cut-off | cut-off proposed from per-class plots, approved by the user before use |
+| C1 | Label purity | share of the field's pixels whose CDL code (Earth Engine `USDA/NASS/CDL`, the field's year) equals its label; drop below the cut-off | inner class purity ≥ 0.7 (user, 2026-12-13; all-pixel purity where a field has no inner pixel; [label_purity.md](../research/label_purity.md)) |
 | C2 | Crop-sequence flag | flag implausible histories (e.g. cane, then rice, then cane); count them, then decide | after the counts are seen |
 | C3 | Edge | keep pixels at least 20 m inside the field; fields with no such pixel fall back to 10 m (42 fields) | 20 m (decided 2026-12-13) |
 | C4 | Clouds | keep pixels with SCL 4–7 | fixed |
@@ -74,6 +74,8 @@ Evidence for the size:
 - **Label similarity falls with distance and levels off from about 7.5 km** (literature round 3, section 6). A 10 km block puts most near neighbours of a field in the same block.
 - **10 km gives 43 blocks with fields.** That is enough for 5 folds of about 8–9 blocks each.
 - **Rare classes are spread across many 10 km blocks** (rice in 19, corn in 15 in 2023), so every fold can contain them.
+
+As built (2026-12-13, [splits.md](../research/splits.md)): 43 blocks in 5 folds; every class is in every fold, but rice is concentrated (two blocks hold 58 % of it), so per-class F1 is reported on pooled out-of-fold predictions.
 
 Check before fixing it: once features exist, measure how similarity of the features (not the labels) falls with distance. If it reaches clearly beyond 10 km, use 20 km blocks (17 blocks) or a gap between training and test blocks. E8 also compares 5 km and 10 km blocks.
 
