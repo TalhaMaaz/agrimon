@@ -228,3 +228,6 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - accuracy is 0.95 on field-years with purity ≥ 0.8 and 0.42 below 0.6.
 - **Expectations 1–2 were confirmed,** except that corn is not a weak class (0.91).
 - **Next:** E5, E4, E8, then E2, E3 and E7 with LightGBM.
+- **Training handbook** (user request): `docs/learning/training_handbook.html`, also a private artifact. It explains how E1 was run: data preparation, nested block cross-validation, tuning, class weights, metrics, block bootstrap and paired differences, the run itself, each model's inner workings, and the results. Each idea is worked by hand on a made-up step-counter example, then shown on our data.
+  - The user chose worked numbers first, an everyday example, and repo + artifact.
+  - Fixed while writing: the rice ↔ aquaculture rotation in `e1_results.md` was stated without a count. It is now verified from the labels: 146 rice field-years are followed by aquaculture, 128 aquaculture field-years by rice.

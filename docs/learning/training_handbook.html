@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training handbook</title>
+<meta name="claude:search" content="A long illustrated handbook explaining how nine crop-type classification models were trained, tuned, tested and compared on Louisiana field data. Each idea is first worked by hand on a small step-counter example, then shown on the real data, with diagrams of nested cross-validation, a decision tree and NDVI curves. Reads like a technical teaching guide or course notes on machine-learning evaluation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a technical handbook. Sticky contents rail on wide screens, one reading column (~68ch), wide tables and diagrams scroll in their own boxes. */
+:root {
+  --bg: #f5f7f6;          /* cool off-white, slight green bias */
+  --surface: #ffffff;
+  --ink: #17201c;
+  --ink-2: #4a5852;
+  --ink-3: #75837c;
+  --rule: #d9e0dc;
+  --leaf: #2f7d4f;        /* accent: vegetation green */
+  --leaf-soft: #e3f1e8;
+  --sky: #2b6a9e;         /* second hue: imagery / satellite */
+  --sky-soft: #e2edf6;
+  --warn: #a35a12;
+  --warn-soft: #f8ecdc;
+  --code-bg: #eef2f0;
+  --f-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101513; --surface: #161d1a; --ink: #e4ebe7; --ink-2: #aebbb4; --ink-3: #85938c; --rule: #2a3530;
+    --leaf: #6cc792; --leaf-soft: #1c2f24; --sky: #7db4e3; --sky-soft: #1a2633; --warn: #e6a35c; --warn-soft: #33261a;
+    --code-bg: #1b2420; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101513; --surface: #161d1a; --ink: #e4ebe7; --ink-2: #aebbb4; --ink-3: #85938c; --rule: #2a3530;
+  --leaf: #6cc792; --leaf-soft: #1c2f24; --sky: #7db4e3; --sky-soft: #1a2633; --warn: #e6a35c; --warn-soft: #33261a;
+  --code-bg: #1b2420; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 80px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 56px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-block: 24px 60px; } nav.toc { position: static !important; max-height: none !important; } }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; max-height: calc(100vh - 48px); overflow-y: auto; font-size: 13.5px; }
+nav.toc .brand { font-family: var(--f-display); font-weight: 700; font-size: 15px; letter-spacing: .01em; margin-bottom: 14px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: t; }
+nav.toc li { counter-increment: t; }
+nav.toc a { display: grid; grid-template-columns: 22px 1fr; color: var(--ink-2); text-decoration: none; padding: 4px 6px; border-radius: 5px; }
+nav.toc a::before { content: counter(t); color: var(--ink-3); font-family: var(--f-mono); font-size: 12px; padding-top: 1px; }
+nav.toc a:hover, nav.toc a:focus-visible { background: var(--leaf-soft); color: var(--ink); outline: none; }
+main { min-width: 0; }
+.prose { max-width: 70ch; }
+header.hero { margin-bottom: 40px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--leaf); }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 10px 0 16px; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-family: var(--f-display); font-weight: 600; font-size: 27px; line-height: 1.2; margin: 64px 0 14px; text-wrap: balance; scroll-margin-top: 20px; }
+h2 .n { font-family: var(--f-mono); font-size: 15px; color: var(--leaf); margin-right: 10px; vertical-align: 3px; }
+h3 { font-family: var(--f-display); font-weight: 600; font-size: 19px; margin: 34px 0 8px; text-wrap: balance; }
+h4 { font-family: var(--f-body); font-weight: 600; font-size: 15px; margin: 22px 0 4px; }
+p { margin: 0 0 14px; }
+.lede { font-size: 18px; color: var(--ink-2); max-width: 64ch; }
+a { color: var(--sky); }
+code, .mono { font-family: var(--f-mono); font-size: .86em; }
+:not(pre) > code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font-size: 13px; line-height: 1.55; margin: 10px 0 18px; }
+pre code { font-size: inherit; }
+pre .c { color: var(--ink-3); }
+ul, ol { padding-left: 22px; margin: 0 0 14px; }
+li { margin-bottom: 4px; }
+@media (max-width: 560px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin: 26px 0 8px; }
+.stats div { background: var(--surface); padding: 14px 16px; }
+.stats b { display: block; font-family: var(--f-display); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stats span { font-size: 13px; color: var(--ink-2); }
+.tbl { overflow-x: auto; margin: 12px 0 20px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; font-size: 12.5px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .04em; background: var(--code-bg); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td code { white-space: nowrap; }
+figure { margin: 20px 0 26px; }
+.fig { overflow-x: auto; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; color: var(--ink); }
+.fig svg { display: block; max-width: 100%; height: auto; margin: 0 auto; }
+figcaption { font-size: 13.5px; color: var(--ink-2); margin-top: 8px; max-width: 70ch; }
+svg text { font-family: var(--f-body); fill: currentColor; }
+svg .mono { font-family: var(--f-mono); }
+svg .muted { fill: var(--ink-3); }
+svg .box { fill: var(--surface); stroke: currentColor; stroke-width: 1.2; }
+svg .box-leaf { fill: var(--leaf-soft); stroke: var(--leaf); stroke-width: 1.4; }
+svg .box-sky { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 1.4; }
+svg .box-warn { fill: var(--warn-soft); stroke: var(--warn); stroke-width: 1.4; }
+svg .ln { stroke: currentColor; stroke-width: 1.2; fill: none; }
+svg .ln-leaf { stroke: var(--leaf); stroke-width: 1.6; fill: none; }
+svg .ln-sky { stroke: var(--sky); stroke-width: 1.4; fill: none; }
+svg .ln-dash { stroke: var(--ink-3); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+svg .grid10 { stroke: var(--rule); stroke-width: 1; fill: none; }
+svg .grid20 { stroke: var(--sky); stroke-width: 1.6; fill: none; }
+svg .poly { fill: var(--leaf-soft); stroke: var(--leaf); stroke-width: 2; fill-opacity: .55; }
+svg .dot-in { fill: var(--leaf); }
+svg .dot-out { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+svg .fill-leaf { fill: var(--leaf); }
+svg .fill-sky { fill: var(--sky); }
+svg .fill-ink { fill: currentColor; }
+svg .key { fill: var(--leaf); font-weight: 600; }
+.note { border-left: 3px solid var(--sky); background: var(--sky-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 70ch; }
+.note.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.note p:last-child { margin-bottom: 0; }
+.formula { font-family: var(--f-mono); font-size: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; margin: 10px 0 16px; overflow-x: auto; white-space: pre; line-height: 1.7; }
+/* problem cards: the core of the handbook */
+.probs { display: grid; gap: 14px; margin: 16px 0 24px; }
+.prob { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 16px 18px; min-width: 0; }
+.prob h4 { margin: 0 0 8px; font-size: 15.5px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.prob h4 .id { font-family: var(--f-mono); font-size: 12px; color: var(--ink-3); font-weight: 400; }
+.prob dl { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 14px; margin: 0; font-size: 14.5px; }
+.prob dt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding-top: 3px; }
+.prob dd { margin: 0; min-width: 0; }
+.prob dd pre { margin: 6px 0 2px; }
+@media (max-width: 520px) { .prob dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .prob dt { padding-top: 8px; } }
+.chip { display: inline-block; font-family: var(--f-mono); font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid currentColor; letter-spacing: .03em; white-space: nowrap; }
+.chip.geo { color: var(--leaf); } .chip.num { color: var(--sky); } .chip.data { color: var(--warn); }
+.chip.io { color: var(--ink-2); } .chip.rel { color: var(--leaf); } .chip.env { color: var(--warn); } .chip.py { color: var(--sky); } .chip.obs { color: var(--ink-2); }
+.tables-grid { display: grid; gap: 14px; margin: 16px 0; }
+.tcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; min-width: 0; }
+.tcard .th { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
+.tcard .th b { font-family: var(--f-mono); font-size: 15px; }
+.tcard .th span { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.tcard .tb { padding: 12px 16px; font-size: 14.5px; }
+.tcard .tb p:last-child { margin-bottom: 0; }
+.cols { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.cols code { background: var(--code-bg); padding: 2px 7px; border-radius: 4px; font-size: 12.5px; }
+.cols code.k { background: var(--leaf-soft); color: var(--leaf); font-weight: 600; }
+.legend-k { font-size: 13px; color: var(--ink-2); }
+.legend-k code.k { background: var(--leaf-soft); color: var(--leaf); font-weight: 600; padding: 1px 6px; border-radius: 4px; }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 48px 0; }
+.small { font-size: 13.5px; color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+<style>
+.part{font-family:var(--f-display);font-size:19px;font-weight:600;color:var(--leaf);margin:80px 0 0;padding-top:20px;border-top:2px solid var(--rule);max-width:70ch}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.hl{background:var(--leaf-soft);font-weight:600}
+.ok{color:var(--leaf);font-weight:600}
+.bars{margin:12px 0 8px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;background:var(--sky);border-radius:0 4px 4px 0}
+.bar i.base{background:var(--ink-3)}
+.bar.key-bar i{background:var(--leaf)}
+.bar.key-bar span{font-weight:600}
+.bar b{font-variant-numeric:tabular-nums;font-weight:600}
+@media(max-width:560px){.bar{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3em;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="brand">Training Handbook</div>
+  <ol>
+    <li><a href="#short">The short version</a></li>
+    <li><a href="#toy">The everyday example</a></li>
+    <li><a href="#prep">Data: from pixels to one table</a></li>
+    <li><a href="#model">What a model is</a></li>
+    <li><a href="#split">Splitting: train, tune, test</a></li>
+    <li><a href="#tune">Tuning and refitting</a></li>
+    <li><a href="#weights">Rare classes and weights</a></li>
+    <li><a href="#metrics">Metrics and what they say</a></li>
+    <li><a href="#compare">Comparing models fairly</a></li>
+    <li><a href="#run">How the run went</a></li>
+    <li><a href="#m-majority">Model: majority class</a></li>
+    <li><a href="#m-tree">Model: phenology rule (a tree)</a></li>
+    <li><a href="#m-logreg">Model: logistic regression</a></li>
+    <li><a href="#m-rf">Model: Random Forest</a></li>
+    <li><a href="#m-lgbm">Model: LightGBM</a></li>
+    <li><a href="#m-tf">Variant: + time features</a></li>
+    <li><a href="#m-mr">Model: MiniRocket</a></li>
+    <li><a href="#m-px">Model: pixel Random Forest</a></li>
+    <li><a href="#results">Results and meaning</a></li>
+    <li><a href="#limits">Limits and what is next</a></li>
+    <li><a href="#files">Glossary and files</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">AgriMon · Module A · experiment E1 · 13–14 December 2026</div>
+  <h1>How the baseline models were trained, tested and compared</h1>
+  <p class="lede">This page explains E1, the first training experiment: how the data was prepared, how it was given to nine models, how each model learns, how long it took, what we measured, and why we compared the models the way we did. Every idea is shown first on a small everyday example you can check by hand, and then on our own Louisiana data.</p>
+  <div class="stats" role="list">
+    <div role="listitem"><b>0.768</b><span>macro F1 of the best model (LightGBM), 8 classes, unseen areas</span></div>
+    <div role="listitem"><b>0.971</b><span>sugarcane F1 of the same model</span></div>
+    <div role="listitem"><b>89,680</b><span>field-years, each predicted once by a model that never saw its area</span></div>
+    <div role="listitem"><b>9</b><span>models, from "always say sugarcane" to MiniRocket</span></div>
+    <div role="listitem"><b>≈ 10 h</b><span>of computing, split across the laptop and the lab PC</span></div>
+    <div role="listitem"><b>+0.467 / +0.043</b><span>LightGBM's lead over the phenology rule and over logistic regression; both real</span></div>
+  </div>
+  <p class="small">Numbers come from the finished runs in <code>data/results/e1_*</code>, the feature table on the lab PC and the code in <code>src/agrimon/</code> (<code>train.py</code>, <code>evaluate.py</code>, <code>features.py</code>, <code>loader.py</code>). The everyday example is made up for teaching; it is labelled wherever it appears.</p>
+</header>
+
+<!-- ============================================================ 1 -->
+<section id="short">
+<h2><span class="n">1</span>The short version</h2>
+<div class="prose">
+<p>We turned every field's satellite pictures into one row of numbers per field and year. Then we let nine models learn, from fields whose crop we know, how to guess the crop of fields they have never seen. To keep the test honest, the map was cut into 10 km squares (blocks), and a model was always tested on squares it never saw while learning. Each model got the same chance to pick its own settings, and those choices used separate squares from the test. At the end we counted how often each model was right, class by class, and used a resampling method to check which differences are real and which could be luck.</p>
+</div>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 960 200" role="img" aria-label="The E1 flow: pixels become one row per field-year, rows are split into five block folds, nine models learn and predict, and predictions are scored.">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fill-ink"/></marker></defs>
+  <g font-size="13">
+    <rect class="box-sky" x="10" y="40" width="160" height="110" rx="8"/>
+    <text x="90" y="68" text-anchor="middle" font-weight="600">Pixels × dates</text>
+    <text x="90" y="90" text-anchor="middle" class="muted">6.27 M pixels</text>
+    <text x="90" y="108" text-anchor="middle" class="muted">2,903 images</text>
+    <text x="90" y="126" text-anchor="middle" class="muted">2018–2025</text>
+    <line class="ln" x1="170" y1="95" x2="205" y2="95" marker-end="url(#ar)"/>
+    <rect class="box-leaf" x="208" y="40" width="170" height="110" rx="8"/>
+    <text x="293" y="68" text-anchor="middle" font-weight="600">One row per field-year</text>
+    <text x="293" y="90" text-anchor="middle" class="muted">89,680 rows</text>
+    <text x="293" y="108" text-anchor="middle" class="muted">518 numbers each</text>
+    <text x="293" y="126" text-anchor="middle" class="muted">+ crop label</text>
+    <line class="ln" x1="378" y1="95" x2="413" y2="95" marker-end="url(#ar)"/>
+    <rect class="box" x="416" y="40" width="160" height="110" rx="8"/>
+    <text x="496" y="68" text-anchor="middle" font-weight="600">5 block folds</text>
+    <text x="496" y="90" text-anchor="middle" class="muted">43 squares of 10 km</text>
+    <text x="496" y="108" text-anchor="middle" class="muted">test · tune · train</text>
+    <line class="ln" x1="576" y1="95" x2="611" y2="95" marker-end="url(#ar)"/>
+    <rect class="box" x="614" y="40" width="150" height="110" rx="8"/>
+    <text x="689" y="68" text-anchor="middle" font-weight="600">9 models</text>
+    <text x="689" y="90" text-anchor="middle" class="muted">learn on 4 folds</text>
+    <text x="689" y="108" text-anchor="middle" class="muted">predict the 5th</text>
+    <line class="ln" x1="764" y1="95" x2="799" y2="95" marker-end="url(#ar)"/>
+    <rect class="box-warn" x="802" y="40" width="150" height="110" rx="8"/>
+    <text x="877" y="68" text-anchor="middle" font-weight="600">Scores</text>
+    <text x="877" y="90" text-anchor="middle" class="muted">macro F1, cane F1</text>
+    <text x="877" y="108" text-anchor="middle" class="muted">block bootstrap</text>
+    <text x="877" y="126" text-anchor="middle" class="muted">paired differences</text>
+  </g>
+</svg>
+</div>
+<figcaption class="small">The whole of E1 in one line. Sections 3 to 9 explain each box; sections 11 to 18 open the "9 models" box.</figcaption>
+</figure>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="toy">
+<h2><span class="n">2</span>The everyday example: who is this person?</h2>
+<div class="prose">
+<p>Imagine a phone app that counts steps. It wants to guess what kind of person wears each phone, from the step pattern alone. There are three kinds:</p>
+<ul>
+<li><b>Office worker:</b> a few steps all day, slightly more in the afternoon.</li>
+<li><b>Morning runner:</b> a big burst of steps in the morning.</li>
+<li><b>Night-shift worker:</b> most steps in the evening and night.</li>
+</ul>
+<p>Each person has three numbers: thousands of steps in the <b>morning (M)</b>, <b>afternoon (A)</b> and <b>evening (E)</b>. They live in four apartment buildings. The app already knows the type of twelve people, because they filled in a survey. Those twelve are the <b>training data</b>.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Person</th><th>Building</th><th class="num">M</th><th class="num">A</th><th class="num">E</th><th>Type (the label)</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>North</td><td class="num">2</td><td class="num">4</td><td class="num">2</td><td>office</td></tr>
+<tr><td>B</td><td>North</td><td class="num">3</td><td class="num">5</td><td class="num">2</td><td>office</td></tr>
+<tr><td>C</td><td>North</td><td class="num">9</td><td class="num">3</td><td class="num">2</td><td>runner</td></tr>
+<tr><td>D</td><td>East</td><td class="num">2</td><td class="num">3</td><td class="num">3</td><td>office</td></tr>
+<tr><td>E</td><td>East</td><td class="num">1</td><td class="num">2</td><td class="num">8</td><td>night</td></tr>
+<tr><td>F</td><td>East</td><td class="num">8</td><td class="num">4</td><td class="num">2</td><td>runner</td></tr>
+<tr><td>G</td><td>South</td><td class="num">3</td><td class="num">4</td><td class="num">3</td><td>office</td></tr>
+<tr><td>H</td><td>South</td><td class="num">2</td><td class="num">1</td><td class="num">7</td><td>night</td></tr>
+<tr><td>I</td><td>South</td><td class="num">7</td><td class="num">2</td><td class="num">3</td><td>runner</td></tr>
+<tr><td>J</td><td>West</td><td class="num">2</td><td class="num">5</td><td class="num">1</td><td>office</td></tr>
+<tr><td>K</td><td>West</td><td class="num">1</td><td class="num">3</td><td class="num">9</td><td>night</td></tr>
+<tr><td>L</td><td>West</td><td class="num">6</td><td class="num">5</td><td class="num">4</td><td>office (walks to work)</td></tr>
+</tbody></table></div>
+<p class="small">Made-up teaching data. Six office workers, three runners, three night workers: like our data, one class is much more common than the others.</p>
+
+<div class="prose">
+<p>How this maps onto AgriMon:</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Step-counter example</th><th>AgriMon</th></tr></thead>
+<tbody>
+<tr><td>a person</td><td>a field in one year (a <b>field-year</b>)</td></tr>
+<tr><td>morning, afternoon, evening</td><td>37 ten-day <b>slots</b> through the year</td></tr>
+<tr><td>steps in a slot</td><td>13 numbers per slot: 10 colour bands and 3 vegetation indices (NDVI, NDWI, NDRE)</td></tr>
+<tr><td>type: office, runner, night</td><td>crop class: sugarcane, soybeans, fallow, pasture, aquaculture, corn, rice, other</td></tr>
+<tr><td>the survey answer</td><td>the CDL label from USDA (itself a model's guess, not ground truth)</td></tr>
+<tr><td>apartment building</td><td>10 km block on the map</td></tr>
+<tr><td>person L, who walks to work</td><td>a mixed or unusual field, such as a field with low label purity</td></tr>
+</tbody></table></div>
+<div class="note"><p><b>Why buildings matter.</b> People in the same building share a lift, a bus stop, a gym. Their patterns are more alike than two random people's. Fields work the same way: fields 2 km apart share soil, weather, farmer and satellite passes. This one fact drives most of the design in section 5.</p></div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="prep">
+<h2><span class="n">3</span>Data: from pixels to one table</h2>
+<div class="prose">
+<p>A model cannot read a satellite picture of a field. It needs the same fixed list of numbers for every example, like a spreadsheet row. Preparation turns about 5 billion stored pixel readings into 89,680 rows of 518 numbers each.</p>
+
+<h3>3.1 In the step-counter example</h3>
+<p>The phone records steps every minute. Nobody gives a model 1,440 minute counts; we sum them into three parts of the day. Two problems appear:</p>
+<ul>
+<li><b>The phone was not worn.</b> If the phone sat on a desk for 70 % of the afternoon, the afternoon count is wrong. We drop that afternoon rather than trust it.</li>
+<li><b>A gap.</b> Now the afternoon is missing. We fill it with a straight line between morning and evening: with M = 2 and E = 4, the filled afternoon is 3. We also keep a yes/no flag "afternoon was real", so the model knows which numbers were measured and which were guessed.</li>
+</ul>
+
+<h3>3.2 In AgriMon, step by step</h3>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Step</th><th>What happens</th><th>Why</th><th>Number</th></tr></thead>
+<tbody>
+<tr><td>1. Choose pixels</td><td>keep 10 m pixels at least 20 m inside the field edge (10 m if the field is too small, else all)</td><td>edge pixels mix in roads, ditches and the neighbour's crop</td><td>6,273,733 of 9,155,433 pixels</td></tr>
+<tr><td>2. Keep clear readings</td><td>keep a pixel on a date only if the cloud mask says vegetation, bare soil, water or unclassified (classes 4–7), and every band is between 0 and 10,000</td><td>clouds and shadows give false colours</td><td>–</td></tr>
+<tr><td>3. Drop odd images</td><td>remove the five images processed with baseline 99.05</td><td>check C7: they read 1–12 % brighter than same-day images</td><td>5 images</td></tr>
+<tr><td>4. One value per field per date</td><td>median of the kept pixels, for each band</td><td>the median ignores a few odd pixels</td><td>3,407,981 field-dates</td></tr>
+<tr><td>5. Enough clear area</td><td>drop a field-date if under 50 % of its pixels were clear</td><td>a field seen through a small hole in the clouds is unreliable (check C6)</td><td>363,878 dropped</td></tr>
+<tr><td>6. Indices</td><td>NDVI = (B08 − B04) / (B08 + B04), and the same idea for NDWI and NDRE</td><td>one number for "how green" and "how wet"</td><td>3 indices</td></tr>
+<tr><td>7. Ten-day slots</td><td>the year is cut into 37 slots of 10 days; the median within each slot is kept</td><td>satellite dates differ between fields and years; slots line every row up</td><td>37 slots</td></tr>
+<tr><td>8. Fill gaps</td><td>an empty slot gets a straight-line fill between its neighbours; a mask column <code>real_sNN</code> says 1 = measured, 0 = filled</td><td>models need every column filled; the mask keeps the truth visible</td><td>median 26 of 37 slots real</td></tr>
+<tr><td>9. Attach label and checks</td><td>crop class, label purity, fold, and <code>train_ok</code> (has features and purity ≥ 0.7)</td><td>purity says how much of the field the CDL label really covers</td><td>82,990 of 89,680 rows train_ok</td></tr>
+</tbody></table></div>
+
+<div class="prose">
+<p>The result is <code>slots_e20_c50_d10_fill_jan.parquet</code>. The name records the choices: edge 20 m, clear share 50 %, 10-day slots, gaps filled, January-to-December year. Each row has:</p>
+</div>
+<div class="formula">13 features × 37 slots  = 481 numbers   (B02_s01 … NDRE_s37)
++ 37 mask columns       =  37 numbers   (real_s01 … real_s37)
+                          ─────────────
+model input ("raw")     = 518 numbers per field-year</div>
+
+<div class="prose">
+<p>Here is what three of those rows look like, as NDVI only:</p>
+</div>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 660 260" role="img" aria-label="NDVI through 2023 for one sugarcane, one soybean and one rice field: cane rises in spring and stays green to December; soybean and rice are green only for about two months in summer.">
+  <g font-size="12">
+    <line class="grid10" x1="50" y1="154" x2="590" y2="154"/><line class="grid10" x1="50" y1="88" x2="590" y2="88"/><line class="grid10" x1="50" y1="220" x2="590" y2="220"/>
+    <text x="42" y="224" text-anchor="end" class="muted">0</text><text x="42" y="158" text-anchor="end" class="muted">0.3</text><text x="42" y="92" text-anchor="end" class="muted">0.6</text><text x="42" y="26" text-anchor="end" class="muted">0.9</text>
+    <text x="50" y="240" text-anchor="middle" class="muted">Jan</text><text x="185" y="240" text-anchor="middle" class="muted">Apr</text><text x="320" y="240" text-anchor="middle" class="muted">Jul</text><text x="455" y="240" text-anchor="middle" class="muted">Oct</text><text x="590" y="240" text-anchor="middle" class="muted">Dec</text>
+    <polyline fill="none" stroke="var(--leaf)" stroke-width="2.5" points="50,182.6 95,180.4 140,162.8 185,138.6 230,85.8 275,72.6 320,52.8 365,35.2 410,39.6 455,48.4 500,57.2 545,72.6 590,79.2"/>
+    <polyline fill="none" stroke="var(--sky)" stroke-width="2.5" points="50,171.6 95,151.8 140,165 185,178.2 230,187 275,162.8 320,30.8 365,39.6 410,200.2 455,198 500,189.2 545,184.8 590,178.2"/>
+    <polyline fill="none" stroke="var(--warn)" stroke-width="2.5" points="50,180.4 95,167.2 140,200.2 185,173.8 230,171.6 275,178.2 320,121 365,26.4 410,52.8 455,149.6 500,132 545,136.4 590,140.8"/>
+    <text x="598" y="83" class="mono">sugarcane</text><text x="598" y="145" class="mono">rice</text><text x="598" y="182" class="mono">soybeans</text>
+  </g>
+</svg>
+</div>
+<figcaption class="small">NDVI through 2023 for one field of each class (fields 6, 33 and 2633, purity ≥ 0.97); every third slot is shown. Cane is green from April to December. Soybeans and rice are green for about two months in summer and then drop at harvest. A model has to find differences like these in the 481 numbers.</figcaption>
+</figure>
+<div class="note"><p><b>What the models are not given:</b> the field's position, parish, year, size, purity, number of real slots or clear share. Those describe where, when or how cloudy, not which crop. A model that used them could score well by learning "this parish grows cane", which would not carry over to Pakistan (protocol 2.2). They are kept for error analysis only.</p></div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="model">
+<h2><span class="n">4</span>What a model is, and what "training" means</h2>
+<div class="prose">
+<p>A <b>model</b> is a function with adjustable parts. It takes a row of numbers <b>X</b> (the features) and returns a guess <b>ŷ</b> (the predicted class), usually together with a probability for each class. Coding analogy: a model is a function whose body is not written by hand; it is filled in from examples.</p>
+<ul>
+<li><b>Training (fitting)</b> means showing the model rows whose answer <b>y</b> we know and letting it adjust its parts until its guesses on those rows are mostly right. In code: <code>model.fit(X_train, y_train)</code>.</li>
+<li><b>Predicting</b> means running the finished function on new rows: <code>model.predict(X_test)</code> gives classes; <code>model.predict_proba(X_test)</code> gives probabilities.</li>
+<li><b>Parameters</b> are the parts the model learns by itself: a tree's questions, logistic regression's weights.</li>
+<li><b>Hyperparameters</b> (settings) are chosen before training: how deep a tree may grow, how strongly weights are held back. Section 6 shows how we chose them.</li>
+</ul>
+<h3>Overfitting: learning the examples instead of the pattern</h3>
+<p>In the step-counter data, a model could learn "if M = 6 and A = 5 and E = 4, then office". That rule is true for person L, and useless for anyone else. A model that memorises its training rows scores perfectly on them and badly on new people. This is <b>overfitting</b>. It is the reason we never judge a model on rows it trained on, and the reason most models have settings that limit how detailed they may become.</p>
+</div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="split">
+<h2><span class="n">5</span>Splitting: train, tune and test on different areas</h2>
+<div class="prose">
+<h3>5.1 Why random splitting would cheat</h3>
+<p>Suppose we test on four random people and train on the other eight. Person B is in the test group, but A, B's neighbour in North, is in training. A and B have almost the same pattern (2-4-2 against 3-5-2). The model gets B right because it saw A, not because it understands office workers. That is <b>leakage</b>: information from the test side sneaking in through similarity.</p>
+<p>The honest question is: <i>"Will it work in a building it has never seen?"</i> To answer it, whole buildings go to the test side. In AgriMon the "buildings" are 10 km blocks: 43 of them, grouped into 5 folds with similar class mixes (<a href="../research/splits.md">splits.md</a>). The 10 km size came from the feature-similarity check: fields are more alike than chance up to about 7.5–10 km apart.</p>
+</div>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 720 170" role="img" aria-label="Random split puts neighbours on both sides; block split puts each whole building on one side.">
+  <g font-size="12">
+    <text x="170" y="18" text-anchor="middle" font-weight="600">Random split: neighbours on both sides</text>
+    <text x="545" y="18" text-anchor="middle" font-weight="600">Block split: one whole building is tested</text>
+    <g>
+      <rect class="box" x="20" y="34" width="140" height="56" rx="6"/><text x="90" y="50" text-anchor="middle" class="muted">North</text>
+      <circle class="dot-in" cx="55" cy="70" r="7"/><circle class="dot-out" cx="90" cy="70" r="7"/><circle class="dot-in" cx="125" cy="70" r="7"/>
+      <rect class="box" x="180" y="34" width="140" height="56" rx="6"/><text x="250" y="50" text-anchor="middle" class="muted">East</text>
+      <circle class="dot-out" cx="215" cy="70" r="7"/><circle class="dot-in" cx="250" cy="70" r="7"/><circle class="dot-in" cx="285" cy="70" r="7"/>
+      <rect class="box" x="20" y="100" width="140" height="56" rx="6"/><text x="90" y="116" text-anchor="middle" class="muted">South</text>
+      <circle class="dot-in" cx="55" cy="136" r="7"/><circle class="dot-in" cx="90" cy="136" r="7"/><circle class="dot-out" cx="125" cy="136" r="7"/>
+      <rect class="box" x="180" y="100" width="140" height="56" rx="6"/><text x="250" y="116" text-anchor="middle" class="muted">West</text>
+      <circle class="dot-in" cx="215" cy="136" r="7"/><circle class="dot-out" cx="250" cy="136" r="7"/><circle class="dot-in" cx="285" cy="136" r="7"/>
+    </g>
+    <g>
+      <rect class="box" x="395" y="34" width="140" height="56" rx="6"/><text x="465" y="50" text-anchor="middle" class="muted">North</text>
+      <circle class="dot-in" cx="430" cy="70" r="7"/><circle class="dot-in" cx="465" cy="70" r="7"/><circle class="dot-in" cx="500" cy="70" r="7"/>
+      <rect class="box" x="555" y="34" width="140" height="56" rx="6"/><text x="625" y="50" text-anchor="middle" class="muted">East</text>
+      <circle class="dot-in" cx="590" cy="70" r="7"/><circle class="dot-in" cx="625" cy="70" r="7"/><circle class="dot-in" cx="660" cy="70" r="7"/>
+      <rect class="box" x="395" y="100" width="140" height="56" rx="6"/><text x="465" y="116" text-anchor="middle" class="muted">South</text>
+      <circle class="dot-in" cx="430" cy="136" r="7"/><circle class="dot-in" cx="465" cy="136" r="7"/><circle class="dot-in" cx="500" cy="136" r="7"/>
+      <rect class="box-warn" x="555" y="100" width="140" height="56" rx="6"/><text x="625" y="116" text-anchor="middle">West = test</text>
+      <circle class="dot-out" cx="590" cy="136" r="7"/><circle class="dot-out" cx="625" cy="136" r="7"/><circle class="dot-out" cx="660" cy="136" r="7"/>
+    </g>
+  </g>
+</svg>
+</div>
+<figcaption class="small">Filled dots: training people. Open dots: test people. With blocks, no test person has a training neighbour. Experiment E4 measures how much a random split would overstate our scores.</figcaption>
+</figure>
+
+<div class="prose">
+<h3>5.2 Five folds: every row is tested once</h3>
+<p>One test fold would leave four fifths of the data untested and depend on which fold was picked. So we repeat five times: each fold takes one turn as the test fold. In the step-counter example with four buildings, that is four turns: test North (train on East, South, West), then test East, and so on. After all turns, every person has exactly one prediction, made by a model that never saw their building. These are the <b>pooled out-of-fold predictions</b>, and every score in E1 is computed from them.</p>
+
+<h3>5.3 A third group for choosing settings: the inner fold</h3>
+<p>Models also need their settings chosen (section 6). If we chose settings by looking at the test fold, the test score would no longer be honest: trying 20 settings and keeping the one with the best test score keeps partly the luckiest one. So within each turn, one of the four training folds is set aside as the <b>inner fold</b>, used only to choose settings. Our rule is simple: when fold <i>k</i> is the test fold, fold (<i>k</i> + 1) mod 5 is the inner fold.</p>
+</div>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 640 262" role="img" aria-label="Nested cross-validation: in each of five turns one fold is the test fold, the next is the inner tuning fold, and the remaining three train during tuning.">
+  <g font-size="12">
+    <text x="150" y="20" text-anchor="middle" class="muted">fold 0</text><text x="240" y="20" text-anchor="middle" class="muted">fold 1</text><text x="330" y="20" text-anchor="middle" class="muted">fold 2</text><text x="420" y="20" text-anchor="middle" class="muted">fold 3</text><text x="510" y="20" text-anchor="middle" class="muted">fold 4</text>
+    <text x="90" y="52" text-anchor="end">turn 1</text><text x="90" y="92" text-anchor="end">turn 2</text><text x="90" y="132" text-anchor="end">turn 3</text><text x="90" y="172" text-anchor="end">turn 4</text><text x="90" y="212" text-anchor="end">turn 5</text>
+    <rect class="box-warn" x="108" y="32" width="84" height="30" rx="4"/><rect class="box-sky" x="198" y="32" width="84" height="30" rx="4"/><rect class="box-leaf" x="288" y="32" width="84" height="30" rx="4"/><rect class="box-leaf" x="378" y="32" width="84" height="30" rx="4"/><rect class="box-leaf" x="468" y="32" width="84" height="30" rx="4"/>
+    <rect class="box-leaf" x="108" y="72" width="84" height="30" rx="4"/><rect class="box-warn" x="198" y="72" width="84" height="30" rx="4"/><rect class="box-sky" x="288" y="72" width="84" height="30" rx="4"/><rect class="box-leaf" x="378" y="72" width="84" height="30" rx="4"/><rect class="box-leaf" x="468" y="72" width="84" height="30" rx="4"/>
+    <rect class="box-leaf" x="108" y="112" width="84" height="30" rx="4"/><rect class="box-leaf" x="198" y="112" width="84" height="30" rx="4"/><rect class="box-warn" x="288" y="112" width="84" height="30" rx="4"/><rect class="box-sky" x="378" y="112" width="84" height="30" rx="4"/><rect class="box-leaf" x="468" y="112" width="84" height="30" rx="4"/>
+    <rect class="box-leaf" x="108" y="152" width="84" height="30" rx="4"/><rect class="box-leaf" x="198" y="152" width="84" height="30" rx="4"/><rect class="box-leaf" x="288" y="152" width="84" height="30" rx="4"/><rect class="box-warn" x="378" y="152" width="84" height="30" rx="4"/><rect class="box-sky" x="468" y="152" width="84" height="30" rx="4"/>
+    <rect class="box-sky" x="108" y="192" width="84" height="30" rx="4"/><rect class="box-leaf" x="198" y="192" width="84" height="30" rx="4"/><rect class="box-leaf" x="288" y="192" width="84" height="30" rx="4"/><rect class="box-leaf" x="378" y="192" width="84" height="30" rx="4"/><rect class="box-warn" x="468" y="192" width="84" height="30" rx="4"/>
+    <g text-anchor="middle"><text x="150" y="52">test</text><text x="240" y="52">tune</text><text x="240" y="92">test</text><text x="330" y="92">tune</text><text x="330" y="132">test</text><text x="420" y="132">tune</text><text x="420" y="172">test</text><text x="510" y="172">tune</text><text x="510" y="212">test</text><text x="150" y="212">tune</text></g>
+    <text x="108" y="250" class="muted">orange = test fold · blue = inner fold (tuning) · green = training folds</text>
+  </g>
+</svg>
+</div>
+<figcaption class="small">Nested cross-validation as run in <code>train.py</code>, <code>run_cv()</code>. Within a turn: settings are tried by training on the 3 green folds and scoring on the blue fold; the best setting is then retrained on green + blue (4 folds) and predicts the orange fold once.</figcaption>
+</figure>
+
+<div class="tbl"><table>
+<thead><tr><th>Turn (test fold)</th><th class="num">Test rows (all)</th><th class="num">Tuning: train rows</th><th class="num">Tuning: inner rows</th><th class="num">Final training rows</th></tr></thead>
+<tbody>
+<tr><td>fold 0</td><td class="num">16,704</td><td class="num">49,149</td><td class="num">18,504</td><td class="num">67,653</td></tr>
+<tr><td>fold 1</td><td class="num">19,912</td><td class="num">46,275</td><td class="num">18,211</td><td class="num">64,486</td></tr>
+<tr><td>fold 2</td><td class="num">19,536</td><td class="num">50,822</td><td class="num">13,957</td><td class="num">64,779</td></tr>
+<tr><td>fold 3</td><td class="num">15,096</td><td class="num">52,052</td><td class="num">16,981</td><td class="num">69,033</td></tr>
+<tr><td>fold 4</td><td class="num">18,432</td><td class="num">50,672</td><td class="num">15,337</td><td class="num">66,009</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p><b>Clean rows to learn, all rows to test.</b> Training and tuning use only clean rows (purity ≥ 0.7), so models learn from labels we trust. Testing uses <i>every</i> row, because a real map must also label messy fields. We then report the score separately for clean rows and by purity band, so both views are visible.</p>
+</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section id="tune">
+<h2><span class="n">6</span>Tuning and refitting</h2>
+<div class="prose">
+<p>Most models have settings that change how they learn. There is no formula for the right values; they are found by trying. We use <b>random search</b>: draw 20 random combinations from a fixed range (seeded, so the same 20 come out every time), train once per combination on the 3 tuning folds, score macro F1 on the inner fold, and keep the best.</p>
+<p>Every tuned model gets the same budget of 20 tries. This matters for fairness: a model given 200 tries would look better only because it was searched harder.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Settings searched</th><th>What they control</th><th>Values chosen (5 turns)</th></tr></thead>
+<tbody>
+<tr><td>Logistic regression</td><td><code>C</code> from 0.001 to 100</td><td>how strongly weights are held small (small C = strong)</td><td>0.008 – 0.13</td></tr>
+<tr><td>Random Forest</td><td><code>min_samples_leaf</code> {1, 2, 5, 10, 20}; <code>max_depth</code> {none, 20, 30, 40}</td><td>how small and how deep a tree's final groups may be</td><td>leaf 1–5; depth 20 to unlimited</td></tr>
+<tr><td>LightGBM</td><td><code>num_leaves</code> 15–127; <code>learning_rate</code> 0.05–0.2; <code>min_child_samples</code> 10–200</td><td>size of each tree, size of each correction step, smallest group</td><td>17–61 leaves; rate 0.057–0.19; 109–174; 47–151 rounds</td></tr>
+<tr><td>MiniRocket</td><td><code>alpha</code> 0.1 to 10,000</td><td>how strongly the ridge weights are held small</td><td>1,165 – 6,874</td></tr>
+<tr><td>Majority, phenology rule</td><td>none</td><td>–</td><td>–</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p><b>Refit.</b> After the best setting is found, the model is trained again from scratch on all 4 non-test folds. More data gives a better model, and the setting has already been chosen without looking at the test fold.</p>
+<p><b>Why the inner score is higher than the test score.</b> LightGBM's best inner macro F1 averaged 0.809, but its test macro F1 is 0.768. Two reasons. First, the inner fold has clean rows only, while the test has all rows; on clean test rows LightGBM scores 0.819, close to the inner number. Second, the inner score is the best of 20 tries, so it includes a little luck. That is exactly why it is never reported as the result.</p>
+</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section id="weights">
+<h2><span class="n">7</span>Rare classes and balanced weights</h2>
+<div class="prose">
+<p>In the clean training rows, sugarcane has 53,668 field-years and rice only 708. A model that learns by "fewest mistakes" would learn that ignoring rice costs almost nothing. To stop that, every tuned model uses <code>class_weight="balanced"</code>: each row counts with a weight so that every class counts equally in total.</p>
+</div>
+<div class="formula">weight of class c  =  number of rows  /  (number of classes × rows of class c)
+
+step counter:  office  12 / (3 × 6) = 0.67      runner, night  12 / (3 × 3) = 1.33
+AgriMon (all clean rows, for scale):
+               sugarcane  82,990 / (8 × 53,668) = 0.19      rice  82,990 / (8 × 708) = 14.7</div>
+<div class="prose">
+<p>So one rice mistake costs about 76 times as much as one cane mistake during training. The weights are recomputed from each turn's own training rows. Only the majority model has no weights; the phenology tree uses balanced weights too.</p>
+</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section id="metrics">
+<h2><span class="n">8</span>Metrics: what we measure and what each number says</h2>
+<div class="prose">
+<h3>8.1 The confusion matrix: where everything starts</h3>
+<p>Ten new people from a fifth building, Harbour, were run through a step-counter model (the tree built in section 12). Each row of the table is the true type; each column is what the model said.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>true ↓ / predicted →</th><th class="num">runner</th><th class="num">office</th><th class="num">night</th><th class="num">total</th></tr></thead>
+<tbody>
+<tr><td>runner</td><td class="num hl">2</td><td class="num">1</td><td class="num">0</td><td class="num">3</td></tr>
+<tr><td>office</td><td class="num">1</td><td class="num hl">3</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><td>night</td><td class="num">0</td><td class="num">0</td><td class="num hl">2</td><td class="num">2</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p>The diagonal (shaded) holds the correct guesses: 2 + 3 + 2 = 7 of 10. Everything off the diagonal is a specific kind of mistake: one runner was called office, one office worker was called runner, one office worker (who goes to an evening gym) was called night.</p>
+
+<h3>8.2 Precision, recall and F1, for one class</h3>
+<p>Take the class <b>night</b>:</p>
+<ul>
+<li><b>Precision:</b> of everyone the model <i>called</i> night, how many really were? It called 3 people night, 2 were: 2/3 = 0.67. Low precision = false alarms.</li>
+<li><b>Recall:</b> of everyone who <i>really is</i> night, how many did it find? 2 of 2: 1.00. Low recall = missed cases.</li>
+<li><b>F1:</b> one number that is high only when both are high. It is the harmonic mean, which punishes the weaker of the two.</li>
+</ul>
+</div>
+<div class="formula">TP = true positives   FP = false positives (false alarms)   FN = false negatives (misses)
+
+precision = TP / (TP + FP)        recall = TP / (TP + FN)
+F1        = 2 × precision × recall / (precision + recall)  =  2·TP / (2·TP + FP + FN)
+
+night:   TP 2, FP 1, FN 0  →  precision 0.67, recall 1.00, F1 = 4 / 5        = 0.80
+runner:  TP 2, FP 1, FN 1  →  precision 0.67, recall 0.67, F1 = 4 / 6        = 0.67
+office:  TP 3, FP 1, FN 2  →  precision 0.75, recall 0.60, F1 = 6 / 9        = 0.67</div>
+
+<div class="prose">
+<h3>8.3 Macro F1: our main score</h3>
+<p><b>Macro F1</b> is the plain average of the per-class F1 values: every class counts the same, however many rows it has.</p>
+</div>
+<div class="formula">macro F1 = (0.67 + 0.67 + 0.80) / 3 = 0.71          accuracy = 7 / 10 = 0.70</div>
+<div class="prose">
+<p>Why not just accuracy (share correct)? Look at a lazy model that says "office" for everyone. Its accuracy is 5/10 = 0.50, which sounds half decent. Its macro F1 is (0 + 0.67 + 0) / 3 = 0.22, which shows the truth: it knows nothing about two of the three classes. In AgriMon the gap is larger: "always sugarcane" has accuracy 0.62 and macro F1 0.096.</p>
+
+<h3>8.4 All the scores we report, and why each</h3>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Score</th><th>What it says</th><th>Why we report it</th></tr></thead>
+<tbody>
+<tr><td><b>Macro F1, 8 classes</b> (main)</td><td>how well every class is recognised, rare ones counting fully</td><td>accuracy would be dominated by sugarcane (62 % of rows); the class list is a hypothesis and every class must earn its place</td></tr>
+<tr><td>Macro F1 without <code>other</code></td><td>the same, leaving out the mixed "everything else" class</td><td><code>other</code> is a grab-bag (trees, towns, minor crops); this shows how much it alone drags the score down</td></tr>
+<tr><td><b>Cane F1</b></td><td>F1 of sugarcane against everything else</td><td>the product question: "is this field cane?" for sugar mills</td></tr>
+<tr><td>Accuracy</td><td>share of field-years labelled correctly</td><td>easy to explain; read only beside macro F1</td></tr>
+<tr><td>Accuracy by acres</td><td>share of the <i>area</i> labelled correctly</td><td>a mill cares about hectares, not field counts</td></tr>
+<tr><td>Per-class precision, recall, F1</td><td>which classes fail, and whether by false alarms or misses</td><td>tells us where to work next</td></tr>
+<tr><td>Confusion matrix</td><td>which class is mistaken for which</td><td>shows whether mistakes make sense (rice ↔ aquaculture are both flooded)</td></tr>
+<tr><td>Scores by purity band and on clean rows</td><td>how the score depends on how mixed the field's label is</td><td>separates model errors from label problems</td></tr>
+<tr><td>Fold mean ± spread</td><td>how much the score moves between areas</td><td>a model that is great in one area and poor in another is risky</td></tr>
+</tbody></table></div>
+<div class="note warn"><p><b>Every score is agreement with CDL, not truth.</b> CDL is itself a classification made by USDA from satellite data and farm reports. When our model and CDL disagree, either could be wrong. The independent check is E6, which compares predicted cane area with NASS statistics; it needs a NASS Quick Stats key.</p></div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section id="compare">
+<h2><span class="n">9</span>Comparing models fairly</h2>
+<div class="prose">
+<p>LightGBM scored 0.768 and Random Forest 0.752. Is LightGBM really better, or would a different set of areas have reversed the order? To answer this we need to know how much a score would move by chance.</p>
+
+<h3>9.1 The bootstrap: "what if we had other areas?"</h3>
+<p>We cannot collect another Louisiana. Instead we pretend: build a new test set by drawing areas at random from the ones we have, <i>with replacement</i> (the same area may be drawn twice, another not at all), and recompute the score. Repeat 1,000 times. The spread of the 1,000 scores shows how much the score depends on which areas happened to be tested. The middle 95 % of them is the <b>95 % interval</b> printed in square brackets.</p>
+<p>Step-counter example, using accuracy so the arithmetic stays small. Suppose the out-of-fold predictions were right for North 3 of 3, East 2 of 3, South 3 of 3, West 2 of 3.</p>
+</div>
+<div class="formula">resample 1: North, North, West, East   →  (3 + 3 + 2 + 2) / 12 = 0.83
+resample 2: South, West, West, East    →  (3 + 2 + 2 + 2) / 12 = 0.75
+resample 3: North, South, South, West  →  (3 + 3 + 3 + 2) / 12 = 0.92
+… 1,000 times; sort; the 25th and 975th values are the 95 % interval</div>
+<div class="prose">
+<h3>9.2 Why whole blocks, not single fields</h3>
+<p>We resample <b>whole blocks</b> (43 of them), never single fields. Neighbouring fields succeed or fail together: if a block has an unusual soil, most of its fields are hard. Resampling single fields would treat 89,680 fields as 89,680 independent tries, when there are really far fewer independent "areas". The intervals would be far too narrow and almost every difference would look real.</p>
+
+<h3>9.3 Paired differences: same resamples for both models</h3>
+<p>Two models are compared on the same resample, and only the <i>difference</i> is kept. Here is why that matters:</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Building</th><th class="num">Model A correct</th><th class="num">Model B correct</th><th class="num">A − B</th></tr></thead>
+<tbody>
+<tr><td>North</td><td class="num">3 of 3</td><td class="num">2 of 3</td><td class="num">+1</td></tr>
+<tr><td>East</td><td class="num">2 of 3</td><td class="num">2 of 3</td><td class="num">0</td></tr>
+<tr><td>South</td><td class="num">3 of 3</td><td class="num">3 of 3</td><td class="num">0</td></tr>
+<tr><td>West (hard)</td><td class="num">1 of 3</td><td class="num">0 of 3</td><td class="num">+1</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p>A resample with West twice makes <i>both</i> models look bad; one without West makes both look good. So each model's own interval is wide, and the two intervals overlap. But in every building A is at least as good as B, so A − B is never below zero, whichever buildings are drawn. The paired interval excludes zero: the difference is <b>real</b>. Our rule: a difference counts as real if its 95 % paired interval does not contain 0.</p>
+<p>This is why, in our results, the LightGBM and Random Forest intervals overlap ([0.727, 0.791] against [0.709, 0.776]), yet the paired difference +0.016 [+0.011, +0.023] is real.</p>
+
+<h3>9.4 One primary comparison, named in advance</h3>
+<p>We printed many comparisons. If you compare enough pairs, some will look "real" by luck, and it would be easy to tell the story afterwards around whichever ones did. To prevent that, the protocol named one primary comparison <i>before</i> any test score existed: <b>the better tree model (picked on inner-fold scores) against the phenology rule and against logistic regression</b>. That answers the thesis question "does machine learning beat a hand-made rule and a simple linear model?". Everything else is labelled exploratory.</p>
+
+<h3>9.5 A speed-up worth knowing about</h3>
+<p>Recomputing macro F1 on 89,680 rows 1,000 times per model took about an hour. Since F1 only needs the confusion matrix, we now build one small 8 × 8 matrix per block once. A resample is then the sum of the drawn blocks' matrices, which takes microseconds. The result is identical (a test checks it against direct scoring), and the whole report takes about 2 minutes.</p>
+</div>
+</section>
+
+<!-- ============================================================ 10 -->
+<section id="run">
+<h2><span class="n">10</span>How the run went</h2>
+<div class="prose">
+<p>The work was split by what each machine does best. The lab PC (8 cores, 30 GB RAM) holds the 105 GB pixel store, so it ran the jobs that need pixels or a lot of memory. The laptop (Ryzen 7 5800H, 16 threads, 14 GB RAM) ran the models that need only the feature table. Both use the same pinned package versions, folds and seeds, and each run records which machine made it. No GPU was used: none of these models needs one.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Model</th><th>Machine</th><th class="num">Minutes</th><th class="num">Seconds per setting tried</th><th class="num">Fits</th></tr></thead>
+<tbody>
+<tr><td>Majority class</td><td>lab</td><td class="num">0.0</td><td class="num">0.1</td><td class="num">5</td></tr>
+<tr><td>Phenology rule</td><td>lab</td><td class="num">0.0</td><td class="num">0.2</td><td class="num">5</td></tr>
+<tr><td>Random Forest</td><td>laptop</td><td class="num">22.1</td><td class="num">10.8</td><td class="num">105</td></tr>
+<tr><td>Random Forest + time features</td><td>laptop</td><td class="num">35.1</td><td class="num">16.8</td><td class="num">105</td></tr>
+<tr><td>Logistic regression</td><td>laptop</td><td class="num">47.2</td><td class="num">31.4</td><td class="num">105</td></tr>
+<tr><td>MiniRocket</td><td>laptop</td><td class="num">60.5</td><td class="num">34.0</td><td class="num">105</td></tr>
+<tr><td>LightGBM</td><td>lab</td><td class="num">66.8</td><td class="num">37.2</td><td class="num">105</td></tr>
+<tr><td>LightGBM + time features</td><td>lab</td><td class="num">112.5</td><td class="num">63.0</td><td class="num">105</td></tr>
+<tr><td>Pixel Random Forest</td><td>lab</td><td class="num">267.1</td><td class="num">112.2</td><td class="num">105</td></tr>
+</tbody></table></div>
+<p class="small">"Fits" = 5 turns × (20 tuning fits + 1 final fit). Medians of seconds per tuning fit, from each run's <code>tuning.csv</code>. Total about 611 minutes (10.2 hours), run in parallel over one evening and night. The pixel export before the pixel Random Forest took about 15 minutes.</p>
+
+<div class="prose">
+<h3>Problems along the way</h3>
+<ul>
+<li><b>LightGBM was far too slow at first.</b> The first search allowed learning rates down to 0.02 and up to 3,000 rounds; with 8 classes that is up to 24,000 trees per fit. The range was narrowed to 0.05–0.2 with at most 1,500 rounds and early stopping after 50 rounds without improvement. A fit then took 30–80 seconds, and the chosen models needed only 47–151 rounds, well inside the limit.</li>
+<li><b>Out of memory during preparation.</b> DuckDB needed 18.6 GB for the largest tile-year. Images are now processed in batches of 20, and the job resumes where it stopped.</li>
+<li><b>Stopping a job by name killed the connection itself.</b> <code>pkill -f queue_e1.sh</code> matched the SSH command that ran it. Jobs are now stopped by process ID.</li>
+<li><b>The report was slow</b> (about an hour of bootstrap per model). Fixed by the confusion-matrix method in 9.5.</li>
+</ul>
+<p>Each run wrote <code>predictions.parquet</code> (one row per test field-year with the class probabilities), <code>tuning.csv</code> (every setting tried and its inner score) and <code>run.json</code> (model, features, seed, machine, minutes). Every tuning step was logged to <code>data/results/train.log</code>, so a run can be followed or audited later.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART B -->
+<p class="part" id="models">The models one by one: each follows the same pattern of idea, step-counter example, how it learns, and how it ran on our data.</p>
+
+<!-- ============================================================ 11 -->
+<section id="m-majority">
+<h2><span class="n">11</span>Majority class: the floor</h2>
+<div class="prose">
+<p><b>Idea.</b> Ignore the data and always predict the most common class seen in training.</p>
+<p><b>Step counter.</b> Office is the most common type (6 of 12), so every person is called office. On the Harbour test: accuracy 0.50, macro F1 0.22.</p>
+<p><b>How it learns.</b> It counts the classes in the training rows and remembers the largest. Nothing else. (<code>sklearn.dummy.DummyClassifier(strategy="most_frequent")</code>.)</p>
+<p><b>Our data.</b> It always says sugarcane. Macro F1 0.096, cane F1 0.765, accuracy 0.620.</p>
+<p><b>Why it is here.</b> It is the score you get for free. Any model that does not clearly beat it has learned nothing. It also shows why accuracy alone misleads: 62 % "right" while knowing nothing.</p>
+</div>
+</section>
+
+<!-- ============================================================ 12 -->
+<section id="m-tree">
+<h2><span class="n">12</span>Phenology rule: a small decision tree</h2>
+<div class="prose">
+<p><b>Idea.</b> This is the computer version of what a crop expert does by eye: "cane stays green for most of the year; soybeans are green for a short summer spell". We compute six phenology measures from each field's NDVI curve and let a small decision tree, at most 3 questions deep, find the thresholds.</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Measure</th><th>Meaning</th><th class="num">cane field 6</th><th class="num">soybean field 33</th><th class="num">rice field 2633</th></tr></thead>
+<tbody>
+<tr><td><code>ph_slots_above_06</code></td><td>slots with NDVI above 0.6 (lush)</td><td class="num">25</td><td class="num">7</td><td class="num">6</td></tr>
+<tr><td><code>ph_peak_slot</code></td><td>slot of the highest NDVI</td><td class="num">23</td><td class="num">21</td><td class="num">23</td></tr>
+<tr><td><code>ph_peak_value</code></td><td>the highest NDVI</td><td class="num">0.85</td><td class="num">0.93</td><td class="num">0.89</td></tr>
+<tr><td><code>ph_greenup_slot</code></td><td>first slot with NDVI ≥ 0.5</td><td class="num">12</td><td class="num">18</td><td class="num">20</td></tr>
+<tr><td><code>ph_senescence_slot</code></td><td>last slot with NDVI ≥ 0.5</td><td class="num">37</td><td class="num">24</td><td class="num">26</td></tr>
+<tr><td><code>ph_season_length</code></td><td>slots between those two</td><td class="num">26</td><td class="num">7</td><td class="num">7</td></tr>
+</tbody></table></div>
+<p class="small">Real values for the three 2023 fields drawn in section 3. Soybeans and rice look almost the same on these six numbers.</p>
+
+<div class="prose">
+<h3>How a decision tree learns (the base of three models on this page)</h3>
+<p>A tree is a chain of yes/no questions such as "is E ≥ 5?". Training picks, at each step, the question that best separates the classes. "Best" is measured by <b>Gini impurity</b>: the chance that two people drawn at random from a group belong to different classes. A pure group has Gini 0.</p>
+</div>
+<div class="formula">Gini = 1 − (share of class 1)² − (share of class 2)² − …
+
+Root, all 12 people (6 office, 3 runner, 3 night):
+  Gini = 1 − 0.5² − 0.25² − 0.25² = 0.625
+
+Try "E ≥ 5?"    yes: E, H, K        → 3 night          Gini 0
+                no:  the other 9    → 6 office, 3 runner
+                                      Gini = 1 − (6/9)² − (3/9)² = 0.444
+  weighted Gini after the split = 3/12 × 0 + 9/12 × 0.444 = 0.333
+  improvement = 0.625 − 0.333 = 0.292      ← the best of all questions tried
+
+Then, in the "no" group, try "M ≥ 6.5?"
+                yes: C (9), F (8), I (7)        → 3 runner    Gini 0
+                no:  A, B, D, G, J, L           → 6 office    Gini 0</div>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 560 220" role="img" aria-label="The learned step-counter tree: first ask whether evening steps are at least 5, giving night; otherwise ask whether morning steps are at least 6.5, giving runner, else office.">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="fill-ink"/></marker></defs>
+  <g font-size="13">
+    <rect class="box" x="200" y="12" width="160" height="40" rx="6"/><text x="280" y="37" text-anchor="middle" font-weight="600">E ≥ 5 ?</text>
+    <line class="ln" x1="240" y1="52" x2="120" y2="96" marker-end="url(#ar2)"/><text x="160" y="72" class="muted">yes</text>
+    <line class="ln" x1="320" y1="52" x2="400" y2="96" marker-end="url(#ar2)"/><text x="372" y="72" class="muted">no</text>
+    <rect class="box-warn" x="50" y="98" width="140" height="40" rx="6"/><text x="120" y="123" text-anchor="middle">night (3 of 3)</text>
+    <rect class="box" x="330" y="98" width="160" height="40" rx="6"/><text x="410" y="123" text-anchor="middle" font-weight="600">M ≥ 6.5 ?</text>
+    <line class="ln" x1="370" y1="138" x2="300" y2="176" marker-end="url(#ar2)"/><text x="318" y="160" class="muted">yes</text>
+    <line class="ln" x1="450" y1="138" x2="500" y2="176" marker-end="url(#ar2)"/><text x="486" y="160" class="muted">no</text>
+    <rect class="box-sky" x="220" y="178" width="150" height="36" rx="6"/><text x="295" y="201" text-anchor="middle">runner (3 of 3)</text>
+    <rect class="box-leaf" x="420" y="178" width="130" height="36" rx="6"/><text x="485" y="201" text-anchor="middle">office (6 of 6)</text>
+  </g>
+</svg>
+</div>
+<figcaption class="small">The tree learned from the 12 people. The threshold 6.5 sits halfway between L's 6 (office) and I's 7 (runner): trees put cut points between neighbouring values. On the Harbour test it makes 3 mistakes, such as a light runner with M = 5. Those are the confusion matrix of section 8.</figcaption>
+</figure>
+<div class="prose">
+<p>A tree keeps splitting until its groups are pure or a limit stops it. Unlimited, it memorises (person L gets their own leaf), which is overfitting. Limits such as <code>max_depth</code> (how many questions deep) and <code>min_samples_leaf</code> (smallest allowed group) hold it back.</p>
+<p><b>Our data.</b> The rule is a <code>DecisionTreeClassifier(max_depth=3, class_weight="balanced")</code> on the 6 measures, with no tuning. Depth 3 means at most 8 end groups for 8 classes. Result: macro F1 0.301, cane F1 0.810. It separates cane and fallow fairly well (F1 0.81 and 0.71). But soybeans, aquaculture and rice score 0.00, 0.00 and 0.06, because on six NDVI timing numbers they look alike (see the table above).</p>
+<p><b>Why it is here.</b> It is the "expert rule" baseline. If machine learning could not beat a few thresholds on a greenness curve, the thesis would have no reason to use it.</p>
+</div>
+</section>
+
+<!-- ============================================================ 13 -->
+<section id="m-logreg">
+<h2><span class="n">13</span>Logistic regression: weighted sums</h2>
+<div class="prose">
+<p><b>Idea.</b> For each class, multiply every feature by a weight, add them up, and turn the class scores into probabilities. The class with the highest probability wins. It can only draw straight boundaries ("more morning steps means more runner-like"), which makes it the simple, linear reference.</p>
+<h3>Step counter, by hand</h3>
+<p>Suppose training produced these weights (office is the reference class, score 0):</p>
+</div>
+<div class="formula">score(runner) = 1.0 × M − 0.5 × E − 3
+score(night)  = 1.0 × E − 0.5 × M − 3
+score(office) = 0
+
+Person L (M 6, A 5, E 4):
+  runner = 6 − 2 − 3 =  1        night = 4 − 3 − 3 = −2        office = 0
+
+softmax turns scores into probabilities that add up to 1:
+  p(class) = e^score / (sum of e^score over all classes)
+  e^1 = 2.718    e^0 = 1.000    e^−2 = 0.135    sum = 3.853
+  p(runner) = 0.705    p(office) = 0.260    p(night) = 0.035   → predicts runner</div>
+<div class="prose">
+<p>L is really an office worker, so this is a mistake. Training measures how bad it is with the <b>log loss</b>: minus the log of the probability given to the true class. Here that is −ln(0.260) = 1.35. A confident correct answer (p = 0.95) would cost only 0.05.</p>
+<h3>How it learns</h3>
+<p>Training starts with all weights at zero and repeatedly nudges each weight in the direction that lowers the total log loss over all training rows. For L, the runner score was too high, so the weights that raised it (the +1.0 on M) are pushed down a little, and office's are pushed up. After many rounds the weights settle. A penalty keeps weights small, so that no single feature dominates; the setting <code>C</code> controls it (small C = strong penalty = simpler model).</p>
+</div>
+<div class="formula">minimise   Σ over rows (log loss)  +  (1 / C) × ½ × Σ (weights²)
+           └ fit the data ┘          └ keep weights small ┘</div>
+<div class="prose">
+<p><b>Our data.</b> Each class gets a weight on each of the 518 inputs (8 × 518 weights plus 8 constants). Inputs are first standardised (each column rescaled to mean 0, spread 1), because bands run 0–10,000 while indices run −1 to 1, and the penalty would otherwise treat them unfairly. The chosen <code>C</code> was 0.008–0.13, a fairly strong penalty. Result: macro F1 0.725, cane F1 0.966. Fitting took about 31 seconds per try on the laptop.</p>
+<p><b>Why it is here.</b> If a straight-line model already did as well as the trees, the extra complexity would not be justified. It did not: LightGBM beats it by +0.043 (real), which is one half of the primary comparison.</p>
+</div>
+</section>
+
+<!-- ============================================================ 14 -->
+<section id="m-rf">
+<h2><span class="n">14</span>Random Forest: many different trees vote</h2>
+<div class="prose">
+<p><b>Idea.</b> One deep tree overfits, but different trees overfit in <i>different</i> ways. Grow hundreds of them, each made deliberately different, and average their answers. The individual mistakes cancel out; the shared pattern remains.</p>
+<p>Two sources of difference:</p>
+<ol>
+<li><b>Each tree trains on a bootstrap sample of the rows:</b> rows drawn at random with replacement, so each tree sees roughly two thirds of the distinct rows, some of them twice.</li>
+<li><b>At every split, a tree may only look at a random few features</b> (√ of the number of features). It cannot always use the single strongest feature, so it finds other useful ones.</li>
+</ol>
+<h3>Step counter, by hand</h3>
+<p>Three features, so each split may look at √3 ≈ 1 feature chosen at random. Three trees:</p>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Tree</th><th>Its rows (bootstrap)</th><th>What it ended up asking</th><th>Answer for person L (6, 5, 4)</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>A, C, C, E, F, G, H, J, K, L, L, I</td><td>E ≥ 5 → night; else M ≥ 6.5 → runner; else office</td><td>office</td></tr>
+<tr><td>2</td><td>B, C, D, E, F, G, H, I, J, K, L, L</td><td>E ≥ 5 → night; else A ≥ 4.5 → office; else M ≥ 5 → runner; else office</td><td>office</td></tr>
+<tr><td>3</td><td>A, C, D, F, F, H, I, I, K, B, G, E</td><td>E ≥ 5 → night; else M ≥ 5 → runner; else office</td><td>runner</td></tr>
+</tbody></table></div>
+<div class="prose">
+<p>Tree 3 never saw L, so its runner cut point fell halfway between the office workers' highest morning (3) and the runners' lowest (7), at 5. The forest averages: office 2/3, runner 1/3, so it predicts <b>office</b>, which is correct, where the single logistic regression above said runner. (Made-up trees for illustration. Scikit-learn averages each tree's class shares rather than counting hard votes, which here gives the same answer.)</p>
+<p><b>Our data.</b> 500 trees (200 while tuning, to save time), each split looking at √518 ≈ 22 of the 518 inputs, balanced class weights. Tuning chose <code>min_samples_leaf</code> 1–5 and <code>max_depth</code> 20 to unlimited: the forest likes deep trees, and averaging keeps them from overfitting. Result: macro F1 0.752, cane F1 0.968. Fast: 22 minutes for everything on the laptop's 16 threads, because trees are independent and train in parallel.</p>
+</div>
+</section>
+
+<!-- ============================================================ 15 -->
+<section id="m-lgbm">
+<h2><span class="n">15</span>LightGBM: trees that fix each other's mistakes</h2>
+<div class="prose">
+<p><b>Idea.</b> Random Forest grows independent trees side by side. <b>Gradient boosting</b> grows them one after another: each new small tree looks at what the model so far still gets wrong and adds a small correction. LightGBM is a fast implementation of this idea.</p>
+<p>Coding analogy: a Random Forest is a committee voting once; boosting is a loop where every pass patches the remaining bugs a little.</p>
+<h3>Step counter, by hand: one class, one round</h3>
+<p>Take the question "is this person a runner?". The model keeps a score per person (log-odds; probability = 1 / (1 + e<sup>−score</sup>)).</p>
+</div>
+<div class="formula">Start: 3 of 12 are runners → p = 0.25 for everyone → score = ln(0.25 / 0.75) = −1.099
+
+Error signal for each person (what is still wrong):  gradient = y − p
+  runners C, F, I:  1 − 0.25 = +0.75        everyone else: 0 − 0.25 = −0.25
+
+Round 1 grows a small tree on these error signals. It finds "M ≥ 6.5?":
+  leaf yes (C, F, I)    leaf value = Σ gradient / Σ p(1 − p) = 2.25 / 0.5625 =  4.0
+  leaf no  (other 9)    leaf value = −2.25 / 1.6875                        = −1.33
+
+Add the leaf value × learning rate (0.1):
+  C, F, I:   −1.099 + 0.1 × 4.0   = −0.699   →  p = 0.33   (up from 0.25)
+  others:    −1.099 − 0.1 × 1.33  = −1.232   →  p = 0.23   (down from 0.25)
+
+Round 2 recomputes y − p with these new p values and grows the next tree … and so on.</div>
+<div class="prose">
+<p>The <b>learning rate</b> makes every correction small, so no single tree can push the model too far; many small steps generalise better than a few big ones. With 8 classes, LightGBM grows one such tree per class in every round (8 trees per round), and softmax turns the 8 scores into probabilities.</p>
+<h3>When to stop: early stopping</h3>
+<p>More rounds always fit the training rows better, but at some point the model starts learning noise. During tuning, LightGBM checks its log loss on the inner-fold rows after every round and stops when 50 rounds in a row brought no improvement. The best round count is saved and used for the final fit. Our chosen models stopped after 47–151 rounds.</p>
+<h3>What makes LightGBM "light"</h3>
+<ul>
+<li><b>Histograms:</b> each feature's values are grouped into at most 255 bins, so finding the best split means scanning bins, not every distinct value.</li>
+<li><b>Leaf-wise growth:</b> it always splits the leaf that reduces the error most, up to <code>num_leaves</code> leaves, instead of growing level by level.</li>
+<li><b>Sampling:</b> each tree uses a random 80 % of the rows (<code>subsample</code>) and 80 % of the features (<code>colsample_bytree</code>), which adds forest-like variety.</li>
+</ul>
+<p><b>Our data.</b> Tuned on <code>num_leaves</code> (chosen 17–61), <code>learning_rate</code> (0.057–0.19) and <code>min_child_samples</code> (109–174: each leaf must hold at least that many field-years, which stops it chasing single odd fields). Result: <b>macro F1 0.768, cane F1 0.971</b>, the best of the main models. It beat Random Forest on the inner folds (0.809 against 0.786), so it became the <b>primary tree model</b>, chosen before any test score was seen. 67 minutes on the lab PC.</p>
+</div>
+</section>
+
+<!-- ============================================================ 16 -->
+<section id="m-tf">
+<h2><span class="n">16</span>Variant: + time features</h2>
+<div class="prose">
+<p><b>Idea.</b> Instead of only the raw slot values, also hand the model ready-made summaries of the curve: how fast NDVI rises, the biggest drop (harvest), monthly means, the highest value, the spread. A tree can find these by itself only through many splits. Pre-computing them might make learning easier.</p>
+<p><b>Step counter.</b> Besides M, A and E, add "total steps", "largest value", and "M − E". Person L: total 15, largest 6, M − E = 2.</p>
+<p><b>Our data.</b> 360 extra columns (<code>features.time_features</code>): slot-to-slot changes and the largest drop of the 3 indices; mean, max, spread, 10th / 50th / 90th percentiles and 12 monthly means of all 13 series; NDVI area above 0.3; band ratios at the NDVI peak; and the 6 phenology measures. 518 + 360 = 878 inputs. Same models, same tuning, same folds.</p>
+<p><b>Result.</b> LightGBM 0.768 → 0.772 (+0.004, interval −0.001 to +0.008: not distinguishable from zero). Random Forest 0.752 → 0.755 (+0.003, not distinguishable). The trees were already finding the curve's shape in the raw values. This counts as a useful negative result: the simpler input is enough, and it costs less (LightGBM took 113 minutes with them against 67 without).</p>
+</div>
+</section>
+
+<!-- ============================================================ 17 -->
+<section id="m-mr">
+<h2><span class="n">17</span>MiniRocket: thousands of tiny pattern detectors</h2>
+<div class="prose">
+<p><b>Idea.</b> Instead of treating the 37 slots as unrelated columns, slide small pattern detectors (<b>kernels</b>) along each time series, and record how often each pattern shows up. That gives thousands of "pattern counts"; a simple linear model then learns which counts point to which crop. It is the time-series method that comes closest to a deep network while still training on a CPU in minutes.</p>
+<h3>Step counter, by hand</h3>
+<p>Take a night worker's <i>evening</i> steps over a week: <code>[2, 2, 8, 2, 2, 8, 2]</code> (night shifts on Wednesday and Saturday). A kernel with weights <code>[−1, 2, −1]</code> responds to "a peak in the middle". Slide it along:</p>
+</div>
+<div class="formula">days 1–3: (2, 2, 8) → −2 + 4 − 8  = −6
+days 2–4: (2, 8, 2) → −2 + 16 − 2 = 12      ← peak found
+days 3–5: (8, 2, 2) → −8 + 4 − 2  = −6
+days 4–6: (2, 2, 8) → −6
+days 5–7: (2, 8, 2) → 12                    ← peak found
+
+feature = share of positions above a bias (here 0) = 2 / 5 = 0.40   ("how often a peak happens")</div>
+<div class="prose">
+<p>An office worker's flat week would give 0.00 for this kernel. One number, one pattern. MiniRocket repeats this with many kernels:</p>
+<ul>
+<li><b>84 kernel shapes</b> of length 9, each made of the weights −1 and 2 (three 2s and six −1s, in every possible arrangement);</li>
+<li><b>dilations:</b> the same kernel with gaps between its taps (look at every 2nd, 4th, … slot), so it sees short and long patterns;</li>
+<li><b>several biases</b> per kernel, taken from the training data, so "how often above a low level" and "how often above a high level" are separate features.</li>
+</ul>
+<p>That gives 9,996 features per row. A <b>ridge classifier</b> (a linear model with a penalty on large weights, set by <code>alpha</code>) learns from them. The kernels themselves are fixed, not trained, which is why it is fast.</p>
+<p><b>Our data.</b> The input is shaped as 13 channels × 37 slots; each channel is standardised first. Library: aeon 1.7.0 (BSD-3). The chosen <code>alpha</code> was 1,165–6,874, a strong penalty, as expected with almost 10,000 features and about 50,000 rows. Result: macro F1 0.735, cane F1 0.968. That is level with logistic regression (+0.010, not distinguishable) and below Random Forest (−0.017, real). Its probabilities are a softmax of ridge scores, a ranking rather than calibrated probabilities, which matters for E5.</p>
+<p><b>Why it is here.</b> It tests whether a method built for time series beats trees on flattened slots. On this data it does not. That is useful for next semester: the deep models must beat LightGBM, not MiniRocket.</p>
+</div>
+</section>
+
+<!-- ============================================================ 18 -->
+<section id="m-px">
+<h2><span class="n">18</span>Pixel Random Forest: every pixel votes</h2>
+<div class="prose">
+<p><b>Idea.</b> All other models see one median curve per field. This one learns from individual pixels, each carrying its field's label, and then lets the pixels of a test field vote. More training examples, and some within-field variety, at the cost of noisier single examples.</p>
+<p><b>Step counter.</b> Instead of one average day per person, use each of their 5 recorded days as its own training row, labelled with the person's type. To classify a new person, classify each of their days and take the majority: 3 "runner" days out of 5 means runner.</p>
+<p><b>Our data.</b></p>
+<ul>
+<li>For each field-year, 20 pixels at least 20 m inside the edge (fewer if the field is small) were sampled with a fixed seed. Each gets its own 518-number slot row, built the same way as the field rows. That is about 1.8 million pixel rows (export about 15 minutes on the lab PC).</li>
+<li>Same folds, clean rows, 20 tries and settings as the field Random Forest. Because there are about 20 times more rows, each tree sees a random 20 % of them (<code>max_samples=0.2</code>), and tuning fits use 100 trees.</li>
+<li>A test field's prediction is the majority vote of its pixels; its probabilities are the mean of its pixels' probabilities. Inner scores are computed after the vote, at field level, so they compare directly with the other models.</li>
+</ul>
+<p><b>Result.</b> Macro F1 0.763, cane F1 0.970: better than the field-median Random Forest (+0.011, real), still below LightGBM. It was the slowest model by far (267 minutes).</p>
+<p><b>Why it is here.</b> It answers the question you asked earlier: why not give every pixel its field's label? It helps a little, at about 12 times the computing cost.</p>
+</div>
+</section>
+
+<!-- ============================================================ PART C -->
+<section id="results">
+<h2><span class="n">19</span>Results and what they mean</h2>
+<div class="prose">
+<h3>All nine models, macro F1 on unseen areas</h3>
+</div>
+<div class="bars" role="list" aria-label="Macro F1 per model">
+  <div class="bar" role="listitem"><span>LightGBM + time features</span><i style="width:77.2%"></i><b>0.772</b></div>
+  <div class="bar key-bar" role="listitem"><span>LightGBM (primary)</span><i style="width:76.8%"></i><b>0.768</b></div>
+  <div class="bar" role="listitem"><span>Pixel Random Forest</span><i style="width:76.3%"></i><b>0.763</b></div>
+  <div class="bar" role="listitem"><span>Random Forest + time f.</span><i style="width:75.5%"></i><b>0.755</b></div>
+  <div class="bar" role="listitem"><span>Random Forest</span><i style="width:75.2%"></i><b>0.752</b></div>
+  <div class="bar" role="listitem"><span>MiniRocket</span><i style="width:73.5%"></i><b>0.735</b></div>
+  <div class="bar" role="listitem"><span>Logistic regression</span><i style="width:72.5%"></i><b>0.725</b></div>
+  <div class="bar" role="listitem"><span>Phenology rule</span><i class="base" style="width:30.1%"></i><b>0.301</b></div>
+  <div class="bar" role="listitem"><span>Majority class</span><i class="base" style="width:9.6%"></i><b>0.096</b></div>
+</div>
+<p class="small">Bar length = macro F1 on a 0–1 scale. Pooled out-of-fold predictions, all 89,680 test field-years. Intervals and the other scores are in <a href="../research/e1_results.md">e1_results.md</a>.</p>
+
+<div class="prose">
+<h3>The primary comparison (named in advance)</h3>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Comparison, macro F1</th><th class="num">Difference</th><th>95 % paired block interval</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>LightGBM − phenology rule</td><td class="num">+0.467</td><td>+0.431 to +0.489</td><td class="ok">real</td></tr>
+<tr><td>LightGBM − logistic regression</td><td class="num">+0.043</td><td>+0.031 to +0.056</td><td class="ok">real</td></tr>
+</tbody></table></div>
+
+<div class="prose">
+<h3>Observations (what the numbers show)</h3>
+<ol>
+<li><b>Sugarcane is easy for every machine-learning model:</b> cane F1 0.966–0.972. The differences between models are mostly in the rare classes.</li>
+<li><b>The hard classes are <code>other</code> (0.51), rice (0.63), pasture (0.69) and aquaculture (0.69)</b> for LightGBM. Without <code>other</code>, macro F1 rises from 0.768 to 0.806.</li>
+<li><b>Rice is mostly mistaken for aquaculture:</b> 222 of 942 rice field-years.</li>
+<li><b>Trees beat the linear model, and boosting beats the forest:</b> LightGBM − Random Forest +0.016, Random Forest − logistic regression +0.027, both real.</li>
+<li><b>Time features and MiniRocket add nothing distinguishable;</b> pixels with a vote add a little to Random Forest.</li>
+<li><b>Label purity matters most:</b> LightGBM agrees with CDL on 94.8 % of field-years with purity ≥ 0.8, on 68.6 % between 0.6 and 0.8, and on 41.6 % below 0.6.</li>
+</ol>
+<h3>Interpretation (what they probably mean)</h3>
+<ul>
+<li>Machine learning is justified: it beats the expert rule by a wide margin, and the gain over a linear model is real but modest. Most of the "learning" is simply having the whole year of 13 numbers available.</li>
+<li>Rice and aquaculture are both flooded fields, and the labels show farms rotating between them: 146 rice field-years are followed by aquaculture the next year, and 128 aquaculture field-years by rice. The confusion is likely partly physical similarity and partly label noise.</li>
+<li>Many "errors" on low-purity fields are probably fields where the CDL label covers only part of the field, so the model may be right about the larger part. Without ground truth this cannot be separated; that is why scores are reported by purity band.</li>
+<li>For the product question (cane or not), all the main models are already close; the choice between them matters more for the other classes and for calibration and transfer (E3, E5).</li>
+</ul>
+<h3>Against the predictions written before the run</h3>
+<p>Confirmed: trees beat logistic regression, which beats the rule, which beats majority; cane F1 high while macro F1 is lower. Not confirmed: corn was expected to be weak but scored 0.91.</p>
+</div>
+</section>
+
+<section id="limits">
+<h2><span class="n">20</span>Limits and what is next</h2>
+<div class="prose">
+<ul>
+<li><b>Labels are CDL, not ground truth.</b> High agreement may partly mean "we learned to copy CDL's own mistakes". E6 (NASS acreage) is the independent check.</li>
+<li><b>One seed.</b> Each model was run once. Re-running with other seeds on a many-core machine would show how much the scores move from randomness alone; differences of 0.003–0.004 should not be over-read.</li>
+<li><b>Two parishes, one state.</b> Unseen 10 km blocks are a fair test inside this region, not of a new region; E3 swaps parishes.</li>
+<li><b>Rice is concentrated in two blocks,</b> so its per-fold scores swing a lot; its pooled F1 is the reliable number.</li>
+</ul>
+</div>
+<div class="tbl"><table>
+<thead><tr><th>Experiment</th><th>Question</th></tr></thead>
+<tbody>
+<tr><td>E2</td><td>Does a model trained on earlier years work on later years (including leave-one-year-out)?</td></tr>
+<tr><td>E3</td><td>Does a model trained in one parish work in the other?</td></tr>
+<tr><td>E4</td><td>How much would a random split have overstated the score?</td></tr>
+<tr><td>E5</td><td>When the model says 90 % sure, is it right about 90 % of the time (calibration)?</td></tr>
+<tr><td>E6</td><td>Does the predicted cane area match NASS statistics?</td></tr>
+<tr><td>E7</td><td>How early in the season can cane be recognised?</td></tr>
+<tr><td>E8</td><td>Do the results hold if purity, edge, clear-share, slot or block choices change?</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="files">
+<h2><span class="n">21</span>Glossary and where everything is</h2>
+<div class="tbl"><table>
+<thead><tr><th>Word</th><th>Meaning here</th></tr></thead>
+<tbody>
+<tr><td>field-year</td><td>one field in one year; one row of the table</td></tr>
+<tr><td>slot</td><td>a 10-day period of the year (37 per year)</td></tr>
+<tr><td>feature</td><td>one input number, such as NDVI in slot 20</td></tr>
+<tr><td>label, class</td><td>the answer to learn: one of 8 crop classes, from CDL</td></tr>
+<tr><td>purity</td><td>share of a field's inner pixels whose CDL class matches the field's label</td></tr>
+<tr><td>block, fold</td><td>10 km square of the map; a group of blocks used together for testing</td></tr>
+<tr><td>inner fold</td><td>the fold used only for choosing settings in a turn</td></tr>
+<tr><td>out-of-fold prediction</td><td>a prediction made by a model that never saw that row's block</td></tr>
+<tr><td>hyperparameter</td><td>a setting chosen before training (tree depth, C, learning rate)</td></tr>
+<tr><td>overfitting</td><td>learning the training rows instead of the general pattern</td></tr>
+<tr><td>bootstrap</td><td>resampling with replacement to see how much a score could vary</td></tr>
+<tr><td>paired difference</td><td>the score difference of two models computed on the same resample</td></tr>
+<tr><td>primary comparison</td><td>the one comparison named before the run; all others are exploratory</td></tr>
+</tbody></table></div>
+<div class="tbl"><table>
+<thead><tr><th>File</th><th>What it holds</th></tr></thead>
+<tbody>
+<tr><td><code>src/agrimon/loader.py</code></td><td>pixels → field medians → slots → feature table</td></tr>
+<tr><td><code>src/agrimon/features.py</code></td><td>phenology measures and time features</td></tr>
+<tr><td><code>src/agrimon/splits.py</code></td><td>10 km blocks and the 5 folds</td></tr>
+<tr><td><code>src/agrimon/train.py</code></td><td>models, tuning, nested cross-validation, pixel Random Forest</td></tr>
+<tr><td><code>src/agrimon/evaluate.py</code></td><td>metrics, purity views, block bootstrap, paired differences</td></tr>
+<tr><td><code>notebooks/results/e1_report.py</code></td><td>builds the E1 tables and the figure</td></tr>
+<tr><td><a href="../research/e1_results.md"><code>docs/research/e1_results.md</code></a></td><td>the full E1 results with intervals</td></tr>
+<tr><td><a href="../design/experiment_protocol.md"><code>docs/design/experiment_protocol.md</code></a></td><td>the experiment plan, written before the runs</td></tr>
+<tr><td><code>data/results/e1_*/</code></td><td>predictions, tuning logs, run info (local, not committed)</td></tr>
+</tbody></table></div>
+</section>
+</main>
+</div>
+
+</body>
+</html>
