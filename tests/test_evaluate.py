@@ -40,3 +40,14 @@ def test_feature_matrix_shapes():
     assert TR.feature_matrix(t, "series").shape == (4, 13, 37)
     assert TR.feature_matrix(t, "phenology").shape == (4, 6)
     assert TR.feature_matrix(t, "raw+tf").shape[1] > 481 + 37 + 300
+
+
+def test_confusion_scores_match_metrics():
+    rng = np.random.default_rng(3)
+    y = rng.choice(EV.CLASSES, 300)
+    pred = np.where(rng.random(300) < 0.7, y, rng.choice(EV.CLASSES, 300))
+    p = preds(list(y), list(pred), list(rng.choice(list("abcdefgh"), 300)))
+    cm = EV.block_confusion(p, np.unique(p.block_id)).sum(0)
+    s, m = EV.scores_from_confusion(cm), EV.metrics(p)
+    for k in ("macro_f1", "macro_f1_no_other", "cane_f1", "accuracy"):
+        assert np.isclose(s[k], m[k]), k

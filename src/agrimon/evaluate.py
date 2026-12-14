@@ -48,33 +48,59 @@ def views(p, purity_min=0.7, bands=(0.6, 0.8)):
     return v
 
 
-def _block_resamples(blocks, n_boot, seed):
-    """Row indices of n_boot resamples, each drawing whole blocks with replacement."""
+def block_confusion(p, blocks):
+    """Confusion matrices per block (len(blocks) x 8 x 8; rows = true class, columns = prediction)."""
+    k = {c: i for i, c in enumerate(CLASSES)}
+    b = pd.Index(blocks).get_indexer(p.block_id)
+    cm = np.zeros((len(blocks), len(CLASSES), len(CLASSES)), dtype=np.int64)
+    np.add.at(cm, (b, p.y.astype(str).map(k).values, p.pred.astype(str).map(k).values), 1)
+    return cm
+
+
+def scores_from_confusion(cm):
+    """Headline scores from confusion matrices (..., 8, 8); same definitions as metrics()."""
+    tp = np.diagonal(cm, axis1=-2, axis2=-1).astype(float)
+    fp, fn = cm.sum(-2) - tp, cm.sum(-1) - tp
+    den = 2 * tp + fp + fn
+    f1 = np.divide(2 * tp, den, out=np.zeros_like(tp), where=den > 0)   # 0 for a class with no rows (zero_division=0)
+    other = CLASSES.index("other")
+    return {"macro_f1": f1.mean(-1), "macro_f1_no_other": np.delete(f1, other, -1).mean(-1),
+            "cane_f1": f1[..., CLASSES.index(CANE)],
+            "accuracy": tp.sum(-1) / cm.sum((-2, -1))}
+
+
+def _resample_weights(n_blocks, n_boot, seed):
+    """How often each block is drawn in each of n_boot resamples of whole blocks with replacement."""
     rng = np.random.default_rng(seed)
-    ub, inv = np.unique(blocks, return_inverse=True)
-    rows = [np.nonzero(inv == b)[0] for b in range(len(ub))]
-    for _ in range(n_boot):
-        pick = rng.integers(0, len(ub), len(ub))
-        yield np.concatenate([rows[b] for b in pick])
+    pick = rng.integers(0, n_blocks, (n_boot, n_blocks))
+    w = np.zeros((n_boot, n_blocks), dtype=np.int64)
+    np.add.at(w, (np.arange(n_boot)[:, None], pick), 1)
+    return w
 
 
 def block_bootstrap(p, keys=("macro_f1", "macro_f1_no_other", "cane_f1", "accuracy"), n_boot=1000, seed=0):
-    """Point value and 95 % block-bootstrap interval of each key."""
+    """Point value and 95 % block-bootstrap interval of each key.
+
+    A resample of whole blocks is the sum of those blocks' confusion matrices, so each resample costs one
+    matrix product instead of rescoring tens of thousands of rows (cane F1 here is the sugarcane class F1,
+    which equals cane vs non-cane F1)."""
     point = metrics(p)
-    draws = {k: [] for k in keys}
-    for idx in _block_resamples(p.block_id.values, n_boot, seed):
-        m = metrics(p.iloc[idx])
-        for k in keys:
-            draws[k].append(m[k])
-    return {k: (point[k], *np.percentile(draws[k], [2.5, 97.5])) for k in keys}
+    blocks = np.unique(p.block_id)
+    cm = block_confusion(p, blocks)
+    boot = np.einsum("rb,bij->rij", _resample_weights(len(blocks), n_boot, seed), cm)
+    s = scores_from_confusion(boot)
+    return {k: (point[k], *np.percentile(s[k], [2.5, 97.5])) for k in keys}
 
 
 def paired_difference(pa, pb, key="macro_f1", n_boot=1000, seed=0):
-    """key(A) - key(B) on the rows both tables share, with a 95 % block-bootstrap interval."""
+    """key(A) - key(B) on the rows both tables share, with a 95 % block-bootstrap interval (same resamples)."""
     m = pa.merge(pb[["field_id", "year", "pred"]], on=["field_id", "year"], suffixes=("", "_b"))
     a, b = m.drop(columns="pred_b"), m.drop(columns="pred").rename(columns={"pred_b": "pred"})
-    diffs = [metrics(a.iloc[i])[key] - metrics(b.iloc[i])[key] for i in _block_resamples(m.block_id.values, n_boot, seed)]
-    return metrics(a)[key] - metrics(b)[key], *np.percentile(diffs, [2.5, 97.5])
+    blocks = np.unique(m.block_id)
+    w = _resample_weights(len(blocks), n_boot, seed)
+    sa = scores_from_confusion(np.einsum("rb,bij->rij", w, block_confusion(a, blocks)))[key]
+    sb = scores_from_confusion(np.einsum("rb,bij->rij", w, block_confusion(b, blocks)))[key]
+    return metrics(a)[key] - metrics(b)[key], *np.percentile(sa - sb, [2.5, 97.5])
 
 
 def per_fold(p):

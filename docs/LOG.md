@@ -206,3 +206,25 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - Predictions: laptop `data/results/e1_*` (lab runs copied as they finish) and lab `~/agrimon/data/results/`. Not committed.
 - **GPU:** the baselines need none; all run on CPU. The laptop's NVIDIA driver is not loading (no `/proc/driver/nvidia`), which matters only for the deep models, planned on a lab GPU.
 - **Publication (discussed):** the baselines alone are not new. A possible paper is an honest-evaluation study of sugarcane mapping (E2–E6), later with Louisiana → Pakistan transfer. This is to be decided on the E1–E8 numbers.
+
+## 2026-12-14 · E1 results
+
+- **Runs:** all 9 baselines finished; the pixel Random Forest took 267 min on the lab PC. The block bootstrap was rewritten to use per-block confusion matrices (the same definitions, tested against direct scoring), so the report takes 2 min instead of about an hour.
+- **Results** ([e1_results.md](research/e1_results.md)): macro F1 on spatial blocks, all test rows:
+  - majority 0.096, phenology rule 0.301;
+  - logistic regression 0.725, MiniRocket 0.735;
+  - Random Forest 0.752 (+ time features 0.755), pixel Random Forest 0.763;
+  - **LightGBM 0.768** (+ time features 0.772).
+  - Cane F1 is 0.966–0.972 for every machine-learning model.
+- **Primary comparison (named in advance):** LightGBM was chosen on the inner folds (0.809 against Random Forest 0.786). LightGBM − phenology rule +0.467 [+0.431, +0.489]; LightGBM − logistic regression +0.043 [+0.031, +0.056]. **Both real.**
+- **Exploratory:**
+  - time features do not help distinguishably (+0.004 and +0.003);
+  - the pixel Random Forest beats the field Random Forest (+0.011, real);
+  - LightGBM beats Random Forest (+0.016, real);
+  - MiniRocket is level with logistic regression.
+- **Error patterns:**
+  - rice is confused with aquaculture (222 of 942);
+  - `other` is confused with all classes;
+  - accuracy is 0.95 on field-years with purity ≥ 0.8 and 0.42 below 0.6.
+- **Expectations 1–2 were confirmed,** except that corn is not a weak class (0.91).
+- **Next:** E5, E4, E8, then E2, E3 and E7 with LightGBM.
