@@ -1,0 +1,17 @@
+<section id="l12-expect" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 12 · checking ourselves</p>
+<h2>Our five expectations, against the results</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:56%">Written down before training (13 December)</th><th>Result</th></tr>
+<tr><td>1. Trees clearly beat logistic regression; all beat the rule; the rule beats majority</td><td class="gh">Confirmed: +0.027 and +0.043; 0.30 against 0.10</td></tr>
+<tr><td>2. Cane F1 high; macro F1 much lower, pulled down by rice, corn, pasture, other</td><td class="gh">Mostly: cane 0.97, macro 0.77. But corn is <b>not</b> weak (0.91)</td></tr>
+<tr><td>3. A random split scores higher than blocks (E4)</td><td>to test</td></tr>
+<tr><td>4. The parish swap scores lower (E3)</td><td>to test</td></tr>
+<tr><td>5. Random Forest probabilities are poorly calibrated (E5)</td><td>to test</td></tr>
+</table>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">A wrong expectation, reported, is worth more than a right one: it shows the test could have disagreed with us.</p></div>
+<p class="foot">Lesson 12 · What the baselines showed</p>
+<aside>Last, we check ourselves against the five expectations written before training. The first is confirmed: trees beat logistic regression, everything beats the rule, and the rule beats majority, 0.30 against 0.10. The second is mostly confirmed: cane is high at 0.97 and macro F1 much lower at 0.77, but one part was wrong, because corn is not weak. Expectations 3 to 5 belong to experiments that are still running or not yet analysed. Click. Notice the attitude. A wrong expectation reported honestly is valuable: it proves the experiment could have disagreed with us, which is what makes the confirmed ones believable.</aside>
+</section>

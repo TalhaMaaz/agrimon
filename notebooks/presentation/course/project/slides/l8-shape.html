@@ -1,0 +1,24 @@
+<section id="l8-shape" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 8 · the gap to close</p>
+<h2>A model needs one row per example, same columns</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">The store has 5.19 billion pixel rows. The model needs 89,680 field-year rows. What has to happen in between?</p>
+</div>
+<div class="flow fragment" data-fragment-index="1">
+<div class="fbox"><p class="tag">Pixel store</p><h3 style="font-size:32px">5.19 bn rows</h3><p class="note">a pixel on an image</p></div>
+<p class="arrow">→</p>
+<div class="fbox-d" style="border-color:#2e7d32"><p class="tag">Summarise</p><p class="txt">each field on each date: clean pixels → medians</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><p class="tag">Field-dates</p><h3 style="font-size:32px">3.4 M rows</h3><p class="note">a field on a date</p></div>
+<p class="arrow">→</p>
+<div class="fbox-d" style="border-color:#2e7d32"><p class="tag">Align</p><p class="txt">every year onto one calendar; fill the gaps</p></div>
+<p class="arrow">→</p>
+<div class="fbox" style="border-color:#b4621f"><p class="tag-o">Field-years</p><h3 style="font-size:32px">89,680 rows</h3><p class="note">481 values + 37 masks</p></div>
+</div>
+<p class="note fragment" data-fragment-index="2">5.19 billion pixel rows become 89,680 × 518 ≈ 46 million numbers: small enough for a laptop.</p>
+<p class="foot">Lesson 8 · From pixels to a table</p>
+<aside>A classic machine-learning model, like the ones in Lesson 10, expects a table: one row per example, and the same columns, in the same order, for every row. Our store has 5.19 billion rows of pixels on images. Our examples are 89,680 field-years. Click. Two things happen in between. First, summarise: for each field on each date, take its clean pixels and reduce them to one value per band, the median. That gives about 3.4 million field-date rows. Second, align: put every field’s year onto one shared calendar of time steps and fill the gaps clouds left. That gives 89,680 rows, each with 481 measured or filled values plus 37 marker columns. Click. 5.19 billion pixel rows become 89,680 rows of 518 columns, about 46 million numbers, small enough to fit in a laptop’s memory. The next slides go through each step.</aside>
+</section>

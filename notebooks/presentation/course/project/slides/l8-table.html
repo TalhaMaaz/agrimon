@@ -1,0 +1,19 @@
+<section id="l8-table" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 8 · the result</p>
+<h2>The feature table: one row per field-year</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th>field</th><th>year</th><th>NDVI s1</th><th>NDVI s2</th><th>…</th><th>B12 s37</th><th>real s1</th><th>…</th><th>real s37</th><th style="background:#b4621f; border-color:#b4621f">label</th></tr>
+<tr><td>8,112</td><td>2023</td><td>0.22</td><td>0.21</td><td>…</td><td>1,840</td><td>1</td><td>…</td><td>0</td><td class="hi">sugarcane</td></tr>
+<tr><td>8,112</td><td>2024</td><td>0.25</td><td>0.24</td><td>…</td><td>1,910</td><td>0</td><td>…</td><td>1</td><td class="hi">sugarcane</td></tr>
+</table>
+<div class="grid3">
+<div class="card rise" style="--i:1"><p class="big" style="font-size:64px">481</p><p class="txt">values: 13 numbers × 37 slots</p></div>
+<div class="card rise" style="--i:2"><p class="big" style="font-size:64px">37</p><p class="txt">masks: real or filled, per slot</p></div>
+<div class="card-g rise" style="--i:3"><p class="big" style="font-size:64px">89,680</p><p class="txt">rows, 100 % coverage; 82,990 used for training</p></div>
+</div>
+<div class="card fragment" data-fragment-index="1"><p class="txt">This table is <b>wide</b>, and that’s right here: its grain is fixed (a field-year) and its columns are fixed (37 slots). Lesson 5’s “long” rule was for data that keeps arriving.</p></div>
+<p class="foot">Lesson 8 · From pixels to a table · values in the rows are an illustration</p>
+<aside>Here is the result, the table every model in Lesson 10 reads. One row per field-year. For each of the 37 slots, 13 numbers: the 10 band medians and the 3 indices, giving 481 values. Then 37 mask columns saying which slots were real. And the label, which is the answer, not an input. The values in the two rows shown are an illustration. 89,680 rows, so every field-year has features, 100 % coverage, and 82,990 of them pass purity and are used for training. Click. Notice that this table is wide, with one column per time step, which seems to contradict Lesson 5. It doesn’t. Lesson 5’s “long, not wide” is for data that keeps arriving, where new images would mean new columns. Here the grain is fixed, one field-year, and the columns are fixed, 37 slots, by design. Wide is exactly what a model needs. Knowing when a rule applies is part of the skill.</aside>
+</section>

@@ -1,0 +1,19 @@
+<section id="l9-leak" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="kicker">Lesson 9 · the trap</p>
+<h2>A test is only honest if the answers can’t leak</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">You shuffle all 89,680 field-years at random into train and test. The score is excellent. What might the model really have learned?</p>
+</div>
+<div class="grid2 fragment" data-fragment-index="1">
+<div class="card-o"><p class="tag-o">Leak 1 · the neighbour</p><p class="txt">Its next-door field, same crop, same planting week, is in training. The model recognises the neighbourhood, not the crop.</p></div>
+<div class="card-o"><p class="tag-o">Leak 2 · the same field</p><p class="txt">The same field’s other years are in training. The model recognises that patch of ground and copies its usual crop.</p></div>
+</div>
+<div class="card fragment" data-fragment-index="2">
+<p class="txt"><b>The literature agrees.</b> Roberts et al. (2017): block the data whenever there is structure. Karasiak et al. (2022): random splits overestimate map quality in remote sensing. Ploton et al. (2020): a model that looked good under random testing had almost no skill under spatial testing.</p>
+</div>
+<p class="foot">Lesson 9 · Testing honestly · sources: literature round 3 (abstract level)</p>
+<aside>Here is the trap. The easy way to test a model is to shuffle all field-years and set a random fifth aside. Do that here and the score will be excellent. Why might that be misleading? Click. Two leaks, both from Lesson 6. First, the neighbour: a test field’s next-door field, same crop, planted the same week, sits in the training set, so the model can recognise the neighbourhood instead of the crop. Second, the same field: its other seven years are in training, so the model can recognise that exact patch of ground and answer with the crop it usually grows. Either way the test measures memory, not skill, and the map would disappoint the first time it meets a new area. Click. This is well known. Roberts and colleagues, 2017, recommend blocking the data whenever there is spatial or other structure. Karasiak and colleagues, 2022, show that random splits overestimate map quality in remote-sensing classification. Ploton and colleagues, 2020, show a biomass model that looked good under random testing and had almost no skill under spatial testing. We have read these at abstract level; the full reading is on the to-do list before the thesis methods chapter.</aside>
+</section>

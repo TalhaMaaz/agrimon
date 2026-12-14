@@ -1,0 +1,20 @@
+<section id="l2-ndvi" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 2 · the greenness number</p>
+<h2>NDVI turns that gap into one number</h2>
+</div>
+<div class="rule rise" style="--i:0; align-items:center">
+<p class="formula">NDVI = (near-infrared − red) / (near-infrared + red)   ·   from −1 to +1</p>
+</div>
+<div class="grid3">
+<div class="card fragment" data-fragment-index="1"><p class="tag">Dense green crop</p><p class="txt mono" style="font-size:24px">(4600 − 400) / (4600 + 400)</p><p class="big" style="font-size:60px">0.84</p></div>
+<div class="card fragment" data-fragment-index="2"><p class="tag">Bare soil</p><p class="txt mono" style="font-size:24px">(2800 − 2000) / (2800 + 2000)</p><p class="big" style="font-size:60px; color:#b4621f">0.17</p></div>
+<div class="card fragment" data-fragment-index="3"><p class="tag">Water</p><p class="txt mono" style="font-size:24px">(100 − 300) / (100 + 300)</p><p class="big" style="font-size:60px; color:#1f6fb0">−0.50</p></div>
+</div>
+<div class="grid2 fragment" data-fragment-index="4">
+<div class="card-g"><p class="tag">Read it like this</p><p class="txt">below 0: water · around 0.1–0.2: bare soil · 0.6 and above: dense, green leaves</p></div>
+<div class="card"><p class="tag">Two more indices we use</p><p class="txt"><b>NDWI</b> (green vs near-infrared): water, e.g. flooded rice. <b>NDRE</b> (red-edge vs near-infrared): chlorophyll.</p></div>
+</div>
+<p class="foot">Lesson 2 · Seeing crops from space · numbers on this slide are worked examples</p>
+<aside>NDVI, the Normalised Difference Vegetation Index, is the gap between near-infrared and red, divided by their sum. Dividing by the sum is the clever part: if the whole scene is a bit brighter or darker, because of the sun angle or a thin haze, both numbers rise or fall together and the ratio barely moves. Click. A dense green crop: near-infrared 4,600, red 400. The difference is 4,200, the sum 5,000, so NDVI is 0.84. Click. Bare soil: 2,800 and 2,000 give 0.17. Click. Water: near-infrared lower than red, so NDVI is negative, here −0.5. These are worked examples, not our data. Click. As a rule of thumb, below zero is water, around 0.1 to 0.2 is bare soil, and 0.6 or more is dense green vegetation. We compute two more indices the same way: NDWI compares green with near-infrared and lights up water, which matters for flooded rice and fish ponds; NDRE uses a red-edge band and is sensitive to chlorophyll. The models also see all 10 raw bands, so the indices are helpers, not the only input.</aside>
+</section>

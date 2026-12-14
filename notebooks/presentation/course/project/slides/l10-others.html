@@ -1,0 +1,21 @@
+<section id="l10-others" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · two different questions</p>
+<h2>MiniRocket and the pixel forest</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0">
+<p class="tag">MiniRocket: patterns in the curve</p>
+<p class="txt">Thousands of small, random pattern detectors slide along the 13 curves, like stencils. For each, count how often it fires. A simple linear classifier (ridge) learns from those counts.</p>
+<p class="note">Why: it looks at <b>shapes over time</b>, the way the deep models next semester will. A cheap preview of whether that helps.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">Pixel Random Forest with a vote</p>
+<p class="txt">Instead of the field’s median, take 20 clean pixels per field-year. Classify each pixel, then the field takes the majority vote of its pixels.</p>
+<p class="note">Why: the median throws away the spread inside a field. Does that matter? This tests it, and previews the pixel-set deep model.</p>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">A good baseline answers a question. Each model on the ladder is there to test one idea.</p></div>
+<p class="foot">Lesson 10 · The model ladder</p>
+<aside>Two models answer different questions. MiniRocket is a fast method for time series. It creates thousands of small random pattern detectors, think of short stencils, and slides each one along the 13 curves of a field, counting how often the pattern appears. Those counts become the inputs to a simple linear classifier called ridge. Why is it here? Because it looks at shapes over time, which is what next semester’s deep models do. If shapes helped a lot, MiniRocket would show it cheaply. The pixel Random Forest asks whether the median loses information. Instead of one median per field, it takes 20 clean pixels per field-year, each with its own 481 values, classifies every pixel, and lets the field take the majority vote. If the spread within a field matters, this should beat the median-based forest. It is also a small preview of the pixel-set model planned for next semester. Click. The design principle: each baseline is there to test one idea, not to fill a table.</aside>
+</section>

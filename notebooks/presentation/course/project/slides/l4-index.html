@@ -1,0 +1,25 @@
+<section id="l4-index" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · idea 3</p>
+<h2>Compute what never changes once</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">The satellite’s grid never moves, and each field keeps the same outline for all 8 years. What can you compute once instead of 2,908 times?</p>
+</div>
+<div class="grid2 fragment" data-fragment-index="1">
+<div class="card-g">
+<p class="tag">The pixel index</p>
+<p class="txt">For every field, the list of its pixels: row, column, distance to the edge. <b>9,155,433 rows</b>, built once in minutes.</p>
+</div>
+<div class="card">
+<p class="tag">Reused for every image</p>
+<p class="txt">Each image is then just “read these known pixels”. Each pixel gets an id, so the big table only needs image id + pixel id + values.</p>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="2">
+<p class="lead">Find what does not change and compute it once. It is the same idea as an index in a database or a lookup table in code.</p>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>Idea three is about where to put work. Ask yourself what does not change across the repeated part of the job. Here, two things never change: the satellite grid, and, in our data, each field’s outline across all eight years. Click. So the question “which pixels are inside which field, and how far from the edge” has the same answer for every image. We compute it once, as the pixel index: 9.16 million rows, built in minutes from the outlines alone. After that, processing an image is simple: read these known pixels and record their values. It also gives every pixel an id number, which lets the giant table store just three things per row: which image, which pixel, and the values. Everything else can be looked up. Click. The principle is general: find what is invariant and compute it once, like an index in a database or a lookup table in code. It turns a repeated expensive question into a cheap lookup.</aside>
+</section>

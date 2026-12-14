@@ -1,0 +1,21 @@
+<section id="l10-tuning" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · fair tuning</p>
+<h2>Same budget for every model, seeds fixed</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:28%">Model</th><th>What is tuned</th><th style="width:30%">Fixed</th></tr>
+<tr><td>Logistic regression</td><td>penalty strength</td><td>balanced weights</td></tr>
+<tr><td>Random Forest</td><td>smallest leaf, maximum depth</td><td>500 trees (200 while tuning)</td></tr>
+<tr><td>LightGBM</td><td>leaves, learning rate 0.05–0.2, minimum leaf data</td><td>≤ 1,500 trees, early stopping</td></tr>
+<tr><td>MiniRocket</td><td>ridge penalty</td><td>its pattern detectors</td></tr>
+<tr><td>Phenology rule · majority</td><td>nothing</td><td>depth ≤ 3 · –</td></tr>
+</table>
+<div class="grid3">
+<div class="card rise" style="--i:1"><p class="tag">Same budget</p><p class="txt">20 random settings per tuned model, scored by macro F1 on the tuning fold.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">Same data</p><p class="txt">The same clean training rows and the same folds for all.</p></div>
+<div class="card rise" style="--i:3"><p class="tag">Repeatable</p><p class="txt">Every random choice uses a recorded seed: rerun, same numbers.</p></div>
+</div>
+<p class="foot">Lesson 10 · The model ladder</p>
+<aside>The last idea of this lesson is fairness between models. It is easy to make your favourite model win by tuning it for a week and the others for an hour. So every tuned model gets the same budget: 20 random settings, each scored by macro F1 on the tuning fold. The table shows what is tuned for each. For Random Forest, we use 200 trees while tuning to save time and 500 for the final fit; more trees make a forest steadier but do not change which settings are best. For LightGBM, the number of trees is not tuned directly; early stopping picks it. Every model also sees the same clean training rows and the same folds, and every random choice, from the folds to the forests, uses a recorded seed, so a rerun gives the same numbers. That is what makes the comparisons in Lesson 12 fair.</aside>
+</section>

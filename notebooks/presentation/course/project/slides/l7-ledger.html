@@ -1,0 +1,19 @@
+<section id="l7-ledger" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 7 · the ledger</p>
+<h2>Every cleaning step records what it removed</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:30%">Step</th><th>Rule</th><th style="width:34%">Effect</th></tr>
+<tr><td>Edge</td><td>at least 20 m inside (10 m fallback)</td><td>68.5 % of pixels kept</td></tr>
+<tr><td>Clouds</td><td>clear cloud labels only</td><td>cloudy pixels skipped</td></tr>
+<tr><td>Possible values</td><td>every band above 0, at most 10,000</td><td>impossible pixels skipped</td></tr>
+<tr><td>Mostly cloudy dates</td><td>at least half the field clear</td><td>10.7 % of field-dates out</td></tr>
+<tr><td>Odd images</td><td>the 5 over-bright images</td><td>5 images out, no date lost</td></tr>
+<tr><td>Too few observations</td><td>enough real time steps</td><td><b>nothing</b>: the minimum was 11 of 37</td></tr>
+<tr><td class="hi">Label purity (training only)</td><td>inner purity at least 0.7</td><td>6,690 field-years not trained on</td></tr>
+</table>
+<div class="card-g fragment" data-fragment-index="1"><p class="txt"><b>Coverage after cleaning: 100 %.</b> Every one of the 89,680 field-years still gets features and a prediction.</p></div>
+<p class="foot">Lesson 7 · Cleaning without cheating</p>
+<aside>Here is the whole cleaning process as a ledger, in the order it runs. Pixels must be at least 20 metres inside, which keeps 68.5 %; must have a clear cloud label; and must have possible values. Dates must have at least half the field clear, which removes 10.7 % of field-dates. The five over-bright images are dropped. A rule to drop field-years with too few real observations removed nothing at all: the worst field-year still had 11 real time steps out of 37. And finally label purity, which applies to training only: 6,690 field-years are not trained on, but they are still predicted and tested. Click. The most important line is the last one: after all this, coverage is 100 %. Every field-year still gets a prediction. A cleaning process that silently drops the hard fields from the final map would make the product look better than it is. Keeping a ledger like this, with what each step removed, is what lets you prove you did not.</aside>
+</section>

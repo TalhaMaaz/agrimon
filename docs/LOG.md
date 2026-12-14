@@ -160,3 +160,15 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Real numbers on slides:** 11,210 fields, 8 years, 89,680 labels, 9,155,433 pixels, 2,908 images, 5,193,065,026 rows, 104.7 GB, 3 h 16 min, 0 failures, 12 % of the largest image read, 362 pixels in the example field (field 616 in the data).
 - **Problems:** Playwright is not installed, so slides were checked in a local browser preview instead; the click builds themselves were not checked. The laptop's NVIDIA driver fails (`nvidia-smi`), so Manim rendered on the CPU.
 - **Next:** the deck continues from its last slide once preprocessing is done and the baselines have scores.
+
+## 2026-12-14 · learning course deck: pipeline to baselines
+
+- **Request (user, side session from the main chat):** before the board deck, a long, detailed deck for the user's own understanding, from the pipeline to the baselines, so the user could rebuild the project alone. Correction after the first plan: no "where it lives in the code"; teach it as a case study, keeping only ideas, techniques and design thinking.
+- **Done:** a claude.ai Slides deck, 117 slides in 14 lessons (https://claude.ai/artifact/EASysXE81krAKcQnZjvHDg); source in `notebooks/presentation/course/`. Each lesson runs problem → idea → application → "Remember"; "Think first" slides reveal answers on a click; speaker notes carry the narration. Details in the [presentation README](presentations/end_semester/README.md).
+- **Checks:** every slide measured inside the 1920 × 1080 safe area in a local preview; numbers checked against `label_purity.md`, `loader_checks.md`, `splits.md`, `e1_results.md`, `e7_errors.md`, the protocol, the LOG and the code before publishing.
+- **Corrected while checking:**
+  - "several terabytes" for whole images became explicit arithmetic (120 M pixels × 10 bands × 2 bytes × 2,908 ≈ 7 TB, before compression);
+  - the purity cut-off figure was replaced by a table of the real kept shares at 0.7, 0.8 and 0.9.
+- **Found, not fixed:** the protocol (sections 2.2 and 4) says the phenology rule uses 5 features; `features.phenology` and `train.py` use 6 (the slides say 6).
+- **Not checked:** the click-by-click reveals in Present mode (the built-in browser is not signed in to claude.ai), as with the earlier decks.
+- **Next:** add E2–E8 results to lessons 9 and 12–14 as their notes are written; then the short board deck, with the key limits kept as backup slides.

@@ -1,0 +1,22 @@
+<section id="l2-curve" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="kicker">Lesson 2 · the key insight</p>
+<h2>One photo can’t tell crops apart. A year can.</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">In July, cane and soybeans are both deep green (NDVI about 0.8). How could a computer still tell them apart?</p>
+</div>
+<div class="row fragment" data-fragment-index="1" style="gap:32px; align-items:flex-start">
+<img class="fig" src="/_blob/73f99971b6f6fa83bc6372ba847d086d" alt="NDVI through the year for each crop class: sugarcane has a long plateau from April to October, soybeans and corn have short sharp peaks, rice dips below zero in April, pasture stays green all year, fallow stays low" style="width:960px; height:419px">
+<div class="col" style="flex:1; gap:12px">
+<p class="txt"><b>Cane:</b> green from April to October, then a drop: harvest</p>
+<p class="txt"><b>Soybeans:</b> a short, sharp peak in June–July</p>
+<p class="txt"><b>Corn:</b> an earlier peak, May–June</p>
+<p class="txt"><b>Rice:</b> below 0 in April: a flooded field</p>
+<p class="txt"><b>Pasture:</b> green all year · <b>fallow:</b> mostly low</p>
+</div>
+</div>
+<p class="foot">Lesson 2 · Seeing crops from space · real curves: median NDVI of our training fields, 2018–2025</p>
+<aside>This is the key insight of the whole project, so take your time with it. On a single day in July, a cane field and a soybean field look almost identical from space: both are fully green, NDVI around 0.8. But they live different lives. Click. These are real curves from our own data: the median NDVI of every training field, by crop, through the year, with the shaded band showing where the middle half of fields fall. Sugarcane greens up from April and stays green right through to October, then drops as it is harvested. Soybeans spike briefly in June and July. Corn peaks earlier, in May and June. Rice actually goes below zero in April, because the field is flooded before planting, and water has negative NDVI. Pasture is green almost all year, and fallow land stays low. So the identity of a crop is written in the shape of its year, its timing and duration, not in any single photo. That is why our models are given a whole year of measurements for each field, and why everything in the pipeline is organised around time series.</aside>
+</section>

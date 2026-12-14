@@ -1,0 +1,16 @@
+<section id="l4-verify" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · proof</p>
+<h2>How we knew the pipeline was right</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="tag">1 · An independent script</p><p class="big" style="font-size:56px">159,579</p><p class="txt">rows of one tile-year, compared with a separately written script: all identical.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">2 · A second provider</p><p class="big" style="font-size:56px">99.2 %</p><p class="txt">of rows identical between two providers, on 81 shared dates of 8 sample fields. The rest: very dark pixels one provider rounds to 0.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">3 · Tests and eyes</p><p class="big" style="font-size:56px">7</p><p class="txt">automatic tests of the tricky rules, and a walkthrough that rebuilt an image from stored pixels.</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="1">
+<p class="lead">Verify by an independent path: compare with something that could not share your bug.</p>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>How do you know a 5-billion-row result is right? Not by reading it. We used three independent kinds of evidence. First, for one tile and one year, we compared all 159,579 rows with an earlier, separately written script: every row matched. Second, on 8 sample fields we downloaded the same images from two different providers, Earth Engine and Microsoft, and on the 81 dates where both held the same version, 99.2 % of rows were identical; the only differences were very dark pixels that Earth Engine rounds up to zero. Third, 7 automatic tests check the rules that are easy to get wrong: the pixel-centre rule, the edge distances, duplicate images, number overflow, the read windows and cloud counting; and a walkthrough notebook rebuilt an image from stored pixels so we could check it by eye. Click. The principle: a check only counts if it could disagree with you. Compare against something built differently, a second script or a second source, so it cannot share your bug.</aside>
+</section>

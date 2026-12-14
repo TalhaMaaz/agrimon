@@ -1,0 +1,22 @@
+<section id="l10-boost" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · LightGBM</p>
+<h2>Trees in a row, each fixing the last one’s mistakes</h2>
+</div>
+<div class="flow rise" style="--i:0">
+<div class="fbox"><p class="tag">Tree 1</p><p class="txt">a rough first guess</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><p class="tag">Tree 2</p><p class="txt">learns what tree 1 got wrong</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><p class="tag">Tree 3</p><p class="txt">learns what is still wrong</p></div>
+<p class="arrow">→</p>
+<div class="fbox-d"><p class="tag">…</p><p class="txt">up to 1,500 small steps</p></div>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:1"><p class="tag">Learning rate</p><p class="txt">Each tree’s correction is shrunk (0.05–0.2 of its size), so the model improves in many small, careful steps.</p></div>
+<div class="card-g fragment" data-fragment-index="1"><p class="tag">Early stopping</p><p class="txt">After each tree, check the score on the tuning fold. If it hasn’t improved for 50 trees, stop: more would only memorise.</p></div>
+</div>
+<p class="note fragment" data-fragment-index="2">Random Forest: many independent trees, averaged. Boosting: a team where each member fixes the previous one’s errors. Also tuned: leaf count and minimum data per leaf.</p>
+<p class="foot">Lesson 10 · The model ladder</p>
+<aside>LightGBM is a gradient-boosting library. Like a forest it uses many trees, but they are built one after another. The first tree makes a rough guess. The second tree is trained on what the first got wrong; the third on what is still wrong; and so on, up to 1,500 trees. The learning rate shrinks each tree’s correction, here to between 5 and 20 percent, so the model improves in many small, careful steps rather than a few big jumps. Click. With trees in a row there is a natural danger: keep adding trees and the model starts fitting noise. Early stopping prevents it: after each tree we check the score on the tuning fold, never the test fold, and if it hasn’t improved for 50 trees, we stop and keep the best number. Click. So the contrast: a forest is many independent trees averaged; boosting is a team where each member fixes the previous one’s errors. On tables of numbers like ours, boosting is usually a little stronger, and you will see that it was.</aside>
+</section>

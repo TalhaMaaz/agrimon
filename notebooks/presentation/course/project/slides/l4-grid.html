@@ -1,0 +1,25 @@
+<section id="l4-grid" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · idea 1</p>
+<h2>Put everything on one grid</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0">
+<p class="tag">The problem</p>
+<p class="txt">The outlines and the images use different coordinate systems. The same farm corner has different x and y in each.</p>
+<p class="txt">Mix them and a field lands <b>tens of kilometres</b> from its real place.</p>
+<p class="strong txt">Fix: convert the outlines once, into the satellite’s system (UTM zone 15 North, in metres).</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">The grid that never moves</p>
+<p class="txt">Every image of a tile uses the same grid: 10,980 × 10,980 squares of 10 m, starting at a fixed corner (x0, y1).</p>
+<p class="txt mono" style="font-size:26px">col = ⌊(x − x0) / 10⌋<br>row = ⌊(y1 − y) / 10⌋</p>
+<p class="strong txt">So pixel (row, col) is the same 10 × 10 m of ground on all 2,908 images.</p>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="1">
+<p class="lead">Before combining two datasets, make them speak the same coordinates. Then a fixed grid turns “where” into two whole numbers.</p>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>Idea one is about geometry, and it is the classic first bug in any map project. A coordinate system says what x and y mean. The field outlines come in a US-wide projection, the satellite images in UTM zone 15 North, where x and y are metres. The same corner of a farm has completely different numbers in each. If you mix them, a field ends up tens of kilometres away from where it is. So the first thing the pipeline does is convert every outline into the satellite’s system, once. The second half of the idea is what makes everything after it simple. Every image of a tile is stored on exactly the same grid: 10,980 by 10,980 squares of 10 metres, starting from a fixed corner. So any point can be turned into a row and a column with two divisions: column is x minus the corner, divided by 10, rounded down; row is the same for y, counted downwards because images are stored top row first. And because the grid never moves, pixel (row, column) is the same patch of ground in every one of our 2,908 images. Click. The principle: make your datasets speak the same coordinates first, then let a fixed grid turn locations into whole numbers.</aside>
+</section>

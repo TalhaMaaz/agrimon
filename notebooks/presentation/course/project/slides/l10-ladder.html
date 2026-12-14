@@ -1,0 +1,18 @@
+<section id="l10-ladder" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · the idea</p>
+<h2>Climb a ladder: every step must beat the one below</h2>
+</div>
+<div class="col rise" style="--i:0; gap:14px">
+<div class="row" style="gap:20px; align-items:center"><div class="chip" style="width:440px; font-size:28px; padding:10px 20px">MiniRocket</div><p class="txt">random pattern detectors on the curves: a bridge to deep models</p></div>
+<div class="row" style="gap:20px; align-items:center"><div class="chip" style="width:440px; font-size:28px; padding:10px 20px">+ time features</div><p class="txt">do hand-made curve summaries add anything?</p></div>
+<div class="row" style="gap:20px; align-items:center"><div class="chip" style="width:440px; font-size:28px; padding:10px 20px">Random Forest · LightGBM</div><p class="txt">tree models on the 481 slot values</p></div>
+<div class="row" style="gap:20px; align-items:center"><div class="chip" style="width:440px; font-size:28px; padding:10px 20px">Pixel Random Forest + vote</div><p class="txt">does summarising pixels with a median lose anything?</p></div>
+<div class="row" style="gap:20px; align-items:center"><div class="chip" style="width:440px; font-size:28px; padding:10px 20px">Logistic regression</div><p class="txt">the simplest real model: a weighted sum</p></div>
+<div class="row" style="gap:20px; align-items:center"><div class="chip-o" style="width:440px; font-size:28px; padding:10px 20px">Phenology rule</div><p class="txt">a farmer’s rule of thumb, written as a tiny tree</p></div>
+<div class="row" style="gap:20px; align-items:center"><div class="chip-o" style="width:440px; font-size:28px; padding:10px 20px">Majority class</div><p class="txt">always says “sugarcane”: the score of no skill</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">A score means nothing alone. It means something next to the score of a simpler method.</p></div>
+<p class="foot">Lesson 10 · The model ladder · orange = floors, meant to lose</p>
+<aside>Read the ladder from the bottom. The two orange rungs are floors, models meant to lose: they tell us what score requires no skill at all, and what a simple expert rule achieves. Then the real models, in order of complexity: logistic regression, a weighted sum; tree models, Random Forest and LightGBM; the same with hand-made time features added; and MiniRocket, which detects patterns in the curves and is the bridge to next semester’s deep models. The pixel Random Forest sits beside them and asks a different question: does summarising a field by its median throw useful information away? Click. The reason for a ladder: a score means nothing alone. 0.77 sounds fine or poor depending on what a simple method gets. Each rung has to beat the one below by more than the uncertainty, or the extra complexity has not earned its place.</aside>
+</section>

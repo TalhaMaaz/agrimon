@@ -1,0 +1,14 @@
+<section id="l7-pixels" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 7 · which pixels count</p>
+<h2>Three rules decide which pixels we trust</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="tag">1 · Away from the edge</p><p class="txt">At least <b>20 m</b> inside the field. 68.5 % of pixels pass.</p><p class="note">42 narrow fields have no such pixel: they use 10 m instead.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">2 · Clear sky</p><p class="txt">Cloud label is vegetation, bare soil, water or unclassified.</p><p class="note">Cloud, haze, shadow, snow and defective pixels are skipped.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">3 · Possible values</p><p class="txt">Every band above 0 and at most 10,000.</p><p class="note">Reflectance is a share of light: it can’t be negative or above 100 %.</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">Each rule is a filter when loading, not a deletion. 10, 20 and 30 m are all tested later, because the raw pixels are still there.</p></div>
+<p class="foot">Lesson 7 · Cleaning without cheating</p>
+<aside>Three rules decide which pixels are trusted. One: distance from the edge. A pixel must be at least 20 metres inside the field, which 68.5 % of pixels are; the 42 fields too narrow to have any such pixel fall back to 10 metres so they are not lost. Two: clear sky, using the cloud label from Lesson 2: vegetation, bare soil, water or unclassified count; clouds, thin cloud, shadows, snow and defective pixels do not. Three: physically possible values. Reflectance is a share of sunlight, so a value at or below zero, or above 10,000, which means more than 100 %, is an error and the pixel is skipped. Click. Notice that none of these deletes anything. They are filters applied when the data is loaded, because the pipeline stored every pixel. That is why a later experiment can rerun everything with 10 and 30 metre edges and see whether the conclusions change.</aside>
+</section>

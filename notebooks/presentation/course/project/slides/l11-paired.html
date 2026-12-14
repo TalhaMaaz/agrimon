@@ -1,0 +1,17 @@
+<section id="l11-paired" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 11 · comparing two models</p>
+<h2>Is the difference real? Resample the difference</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0"><p class="tag">The puzzle</p><p class="txt">LightGBM [0.727, 0.791] and logistic regression [0.685, 0.747] have overlapping intervals. Does that mean they are tied?</p></div>
+<div class="card-g fragment" data-fragment-index="1"><p class="tag">The fix: pair them</p><p class="txt">In each of the 1,000 resamples, score <b>both</b> models on the same blocks and keep the difference. Hard blocks are hard for both, so that shared part cancels.</p></div>
+</div>
+<table class="tbl fragment" data-fragment-index="2">
+<tr><th style="width:42%">Difference in macro F1</th><th>95 % interval</th><th style="width:26%">Verdict</th></tr>
+<tr><td>LightGBM − logistic regression</td><td>+0.043 [+0.031, +0.056]</td><td class="gh">real: excludes 0</td></tr>
+<tr><td>LightGBM + time features − LightGBM</td><td>+0.004 [−0.001, +0.008]</td><td class="hi">not distinguishable</td></tr>
+</table>
+<p class="foot">Lesson 11 · Scoring and comparing · real E1 numbers</p>
+<aside>Now comparing two models. LightGBM’s interval is 0.727 to 0.791; logistic regression’s is 0.685 to 0.747. They overlap. Does that mean we can’t tell them apart? No, and this is a common mistake. Each interval contains the uncertainty of which blocks we happened to have, and that uncertainty is shared: a block that is hard for one model is hard for the other. Click. So we pair them. In each of the 1,000 resamples, we score both models on the same blocks and keep the difference. The shared difficulty cancels, and what remains is the uncertainty of the gap itself. Click. LightGBM minus logistic regression is plus 0.043, with an interval from 0.031 to 0.056. The interval excludes zero, so the difference is real. LightGBM with time features minus plain LightGBM is plus 0.004, with an interval from minus 0.001 to 0.008. It includes zero, so we cannot say the time features helped. That is the rule we apply everywhere: a difference counts as real only when its paired interval excludes zero.</aside>
+</section>

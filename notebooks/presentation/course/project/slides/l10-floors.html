@@ -1,0 +1,22 @@
+<section id="l10-floors" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · the floors</p>
+<h2>Two models built to lose</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0">
+<p class="tag">Majority class</p>
+<p class="txt">Always predicts the most common training class: sugarcane.</p>
+<div class="think" style="margin-top:8px"><p class="txt"><b>Think first:</b> 62 % of field-years are cane. What is this model’s accuracy?</p></div>
+<p class="txt fragment" data-fragment-index="1">About 62 %, with zero skill. Any accuracy below that is worse than guessing “cane”.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">Phenology rule</p>
+<p class="txt">A decision tree at most 3 questions deep, on the 6 NDVI curve features from Lesson 8. For example:</p>
+<p class="txt mono" style="font-size:24px; line-height:1.5">Is NDVI above 0.6 for many slots?<br>&nbsp;yes → Does green-up start early?<br>&nbsp;&nbsp;&nbsp;yes → sugarcane</p>
+<p class="note">Readable by a person. The question: how far does expert knowledge of the curve go without machine learning?</p>
+</div>
+</div>
+<p class="foot">Lesson 10 · The model ladder · the rule shown is an illustration of the shape, not the fitted tree</p>
+<aside>The floors. The majority-class model always predicts the most common class in its training data, which is sugarcane. Think about its accuracy. Click. Since 62 % of field-years are cane, it is right about 62 % of the time, with no skill at all. Keep that number in mind; it is the reason, in Lesson 11, that we do not judge models by accuracy. The second floor is the phenology rule: a decision tree allowed only three questions, fitted on the six NDVI features from Lesson 8. The example on the slide shows the shape of such a rule, not the actual fitted tree. A person can read it, and it encodes what an agronomist knows: cane stays green for a long time. The question it answers: how far can knowledge of the curve go without machine learning? If the real models could not beat this, they would not be worth their complexity.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="l5-star" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 5 · the shape</p>
+<h2>A star schema: one huge table, small tables around it</h2>
+</div>
+<div class="row" style="gap:40px; align-items:flex-start">
+<div class="rise" style="--i:0; position:relative; width:1000px; height:450px">
+<svg aria-label="Lines: pixel_index and passes each connect to pixel_store; pixel_index connects down to fields by field id, passes connects down to fields by year" style="position:absolute; left:0; top:0; width:1000px; height:450px" width="1000" height="450" viewBox="0 0 1000 450"><path d="M280 110 H360" stroke="#14261c" stroke-width="3" fill="none"/><path d="M640 110 H720" stroke="#14261c" stroke-width="3" fill="none"/><path d="M140 190 V360 H250" stroke="#2e7d32" stroke-width="3" fill="none"/><path d="M860 190 V360 H750" stroke="#2e7d32" stroke-width="3" fill="none"/></svg>
+<div style="position:absolute; left:0; top:30px; width:280px; height:160px; box-sizing:border-box; background:#fbfbf8; border:3px solid #2e7d32; border-radius:14px; padding:16px 20px; display:flex; flex-direction:column; gap:6px"><p class="tag">pixel_index</p><p class="note" style="color:#3d4a42">which field, where, how far from the edge</p></div>
+<div style="position:absolute; left:360px; top:30px; width:280px; height:160px; box-sizing:border-box; background:#14261c; border-radius:14px; padding:16px 20px; display:flex; flex-direction:column; gap:6px"><p class="tag" style="color:#a8d5ab">pixel_store · fact</p><p class="note" style="color:#dbe6de">image id, pixel id, 10 values, cloud label</p></div>
+<div style="position:absolute; left:720px; top:30px; width:280px; height:160px; box-sizing:border-box; background:#fbfbf8; border:3px solid #2e7d32; border-radius:14px; padding:16px 20px; display:flex; flex-direction:column; gap:6px"><p class="tag">passes</p><p class="note" style="color:#3d4a42">which image: tile and date</p></div>
+<div style="position:absolute; left:250px; top:290px; width:500px; height:140px; box-sizing:border-box; background:#fbfbf8; border:3px solid #2e7d32; border-radius:14px; padding:16px 20px; display:flex; flex-direction:column; gap:6px"><p class="tag">fields</p><p class="note" style="color:#3d4a42">which crop, for this field in this year</p></div>
+<p class="note" style="position:absolute; left:0; top:376px; width:240px">by field id</p>
+<p class="note" style="position:absolute; left:770px; top:376px; width:230px">by year</p>
+</div>
+<div class="col" style="flex:1; gap:20px">
+<div class="card fragment" data-fragment-index="1"><p class="tag">Like a shop’s database</p><p class="txt">A huge “sales” table, one row per item sold, pointing to small tables of products, stores and dates.</p></div>
+<div class="card-g fragment" data-fragment-index="2"><p class="tag">Why</p><p class="txt">Field, date and label are not copied onto 5 billion rows. A field number alone would add about <b>21 GB</b>. A label fix touches one small table.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 5 · Designing the storage · also: field_outlines, tiles and pass_fields</p>
+<aside>Here is how the tables connect. In the middle sits the fact table, pixel_store, the only big one. Each of its rows carries just two keys, which image and which pixel, plus the measurements. Everything else is found by following a key: the pixel id leads to pixel_index, which says which field the pixel belongs to and where it is; the image id leads to passes, which says the date. And the field id plus the year from the date lead to fields, which says what crop that field grew that year. Click. This shape is called a star schema, and shops use it too: one huge sales table pointing to small tables of products, stores and dates. Click. Why bother? Size, mainly. If we copied the field number onto every one of the 5.19 billion rows, that alone would add about 21 GB before compression; the date and label would add more. And if a label is ever corrected, you change one row of a small table instead of billions. The other three tables, field outlines, tiles and the clear-share summary, hang off the same keys.</aside>
+</section>

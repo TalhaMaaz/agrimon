@@ -1,0 +1,16 @@
+<section id="l13-e5" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 13 · E5 so far</p>
+<h2>Before calibration: one model too sure, one too shy</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0"><p class="tag">LightGBM</p><p class="txt">ECE <b>0.038</b> · Brier <b>0.145</b></p><p class="txt"><b>Overconfident:</b> when it is 90–100 % sure, its average confidence is 0.99 but it is right 0.97 of the time.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">Random Forest</p><p class="txt">ECE <b>0.042</b> · Brier <b>0.159</b></p><p class="txt"><b>Underconfident:</b> when it says 50–60 %, it is right 65 % of the time.</p></div>
+</div>
+<div class="card-g fragment" data-fragment-index="1">
+<p class="tag">Next: isotonic calibration (queued on the lab PC)</p>
+<p class="txt">Learn a mapping from “raw confidence” to “how often that is right”, on the tuning folds only, then apply it to the test predictions. Expectation 5 (Random Forest poorly calibrated) is judged after that.</p>
+</div>
+<p class="foot">Lesson 13 · Where it fails, how sure it is · real E5 numbers, before calibration</p>
+<aside>The first half of E5 is done, measured on the E1 predictions. LightGBM has an ECE of 0.038 and a Brier score of 0.145, and it is overconfident: in its most confident group, it claims 0.99 on average but is right 0.97 of the time. Random Forest has an ECE of 0.042 and Brier 0.159, and it errs the other way: when it says 50 to 60 %, it is right 65 % of the time. This fits the literature: forests and boosted trees are often poorly calibrated straight out of training, and among the best after calibration (Niculescu-Mizil and Caruana, 2005). Click. The second half is queued on the lab computer: isotonic calibration. It learns, for each class, a step-shaped mapping from raw probability to how often that probability is actually right, fitted on the tuning-fold predictions only, never on test rows, and then applies it to the test predictions. When the results arrive, we will judge expectation 5 and decide which calibrated probabilities the map shows.</aside>
+</section>

@@ -26,6 +26,17 @@ Design rule (user, 2026-12-12): the clips explain **how the pipeline is built**,
 - **Rendered clips:** `media/clips/` (not in git; run `notebooks/animation/render.sh` to rebuild).
 - **Environment:** `environment-animation.yml` and `.lock.txt`, plus ffmpeg and the fonts Inter and Space Grotesk.
 
+## Learning course deck (for the user's own understanding)
+
+Built 2026-12-14 at the user's request, before the board deck: a long teaching deck that explains the whole project from the pipeline to the baselines, as a case study taught by a teacher. It is for study, not for the board.
+
+- **Deck, 117 slides in 14 lessons (private, claude.ai):** https://claude.ai/artifact/EASysXE81krAKcQnZjvHDg
+- **Source:** `notebooks/presentation/course/project/` (`deck.json`, `deck.css`, one file per slide); images by blob id in `notebooks/presentation/course/blobs.json`.
+- **Shape:** Part A (lessons 1–3: problem, remote sensing, data), Part B (4–8: pipeline, storage, data facts, cleaning, feature table), Part C (9–14: testing, models, scoring, E1, E7 and E5, stress tests). Each lesson: problem → idea → how we applied it → a "Remember" slide; "Think first" questions reveal their answer on a click; the speaker notes hold the teacher's narration.
+- **Left out on purpose (user, 2026-12-14):** code, file and module names, download speeds, crash-and-retry engineering and tool versions.
+- **Numbers:** every number comes from the research notes, the protocol, the LOG or the code; illustrations and worked examples are labelled as such on the slide.
+- **To update:** E2, E3, E4, E6, E8 and the calibrated E5 results go into lessons 9, 12, 13 and 14 when their results notes exist.
+
 ## What comes next in the deck
 
 The user's plan (2026-12-12): the deck continues from its last slide (the planned preprocessing) once preprocessing is done and the baselines have scores. New slides then cover preprocessing as built and the baseline results. Until then, the compact deck ends at the preprocessing slide.

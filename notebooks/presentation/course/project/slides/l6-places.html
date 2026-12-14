@@ -1,0 +1,22 @@
+<section id="l6-places" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 6 · fact 3</p>
+<h2>The two parishes grow different things</h2>
+</div>
+<div class="row" style="gap:48px; align-items:flex-start">
+<table class="tbl rise" style="--i:0; width:820px">
+<tr><th>Field-years</th><th>Iberia</th><th>Pointe Coupee</th></tr>
+<tr><td>fields</td><td>5,632</td><td>5,578</td></tr>
+<tr><td>corn</td><td class="hi">11</td><td>1,609</td></tr>
+<tr><td>soybeans</td><td>1,433</td><td>12,636</td></tr>
+<tr><td>fallow</td><td>7,418</td><td>1,544</td></tr>
+</table>
+<div class="col" style="flex:1; gap:20px">
+<div class="card-g rise" style="--i:1"><p class="tag">So what?</p><p class="txt">A model trained on Iberia has almost never seen corn.</p></div>
+<div class="card-o fragment" data-fragment-index="1"><p class="tag-o">Consequence</p><p class="txt">“Train on one parish, test on the other” becomes our rehearsal for moving to Pakistan (experiment E3). Corn there is a data limit, not a model failure.</p></div>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="2"><p class="lead">A new place is not just new fields: it can be a different mix of crops. Moving the model means facing that.</p></div>
+<p class="foot">Lesson 6 · Know your data</p>
+<aside>Fact three: our two parishes are about the same size, 5,632 and 5,578 fields, but they farm differently. Iberia, in the south, is almost all cane with a lot of fallow; Pointe Coupee, in the north, grows far more soybeans and corn. Look at corn: 11 field-years in Iberia against 1,609 in Pointe Coupee. A model trained only on Iberia has essentially never seen corn. Click. This turned into one of our experiments. Training on one parish and testing on the other is the closest Louisiana gets to the real challenge of Stage 2, moving a model to a place it has never seen. And because we know about corn in advance, a poor corn score in that test will be reported as a limit of the data, not a failure of the model. Click. The general lesson: a new place is not just new fields; it can bring a different mix of crops, and a model moved there has to face it.</aside>
+</section>

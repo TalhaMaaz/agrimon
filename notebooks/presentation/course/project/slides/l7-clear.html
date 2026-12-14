@@ -1,0 +1,19 @@
+<section id="l7-clear" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="kicker">Lesson 7 · which dates count</p>
+<h2>Use a date only if most of the field is clear</h2>
+</div>
+<div class="row" style="gap:40px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:880px; gap:16px">
+<div class="card"><p class="tag">The problem</p><p class="txt">On a mostly cloudy day, the pixels labelled “clear” are often hazy cloud edges. One bad date can bend a field’s curve.</p></div>
+<div class="card"><p class="tag">How we chose</p><p class="txt">For each field-date, compare its NDVI with the same field on a nearby very clear date. Plot the error against the share of the field that was clear.</p></div>
+<div class="card-g fragment" data-fragment-index="2"><p class="tag">Decision: at least half clear</p><p class="txt">Removes 10.7 % of field-dates, costs almost no coverage (median 26 real slots of 37 either way). 0.3 and 0.7 are retested later.</p></div>
+</div>
+<div class="col fragment" data-fragment-index="1" style="flex:1; gap:10px">
+<img class="fig" src="/_blob/8342e48166d87fbd74729384bd497821" alt="NDVI error against clear share: the error falls steadily as more of the field is clear, and is large below about 0.3" style="width:752px; height:381px">
+<p class="cap">Error falls steadily as more of the field is clear; below about 0.3 it is badly distorted.</p>
+</div>
+</div>
+<p class="foot">Lesson 7 · Cleaning without cheating</p>
+<aside>The cloud label works pixel by pixel, but clouds have fuzzy edges. On a day when most of a field is under cloud, the few pixels labelled clear are often hazy, and one bad date can bend a field’s whole curve. So we ask a second question per date: what share of the whole field was clear? To choose the threshold we did not guess. For every field-date, we compared its NDVI with the same field’s NDVI on a nearby, very clear date, and plotted that difference against the clear share. Click. The error falls steadily as more of the field is clear; there is no sharp step, but below about 0.3 the error is large. Click. We chose 0.5: a date is used only if at least half of the field is clear. It removes 10.7 % of field-dates and costs almost nothing, the median field-year still has 26 real observations out of 37 time steps. And because the raw data is kept, 0.3 and 0.7 are rerun later to check the choice does not matter much.</aside>
+</section>

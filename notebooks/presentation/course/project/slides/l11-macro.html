@@ -1,0 +1,27 @@
+<section id="l11-macro" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 11 · the primary score</p>
+<h2>Macro F1: the plain average of the 8 class F1s</h2>
+</div>
+<div class="row" style="gap:40px; align-items:flex-start">
+<table class="tbl rise" style="--i:0; width:760px">
+<tr><th>Class (LightGBM)</th><th>F1</th></tr>
+<tr><td>sugarcane</td><td>0.971</td></tr>
+<tr><td>corn</td><td>0.913</td></tr>
+<tr><td>fallow</td><td>0.874</td></tr>
+<tr><td>soybeans</td><td>0.868</td></tr>
+<tr><td>aquaculture</td><td>0.691</td></tr>
+<tr><td>pasture</td><td>0.690</td></tr>
+<tr><td>rice</td><td>0.634</td></tr>
+<tr><td>other</td><td>0.507</td></tr>
+<tr><td class="gh"><b>average = macro F1</b></td><td class="gh"><b>0.768</b></td></tr>
+</table>
+<div class="col" style="flex:1; gap:20px">
+<div class="card fragment" data-fragment-index="1"><p class="tag">Every class counts 1/8</p><p class="txt">Rice’s 942 field-years weigh as much as cane’s 55,605.</p></div>
+<div class="card-o fragment" data-fragment-index="2"><p class="tag-o">Check the floor</p><p class="txt">“Always cane”: cane F1 0.765, the other seven 0.<br>Macro F1 = 0.765 ÷ 8 = <b>0.096</b>.</p></div>
+<div class="card fragment" data-fragment-index="3"><p class="txt">Reported next to it: macro F1 without the mixed class <b>other</b> (7 classes), and accuracy.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 11 · Scoring and comparing · real LightGBM numbers, E1</p>
+<aside>Macro F1 is simply the average of the eight per-class F1 scores. Here are LightGBM’s: cane 0.971 down to “other” at 0.507. Their plain average is 0.768. That is our primary score. Click. Notice what it means: each class counts one eighth, so rice, with 942 field-years, weighs as much as cane, with 55,605. A model cannot score well by being good only at cane. Click. Check it on the floor model. Always predicting cane gives cane an F1 of 0.765 and every other class zero, so macro F1 is 0.765 divided by 8, which is 0.096. Compare that with its accuracy of 0.62: macro F1 correctly says this model has no skill. Click. Next to it we report macro F1 without “other”, because “other” is a mixed bag of non-crop covers, and accuracy, so our numbers can be compared with papers that only report accuracy.</aside>
+</section>

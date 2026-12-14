@@ -1,0 +1,25 @@
+<section id="l8-stages" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 8 · the design</p>
+<h2>Expensive once, cheap many times</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0">
+<p class="tag">Stage 1 · pixels → field-dates</p>
+<p class="txt">Reads the 105 GB store. About <b>12 minutes</b> on the lab computer.</p>
+<p class="note">Rerun only if a pixel rule changes (edge distance).</p>
+</div>
+<div class="card-g rise" style="--i:1">
+<p class="tag">Stage 2 · field-dates → feature table</p>
+<p class="txt">Works on the small table. About <b>1 minute</b>.</p>
+<p class="note">Rerun for every other setting.</p>
+</div>
+</div>
+<div class="card fragment" data-fragment-index="1">
+<p class="tag">Settings, not code</p>
+<p class="txt">Edge distance · minimum clear share · slot length (10 or 5 days) · gaps filled or left empty · season window (January–December or March–February) · purity cut-off. Each is one line in a settings file.</p>
+</div>
+<div class="rule fragment" data-fragment-index="2"><p class="lead">Separate the expensive step from the decisions, and make every decision a setting you can rerun.</p></div>
+<p class="foot">Lesson 8 · From pixels to a table</p>
+<aside>The last idea in this lesson is about structure. The loader is split into two stages on purpose. Stage 1 reads the 105 GB pixel store and produces the field-date medians; it takes about 12 minutes on the lab computer and only needs to run again if a pixel rule changes, such as the edge distance. Stage 2 starts from that much smaller table and builds the slots, fills the gaps and writes the feature table, in about a minute. Click. And every choice you have seen in Lessons 7 and 8 is a setting, one line in a settings file, not something buried in code: the edge distance, the minimum clear share, 10-day or 5-day slots, filled or empty gaps, a January or March season start, the purity cut-off. Click. This is what makes the robustness experiment in Lesson 14 possible: change one setting, rerun a minute or two of work, retrain, and compare. The principle: separate the expensive step from the decisions, and turn every decision into a setting you can rerun.</aside>
+</section>

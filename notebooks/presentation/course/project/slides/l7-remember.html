@@ -1,0 +1,13 @@
+<section id="l7-remember" class="green" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 7 · remember</p>
+<h2>Three things to keep</h2>
+</div>
+<div class="col" style="gap:40px">
+<div class="mem rise" style="--i:0"><p class="memn">1</p><p class="lead">Clean the training data, never the test data. Report the test three ways: all, clean, by purity band.</p></div>
+<div class="mem rise" style="--i:1"><p class="memn">2</p><p class="lead">Grade labels on the pixels the model sees (inner purity ≥ 0.7). Choose cut-offs from plots, then retest them.</p></div>
+<div class="mem rise" style="--i:2"><p class="memn">3</p><p class="lead">Investigate before deleting, and keep a ledger of what each step removed. Coverage stays 100 %.</p></div>
+</div>
+<p class="foot">Lesson 7 · Cleaning without cheating</p>
+<aside>Three things from Lesson 7. Training data is cleaned, test data is not, and the test is reported in three views. Label quality is measured, not assumed, on the pixels the model actually sees, and every threshold comes from a plot and is later stress-tested. And no rule is applied blind: we check what it removes, record it, and make sure every field still gets a prediction.</aside>
+</section>

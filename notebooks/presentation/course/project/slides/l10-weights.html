@@ -1,0 +1,18 @@
+<section id="l10-weights" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · class weights</p>
+<h2>Give rare crops a fair voice</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">53,668 training rows are cane and 708 are rice. If the model ignored rice completely, how much would its training error suffer?</p>
+</div>
+<div class="card-o fragment" data-fragment-index="1"><p class="txt">Hardly at all: under 1 % of rows. A model trained to minimise overall error learns that rice doesn’t matter.</p></div>
+<div class="row fragment" data-fragment-index="2" style="gap:32px; align-items:stretch">
+<div class="rule" style="width:760px"><p class="formula">weight = all rows ÷ (8 × rows of that class)</p></div>
+<div class="card" style="flex:1"><p class="txt mono" style="font-size:26px">cane: 82,990 ÷ (8 × 53,668) ≈ 0.19<br>rice: 82,990 ÷ (8 × 708) ≈ 14.7</p></div>
+</div>
+<p class="txt fragment" data-fragment-index="3">One rice field now counts as much as about 76 cane fields, so each class carries the same total weight. Every model uses these “balanced” weights.</p>
+<p class="foot">Lesson 10 · The model ladder</p>
+<aside>One setting is shared by every model: class weights. Think about the imbalance. 53,668 training rows are cane and 708 are rice. Click. If a model simply never predicted rice, it would get under one percent of rows wrong. A model that minimises overall error learns, quite rationally, that rice does not matter. Click. The fix is to weight each training row by how rare its class is: the total number of rows divided by 8 times the rows of that class. Cane rows get a weight of about 0.19; rice rows about 14.7. Click. So one rice field now counts as much as about 76 cane fields, and each class carries the same total weight in training. This is called “balanced” weighting, and every model on the ladder uses it, so none of them wins just by ignoring rare crops. It matches how we score, with macro F1, where every class counts equally.</aside>
+</section>

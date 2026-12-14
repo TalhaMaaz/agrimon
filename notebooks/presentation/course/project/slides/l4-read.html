@@ -1,0 +1,21 @@
+<section id="l4-read" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · idea 4</p>
+<h2>Read only what you need</h2>
+</div>
+<div class="row" style="gap:48px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:440px; gap:12px">
+<img class="fig" src="/_blob/a866b837cb44370409c7a3ca9835ded7" alt="One satellite tile cut into a grid of squares; field pixels in green; only the squares holding fields, shaded orange, are read" style="width:440px; height:440px">
+<p class="cap">One real tile: only the orange windows are read.</p>
+</div>
+<div class="col" style="flex:1; gap:20px">
+<div class="step rise" style="--i:1"><p class="stepn">1</p><p class="txt">Cut the tile into squares of 1,024 × 1,024 pixels.</p></div>
+<div class="step rise" style="--i:2"><p class="stepn">2</p><p class="txt">Ask only for squares that hold field pixels, each shrunk to the box around them.</p></div>
+<div class="step rise" style="--i:3"><p class="stepn">3</p><p class="txt">Read each field from one tile only, and skip duplicate versions of an image.</p></div>
+<div class="card-g fragment" data-fragment-index="1"><p class="txt">Result: the biggest tile reads <b>12 %</b> of its area per image.</p></div>
+<div class="rule fragment" data-fragment-index="2"><p class="lead">The cheapest data is the data you never download.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>Idea four: never move data you will not use. Each tile is cut into squares of 1,024 by 1,024 pixels. We only request squares that contain field pixels, and each request is shrunk to the box around the field pixels inside it. The picture is a real tile: only the orange windows are ever read. Two more savings: tiles overlap by about 10 km, so some fields appear in two tiles; each field is read from one tile only, otherwise the same photo of it would be stored twice. And the satellite operator republishes old images when it improves its processing; all of 2018, for example, was republished in 2023. We keep only the newest version of each date. Click. The result: even for our largest tile, we read only 12 % of its area per image. Click. It is a general rule in data engineering: the cheapest data is the data you never download.</aside>
+</section>

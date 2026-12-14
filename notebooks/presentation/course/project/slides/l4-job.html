@@ -1,0 +1,27 @@
+<section id="l4-job" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · the job</p>
+<h2>The whole job fits in one sentence</h2>
+</div>
+<div class="rule rise" style="--i:0">
+<p class="lead">For every field, on every date the satellite saw it, record what each 10 m part of the field looked like.</p>
+</div>
+<div class="row" style="gap:32px; align-items:flex-start">
+<div class="col rise" style="--i:1; width:760px; gap:12px">
+<div class="card row" style="flex-direction:row; align-items:baseline; gap:24px"><p class="big" style="font-size:48px; width:300px">9,155,433</p><p class="txt">10 m pixels inside our 11,210 fields</p></div>
+<div class="card row" style="flex-direction:row; align-items:baseline; gap:24px"><p class="big" style="font-size:48px; width:300px">2,908</p><p class="txt">images, 2018–2025</p></div>
+<div class="card-g row" style="flex-direction:row; align-items:baseline; gap:24px"><p class="big" style="font-size:48px; width:300px">5.19 bn</p><p class="txt">rows stored · 104.7 GB · 3 h 16 min, 0 failures</p></div>
+</div>
+<div class="col" style="flex:1; gap:20px">
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">One full image is 110 × 110 km: about 120 million pixels. Why not just download whole images?</p>
+</div>
+<div class="card-o fragment" data-fragment-index="1">
+<p class="txt">Rough arithmetic: 120 M pixels × 10 bands × 2 bytes ≈ 2.4 GB per image; × 2,908 ≈ 7 TB, almost all forest, towns and water. We need something smarter.</p>
+</div>
+</div>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>A good habit: write the job of a system in one sentence before designing it. Ours is: for every field, on every date the satellite saw it, record what each 10 m part of the field looked like. Now look at the scale that sentence implies: 9.16 million pixels inside our fields, 2,908 images over eight years, and the result, 5.19 billion stored rows, 104.7 GB, which took 3 hours 16 minutes on the lab computer without a single failure. Now the question: why not just download every image whole? Click. Rough arithmetic: 120 million pixels, times 10 bands, times 2 bytes per value, is about 2.4 GB per image before compression; times 2,908 images is about 7 terabytes, almost all of it forests, towns and water we do not care about. The rest of this lesson is the set of ideas that turned a 7-terabyte problem into a 105 GB, three-hour job.</aside>
+</section>

@@ -1,0 +1,27 @@
+<section id="l3-truth" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 3 · the answer key</p>
+<h2>Our “right answers” come from a computer-made map</h2>
+</div>
+<div class="flow rise" style="--i:0">
+<div class="fbox"><h3 style="font-size:28px">Satellites + farmer reports</h3></div>
+<p class="arrow">→</p>
+<div class="fbox"><h3 style="font-size:28px">A classifier at USDA</h3><p class="note">a computer, not a field visit</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><h3 style="font-size:28px">Crop map (CDL)</h3><p class="note">a code per square</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><h3 style="font-size:28px">Field label (CSB)</h3><p class="note">the majority code</p></div>
+<p class="arrow">→</p>
+<div class="fbox" style="border-color:#b4621f"><h3 style="font-size:28px">Our labels</h3><p class="note">for training and for testing</p></div>
+</div>
+<div class="grid3">
+<div class="card fragment" data-fragment-index="1"><p class="tag">It is good</p><p class="txt">The crop map is about 94–97 % right per pixel for Louisiana cane (USDA’s own accuracy notes).</p></div>
+<div class="card fragment" data-fragment-index="2"><p class="tag-o">It is not ground truth</p><p class="txt">A “cane” field may be only partly cane. Our score means <b>agreement with the map</b>.</p></div>
+<div class="card fragment" data-fragment-index="3"><p class="tag">What we do about it</p><p class="txt">Measure each label’s purity (Lesson 7) and check against official statistics (Lesson 14).</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="4">
+<p class="lead">A model can never be more trustworthy than its answer key.</p>
+</div>
+<p class="foot">Lesson 3 · The ingredients</p>
+<aside>Where do our right answers come from? Follow the chain. USDA trains a classifier on satellite images plus crop reports from farmers, and produces the crop map, CDL. CSB then gives each field the crop code that covers most of it. We checked that relationship ourselves: CSB’s label equals the most common CDL code inside the field in 99.24 % of field-years. Those labels are what we train on and what we test against. Click. The good news: USDA’s own accuracy notes put CDL sugarcane in Louisiana at about 94 to 97 % correct per pixel. Click. The catch: it is still a computer’s map, not someone walking the field. A field labelled cane might be 60 % cane and 40 % something else. So when we later say “accuracy”, we strictly mean agreement with this map. Click. We do two things about it: we measure, for every field-year, how pure its label is, and we plan a check against something that is not this map at all, official crop statistics. Click. The rule: a model can never be more trustworthy than its answer key. Say this limit yourself before anyone else does.</aside>
+</section>

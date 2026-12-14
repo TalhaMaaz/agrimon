@@ -1,0 +1,20 @@
+<section id="l12-purity" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 12 · the labels set a ceiling</p>
+<h2>The purer the label, the more the model agrees with it</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:34%">Test rows (LightGBM)</th><th>Field-years</th><th>Macro F1</th><th>Accuracy</th></tr>
+<tr><td>purity below 0.6</td><td>3,841</td><td>0.388</td><td class="hi">0.416</td></tr>
+<tr><td>purity 0.6–0.8</td><td>7,456</td><td>0.614</td><td>0.686</td></tr>
+<tr><td>purity 0.8 or more</td><td>78,383</td><td>0.842</td><td class="gh">0.948</td></tr>
+<tr><td><b>all (headline)</b></td><td>89,680</td><td><b>0.768</b></td><td>0.904</td></tr>
+<tr><td>clean (purity 0.7 or more)</td><td>82,990</td><td>0.819</td><td>0.936</td></tr>
+</table>
+<div class="grid2">
+<div class="card fragment" data-fragment-index="1"><p class="tag">Observation</p><p class="txt">Agreement falls from 95 % on pure labels to 42 % on mixed ones.</p></div>
+<div class="card-g fragment" data-fragment-index="2"><p class="tag">Interpretation (unproven)</p><p class="txt">On a mixed field, the model may be right and the label partial. Without ground truth we can’t tell which.</p></div>
+</div>
+<p class="foot">Lesson 12 · What the baselines showed · real E1 numbers</p>
+<aside>The purity check from Lesson 7 pays off here. Split the test rows by label purity. Where the label is mixed, below 0.6, the model agrees with it only 42 % of the time. Between 0.6 and 0.8, 69 %. At 0.8 or more, 95 %. And there is the gap we previewed in Lesson 7: 0.768 macro F1 on all rows, our headline, against 0.819 on clean rows only. Click. That is the observation. Click. The interpretation, kept separate because it is not proven: on a field whose label covers, say, only half of it, the model may well be right and the label only partly right. A field that is half cane and half soybeans has no single correct answer. Without ground truth of our own, we cannot separate model errors from label errors on these fields; E6 gives partial evidence. In a defence, say it exactly like this: what we observed, then what we think it means, and how sure we are.</aside>
+</section>

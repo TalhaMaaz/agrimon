@@ -1,0 +1,15 @@
+<section id="l12-ladder" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 12 · what each rung answered</p>
+<h2>The ladder’s questions, answered</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:36%">Question</th><th style="width:34%">Paired difference (macro F1)</th><th>Answer</th></tr>
+<tr><td>Do hand-made time features help?</td><td>LightGBM: +0.004 [−0.001, +0.008]<br>Random Forest: +0.003 [−0.004, +0.010]</td><td class="hi">No measurable gain. The trees already find the season’s shape in the 481 values.</td></tr>
+<tr><td>Does the median lose information?</td><td>pixel forest − forest: +0.011 [+0.005, +0.015]</td><td class="gh">A little, real. But still below LightGBM on medians.</td></tr>
+<tr><td>Do curve-shape detectors help?</td><td>MiniRocket − logistic: +0.010 [−0.003, +0.024]<br>MiniRocket − forest: −0.017 [−0.023, −0.009]</td><td class="hi">No: level with the linear model, below the trees.</td></tr>
+</table>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">For next semester: pixel spread carries a small signal (pixel-set models may gain); shape detectors alone did not.</p></div>
+<p class="foot">Lesson 12 · What the baselines showed · exploratory comparisons</p>
+<aside>Each rung was there to answer a question; here are the answers, all exploratory. Do hand-made time features help? For LightGBM the gain is 0.004, for Random Forest 0.003, and both intervals include zero. So no measurable gain: the trees already find the season’s shape directly in the 481 slot values. Does summarising a field by its median lose information? The pixel forest beats the median forest by 0.011, and that is real, but it still trails LightGBM on medians. So the spread inside a field carries a little signal. Do curve-shape detectors help? MiniRocket is level with logistic regression and below Random Forest by 0.017, real. Click. The lesson for next semester: the pixel spread result is a small hint that pixel-set models, like the planned main deep model, may gain something, while pattern detectors on field medians alone did not. These are hints to test, not conclusions.</aside>
+</section>

@@ -1,0 +1,18 @@
+<section id="l10-forest" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · Random Forest</p>
+<h2>Many different trees, one vote</h2>
+</div>
+<div class="row" style="gap:48px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:780px; gap:20px">
+<div class="card"><p class="tag">One decision tree</p><p class="txt">A chain of yes/no questions on single values, learned from data: “NDVI in slot 30 above 0.55?” It can capture combinations. Alone, it memorises noise.</p></div>
+<div class="card-g"><p class="tag">A forest</p><p class="txt">500 trees, each trained on a random resample of the rows and allowed to look at only a random few inputs at each question. Every tree errs differently; the majority vote cancels much of the noise.</p></div>
+</div>
+<div class="col fragment" data-fragment-index="1" style="flex:1; gap:16px">
+<div class="card"><p class="tag">Analogy</p><p class="txt">Ask one expert and you get their blind spots. Ask 500 people who each saw different evidence, and take the vote.</p></div>
+<div class="card"><p class="tag">Tuned</p><p class="txt">Smallest leaf size and maximum depth: how far each tree may chase detail.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 10 · The model ladder</p>
+<aside>Random Forest starts from a decision tree: a chain of yes-or-no questions, each about a single value, learned from data, such as “is NDVI in slot 30 above 0.55?” Trees capture combinations naturally, which logistic regression cannot. But a single deep tree memorises noise in its training data. The forest fixes that with variety. It grows 500 trees; each is trained on a random resample of the training rows, and at each question it may only choose among a random few of the inputs. So every tree is a little different and makes different mistakes, and when they vote, much of the noise cancels. Click. Think of it as asking 500 people who each saw different evidence, instead of trusting one expert with blind spots. What we tune is how far each tree may chase detail: the smallest number of fields allowed in a leaf, and the maximum depth. Random Forest is the classic strong baseline in crop mapping, which is why it is on the ladder.</aside>
+</section>

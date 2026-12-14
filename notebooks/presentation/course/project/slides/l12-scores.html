@@ -1,0 +1,19 @@
+<section id="l12-scores" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 12 · the scores</p>
+<h2>Every real model 0.73–0.77; the floors far below</h2>
+</div>
+<div class="row" style="gap:48px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:740px; gap:10px">
+<img class="fig" src="/_blob/694a2adf770d1bd9e7df681373e96366" alt="Macro F1 with 95 percent intervals for all nine models: majority 0.10 and phenology rule 0.30 far below; logistic regression 0.73 up to LightGBM with time features 0.77" style="width:740px; height:518px">
+<p class="cap">Macro F1 on all test rows, 95 % block-bootstrap intervals. E1, 5 folds of 10 km blocks.</p>
+</div>
+<div class="col" style="flex:1; gap:16px">
+<div class="card rise" style="--i:1"><p class="tag">Best: LightGBM</p><p class="big" style="font-size:56px">0.768</p><p class="txt mono" style="font-size:24px">[0.727, 0.791]</p></div>
+<div class="card rise" style="--i:2"><p class="tag">Sugarcane F1</p><p class="txt">0.966–0.972 for every machine-learning model. Cane is easy.</p></div>
+<div class="card-o fragment" data-fragment-index="1"><p class="tag-o">Read with care</p><p class="txt">“Right” means agrees with the CDL label (Lesson 3), not ground truth.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 12 · What the baselines showed</p>
+<aside>Here is the whole of E1 in one picture: macro F1 for the nine models, with their 95 % intervals. The two floors sit far below: majority at 0.10, the phenology rule at 0.30. Then every machine-learning model lands between about 0.73 and 0.77: logistic regression 0.725, MiniRocket 0.735, Random Forest 0.752, with time features 0.755, the pixel forest 0.763, LightGBM 0.768, and LightGBM with time features 0.772. On sugarcane alone, every machine-learning model scores between 0.966 and 0.972: telling cane from everything else is the easy part. Click. One caution that applies to every number in Part C: “right” means agreement with the CDL label, which is itself a model’s output, about 94 to 97 % correct for cane. Our scores measure agreement with the map, not ground truth. The independent check is E6.</aside>
+</section>

@@ -1,0 +1,22 @@
+<section id="l6-neighbours" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 6 · fact 1</p>
+<h2>Neighbouring fields grow the same crop</h2>
+</div>
+<div class="row" style="gap:56px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:880px; gap:14px">
+<p class="txt">Chance that two fields grow the same crop, by distance:</p>
+<div class="row" style="gap:16px; align-items:center"><p class="txt strong" style="width:200px">under 0.5 km</p><div style="width:520px; height:40px; background:#2e7d32; border-radius:4px"></div><p class="txt strong">65 %</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt strong" style="width:200px">1–2 km</p><div style="width:456px; height:40px; background:#5b9a5f; border-radius:4px"></div><p class="txt strong">57 %</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt strong" style="width:200px">5–7.5 km</p><div style="width:416px; height:40px; background:#8fb892; border-radius:4px"></div><p class="txt strong">52 %</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt strong" style="width:200px">7.5 km and more</p><div style="width:400px; height:40px; background:#b9cfbb; border-radius:4px"></div><p class="txt strong">≈ 50 %</p></div>
+<p class="note">It falls with distance, then levels off from about 7.5 km.</p>
+</div>
+<div class="col" style="flex:1; gap:20px">
+<div class="think"><p class="kicker">Think first</p><p class="lead">If close neighbours are split between training and testing, what might the test really measure?</p></div>
+<div class="card-o fragment" data-fragment-index="1"><p class="tag-o">Consequence</p><p class="txt">The model could pass by recognising the neighbourhood, not the crop. So tests must use <b>whole areas the model never saw</b> (Lesson 9), and 7.5 km tells us how big those areas must be.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 6 · Know your data</p>
+<aside>Fact one. Take any two fields and ask whether they grow the same crop in the same year. If they are less than half a kilometre apart, the answer is yes 65 % of the time. At 1 to 2 km it is 57 %, at 5 to 7.5 km 52 %, and from about 7.5 km it levels off around 50 %, which is just what you would expect from the overall mix of crops. Neighbours share soil, drainage, weather, and often the same farmer and the same planting date. Think about what that means for testing. Click. If a field is in the test set and its next-door neighbour, with the same crop, planted the same week, is in the training set, the model can score well by recognising the neighbourhood rather than understanding the crop. That gives a falsely high score. So our tests must hold out whole areas, and this measurement, levelling off at about 7.5 km, tells us how big those areas need to be. That is Lesson 9.</aside>
+</section>

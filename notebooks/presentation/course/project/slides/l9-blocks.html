@@ -1,0 +1,20 @@
+<section id="l9-blocks" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 9 · the fix</p>
+<h2>Test on whole areas the model never saw</h2>
+</div>
+<div class="row" style="gap:48px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:760px; gap:18px">
+<div class="step"><p class="stepn">1</p><p class="txt">Lay a grid of 10 km squares over the map: <b>43 blocks</b> hold fields.</p></div>
+<div class="step"><p class="stepn">2</p><p class="txt">Each field belongs to the block holding its centre.</p></div>
+<div class="step"><p class="stepn">3</p><p class="txt">All 8 years of a field go with its block. Both leaks are closed at once.</p></div>
+<div class="card-g fragment" data-fragment-index="1"><p class="tag">Why 10 km? The data said so</p><p class="txt">Labels stop being alike from about 7.5 km (Lesson 6). Feature similarity, measured separately, levels off at 7.5–10 km too.</p></div>
+</div>
+<div class="col fragment" data-fragment-index="1" style="flex:1; gap:10px">
+<img class="fig" src="/_blob/a6c772107c4cfb0173fe298830cb71e0" alt="Feature difference between field pairs against distance: rises quickly up to a few kilometres, then levels off at about 7.5 to 10 km" style="width:880px; height:422px">
+<p class="cap">How different two fields’ features are, by distance (1 = two random fields): 0.73 under 0.5 km, 0.98 at 7.5–10 km.</p>
+</div>
+</div>
+<p class="foot">Lesson 9 · Testing honestly</p>
+<aside>The fix is spatial blocks. Lay a grid of 10 by 10 km squares over the two parishes; 43 of them contain fields. Each field belongs to the block that holds its centre, and all eight years of a field travel with it. Now if a block is in the test, its fields, their neighbours inside the block, and all their years are unseen. Both leaks close at once. Click. Why 10 km and not 2 or 50? Because we measured. In Lesson 6, labels stopped being more alike than chance from about 7.5 km. Later, once features existed, we measured the same thing for the features themselves, which is what a model actually sees: how different two fields’ features are, compared with two fields picked at random, measured on 3 million pairs in 2023. Under half a kilometre the difference is only 0.73 of a random pair; it rises steeply to 0.95 at 3 to 5 km and flattens at 0.98 by 7.5 to 10 km. So 10 km blocks keep most near neighbours together. Bigger blocks would be safer but leave too few blocks to make five balanced folds; 43 is enough. The block size was not a guess; it came from two measurements.</aside>
+</section>

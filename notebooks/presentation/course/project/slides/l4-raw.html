@@ -1,0 +1,29 @@
+<section id="l4-raw" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · idea 5</p>
+<h2>Store everything, decide later</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">Should we throw away cloudy pixels and edge pixels while downloading, to save space?</p>
+</div>
+<div class="grid2 fragment" data-fragment-index="1">
+<div class="card-o">
+<p class="tag-o">Filter while downloading</p>
+<p class="txt">The cloud rule, the edge rule and the label rule are baked in.</p>
+<p class="txt">Changing your mind means downloading again: hours.</p>
+<p class="txt">You can never test whether a rule mattered.</p>
+</div>
+<div class="card-g">
+<p class="tag">Store everything (our choice)</p>
+<p class="txt">Every pixel kept, with its cloud label and edge distance.</p>
+<p class="txt">Each rule becomes a cheap filter when loading.</p>
+<p class="txt">We can test the rules themselves (Lesson 14). Cost: a bigger store.</p>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="2">
+<p class="lead">Keep the raw data. Make decisions where they are cheap to change.</p>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>Idea five is the most important design decision in the pipeline, and it was your decision on 15 November. The natural instinct is to throw away bad data while downloading: drop cloudy pixels, drop edge pixels, save space. Click. But every one of those rules is a guess. How cloudy is too cloudy? How far from the edge is safe? Bake the guess into the download, and changing your mind means downloading everything again, hours of work, and you can never test whether the rule changed the results. So we stored every pixel inside the fields, cloudy or not, with its cloud label and its distance to the edge. Every rule became a filter applied when loading, which costs minutes to change. And because of that, one of our experiments can rerun the whole analysis with different cloud, edge and label rules to see whether the conclusions hold. The price is a bigger store, 104.7 GB, which a modern disk handles easily. Click. Photographers know this rule: keep the raw files, edit copies. Make decisions where they are cheap to change.</aside>
+</section>

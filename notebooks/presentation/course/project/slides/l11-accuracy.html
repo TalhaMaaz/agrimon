@@ -1,0 +1,17 @@
+<section id="l11-accuracy" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 11 · the problem</p>
+<h2>Accuracy rewards ignoring rare crops</h2>
+</div>
+<div class="grid2 rise" style="--i:0">
+<div class="card"><p class="tag">Model A: always “sugarcane”</p><p class="big" style="font-size:72px">0.62</p><p class="txt">accuracy, with no skill at all</p></div>
+<div class="card"><p class="tag">Model B: LightGBM</p><p class="big" style="font-size:72px">0.90</p><p class="txt">accuracy, but rice is right only 56 % of the time</p></div>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">Rice is 1 % of field-years. If B got every rice field wrong, how much would its accuracy drop?</p>
+</div>
+<div class="card-o fragment" data-fragment-index="1"><p class="txt">By about 0.6 of a point (525 of 89,680 rows). Accuracy is dominated by cane, so it barely notices the crops we care about most for testing. We need a score where <b>every class counts equally</b>.</p></div>
+<p class="foot">Lesson 11 · Scoring and comparing</p>
+<aside>Accuracy is the share of predictions that are right. It sounds like the obvious score, but look. Model A, which always says sugarcane, gets 0.62 accuracy, with no skill at all. LightGBM gets 0.90, which sounds great, yet it finds only 56 % of rice fields. Think about this: rice is about 1 % of field-years. If LightGBM got every single rice field wrong, how much would its accuracy fall? Click. By about 0.6 of a percentage point: it gets 525 rice fields right out of 89,680 rows. Accuracy is dominated by the biggest class, so it barely notices the rare crops, which are exactly the ones that tell us whether a model really reads crop curves. We need a score where every class counts equally. That score is macro F1, built over the next two slides.</aside>
+</section>

@@ -1,0 +1,13 @@
+<section id="l9-e4" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 9 · measuring the lie</p>
+<h2>E4: how much would a random split overstate?</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0"><p class="tag">E1 · the honest test</p><p class="txt">Random Forest, 10 km blocks, 5 folds.</p><p class="big" style="font-size:64px">0.752</p><p class="note">macro F1</p></div>
+<div class="card-o rise" style="--i:1"><p class="tag-o">E4 · the lazy test</p><p class="txt">The same Random Forest, field-years dealt into 5 folds at random.</p><p class="big" style="font-size:64px; color:#b4621f">?</p><p class="note">run finished on the lab PC; not yet analysed</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">Expected in advance: the random split scores higher. The gap is the size of the leak, measured on our own data.</p></div>
+<p class="foot">Lesson 9 · Testing honestly</p>
+<aside>The papers say random splits overstate; we want the number for our own data. That is experiment E4. It takes the same Random Forest, with the same settings search, and changes only one thing: field-years are dealt into five folds at random instead of by block. The gap between the two scores is the size of the leak. On the left is the honest E1 score, 0.752 macro F1. The E4 run has finished on the lab computer but has not been analysed yet, so the slide shows a question mark rather than a number. Click. We wrote down in advance that we expect the random split to score higher. When the result comes in, it goes here, and it becomes one of the strongest slides for the defence: it shows, with our own data, why the harder test was necessary.</aside>
+</section>

@@ -1,0 +1,26 @@
+<section id="l12-classes" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 12 · crop by crop</p>
+<h2>Cane is easy; the rare, mixed classes set the limit</h2>
+</div>
+<div class="row" style="gap:48px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:860px; gap:12px">
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">sugarcane</p><div style="width:583px; height:36px; background:#2e7d32; border-radius:4px"></div><p class="txt strong">0.971</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">corn</p><div style="width:548px; height:36px; background:#2e7d32; border-radius:4px"></div><p class="txt strong">0.913</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">fallow</p><div style="width:524px; height:36px; background:#2e7d32; border-radius:4px"></div><p class="txt strong">0.874</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">soybeans</p><div style="width:521px; height:36px; background:#2e7d32; border-radius:4px"></div><p class="txt strong">0.868</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">aquaculture</p><div style="width:415px; height:36px; background:#b4621f; border-radius:4px"></div><p class="txt strong">0.691</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">pasture</p><div style="width:414px; height:36px; background:#b4621f; border-radius:4px"></div><p class="txt strong">0.690</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">rice</p><div style="width:380px; height:36px; background:#b4621f; border-radius:4px"></div><p class="txt strong">0.634</p></div>
+<div class="row" style="gap:16px; align-items:center"><p class="txt" style="width:200px">other</p><div style="width:304px; height:36px; background:#b4621f; border-radius:4px"></div><p class="txt strong">0.507</p></div>
+<p class="note">LightGBM F1 per class, pooled out-of-fold predictions</p>
+</div>
+<div class="col" style="flex:1; gap:16px">
+<div class="card-g fragment" data-fragment-index="1"><p class="tag">Surprise: corn</p><p class="txt">Rare (1.8 %) but 0.913. Its season is short and distinctive. We had expected it to be weak.</p></div>
+<div class="card-o fragment" data-fragment-index="2"><p class="tag-o">Rice → aquaculture</p><p class="txt">222 of 942 rice field-years. Both are flooded, and fields rotate between them (146 and 128 times).</p></div>
+<div class="card-o fragment" data-fragment-index="3"><p class="tag-o">“Other” → everything</p><p class="txt">A mixed non-crop class. Without it, macro F1 is 0.806.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 12 · What the baselines showed</p>
+<aside>Now crop by crop, for LightGBM. Four classes score above 0.86: cane, corn, fallow and soybeans. Four score between 0.5 and 0.7: aquaculture, pasture, rice and other. Macro F1 is dragged down by that second group. Click. One surprise. We expected corn to be weak, because it is only 1.8 % of field-years, but it scores 0.913. Its season is short and distinctive. That is why we wrote expectations down: we can now honestly say this one was wrong. Click. Rice is mostly lost to aquaculture: 222 of 942 rice field-years were called aquaculture. This fits Lesson 6: both are flooded fields, and fields switch between them, 146 times one way and 128 the other. Click. The class “other” is confused with everything, as you would expect from a mixed bag of non-crop covers. Without it, macro F1 rises from 0.768 to 0.806. In the thesis, that becomes a design question: should “other” stay one class?</aside>
+</section>

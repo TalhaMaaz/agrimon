@@ -1,0 +1,21 @@
+<section id="l13-calib" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 13 · E5: calibration</p>
+<h2>When it says “90 % sure”, is it right 90 % of the time?</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0">
+<p class="tag">Expected calibration error (ECE)</p>
+<p class="txt">Group predictions by confidence. In each group compare confidence with the share actually right; average the gaps, weighted by group size.</p>
+<p class="txt mono" style="font-size:24px; line-height:1.5">800 preds at 0.95, right 0.92 → gap 0.03<br>200 preds at 0.65, right 0.70 → gap 0.05<br>ECE = 0.8×0.03 + 0.2×0.05 = 0.034</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">Brier score</p>
+<p class="txt">For each field, the squared distance between the 8 probabilities and the truth, summed; then averaged. 0 is perfect.</p>
+<p class="txt mono" style="font-size:24px; line-height:1.5">a cane field, model says cane 0.9, soy 0.1<br>(0.9 − 1)² + (0.1 − 0)² = 0.02</p>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">The map and Module B will show these probabilities to a mill. A confident wrong answer is worse than an honest “unsure”.</p></div>
+<p class="foot">Lesson 13 · Where it fails, how sure it is · worked examples are made up</p>
+<aside>E5 asks whether the model’s confidence can be trusted. Every prediction comes with probabilities for the 8 classes, and the highest one is the model’s confidence. A model is calibrated if, among the fields where it says 90 %, about 90 % are right. Two measures. Expected calibration error: group the predictions by confidence, compare each group’s confidence with the share actually right, and average the gaps weighted by group size. In the made-up example, 800 predictions at 0.95 confidence are right 92 % of the time, a gap of 0.03; 200 at 0.65 are right 70 %, a gap of 0.05; the weighted average is 0.034. The Brier score looks at all 8 probabilities: for each field, square the difference between each probability and the truth, 1 for the true class and 0 for the rest, add them up, and average over fields. A cane field given 0.9 cane and 0.1 soybeans scores 0.02. Lower is better for both. Click. Why it matters: the map and the health module will show these numbers to a sugar mill. A model that is confidently wrong does more damage than one that honestly says it is unsure.</aside>
+</section>

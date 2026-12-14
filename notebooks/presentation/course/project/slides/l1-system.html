@@ -1,0 +1,29 @@
+<section id="l1-system" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="kicker">Lesson 1 · the whole system</p>
+<h2>The system is a chain of six links</h2>
+</div>
+<div class="flow">
+<div class="fbox rise" style="--i:0"><p class="tag">1</p><h3 style="font-size:30px">Open data</h3><p class="note">fields, images, labels</p></div>
+<p class="arrow">→</p>
+<div class="fbox rise" style="--i:1"><p class="tag">2</p><h3 style="font-size:30px">Pipeline</h3><p class="note">store every pixel inside every field</p></div>
+<p class="arrow">→</p>
+<div class="fbox rise" style="--i:2"><p class="tag">3</p><h3 style="font-size:30px">Clean table</h3><p class="note">one row per field per year</p></div>
+<p class="arrow">→</p>
+<div class="fbox rise" style="--i:3"><p class="tag">4</p><h3 style="font-size:30px">Models</h3><p class="note">learn the crop from the year’s curve</p></div>
+<p class="arrow">→</p>
+<div class="fbox rise" style="--i:4"><p class="tag">5</p><h3 style="font-size:30px">Honest tests</h3><p class="note">new areas, new years</p></div>
+<p class="arrow">→</p>
+<div class="fbox-d rise" style="--i:5"><p class="tag" style="color:#5e6b63">6</p><h3 style="font-size:30px">Map</h3><p class="note">crop, health, yield</p></div>
+</div>
+<div class="grid3 rise" style="--i:6">
+<div class="card"><p class="tag">Lessons 2–5</p><p class="txt">Links 1–2: the data, and the pipeline that stores it</p></div>
+<div class="card"><p class="tag">Lessons 6–8</p><p class="txt">Link 3: know, clean and shape the data</p></div>
+<div class="card"><p class="tag">Lessons 9–14</p><p class="txt">Links 4–5: models, and proof they work</p></div>
+</div>
+<div class="rule rise" style="--i:7">
+<p class="txt">A chain is as strong as its weakest link. A great model on wrong labels, or a fair-looking test on leaky data, still gives a wrong answer.</p>
+</div>
+<p class="foot">Lesson 1 · The problem and the product</p>
+<aside>This is the whole system on one slide, and the map of the course. Link 1 is open data: field outlines, satellite images and crop labels. Link 2 is the pipeline, which downloads every satellite pixel that falls inside a field, for every image over 8 years, and stores it. Link 3 turns that mountain of pixels into one clean table with one row per field per year. Link 4 is the models, which learn to recognise a crop from the shape of its year. Link 5 is the honest tests: checking the models on areas and years they have never seen. Link 6, the map, comes after this course. The lesson to take away is that it is a chain. Most beginners spend all their energy on link 4, the model. In practice, a wrong label in link 1, a mistake in link 3, or a leaky test in link 5 can make a perfect model look good while it is useless, or the other way round. That is why most of this course is about the links around the model.</aside>
+</section>

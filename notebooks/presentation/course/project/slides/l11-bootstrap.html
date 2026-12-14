@@ -1,0 +1,23 @@
+<section id="l11-bootstrap" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 11 · how sure is a score?</p>
+<h2>The block bootstrap: redo the test with other blocks</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">LightGBM scored 0.768. With a different set of 43 blocks, would it score exactly 0.768 again?</p>
+</div>
+<div class="row fragment" data-fragment-index="1" style="gap:32px; align-items:flex-start">
+<div class="col" style="width:820px; gap:14px">
+<div class="step"><p class="stepn">1</p><p class="txt">Draw 43 blocks at random from our 43, with replacement: some twice, some not at all.</p></div>
+<div class="step"><p class="stepn">2</p><p class="txt">Recompute macro F1 from those blocks’ predictions.</p></div>
+<div class="step"><p class="stepn">3</p><p class="txt">Repeat 1,000 times (fixed seed). Keep the middle 95 % of the scores.</p></div>
+</div>
+<div class="col" style="flex:1; gap:16px">
+<div class="card-g"><p class="big" style="font-size:56px">0.768</p><p class="txt mono" style="font-size:28px">[0.727, 0.791]</p><p class="note">LightGBM macro F1 and its 95 % interval</p></div>
+<div class="card"><p class="txt"><b>Why blocks, not fields?</b> Fields in a block are alike, so they are not independent evidence. Resampling fields would make us look too sure.</p></div>
+</div>
+</div>
+<p class="foot">Lesson 11 · Scoring and comparing</p>
+<aside>A score of 0.768 comes from one particular set of blocks. Think: with a different set of blocks, a different region of Louisiana, would we get exactly 0.768? Click. Surely not. The block bootstrap estimates how much it could move, using only the data we have. Draw 43 blocks at random from our 43, with replacement, so some blocks appear twice and some not at all. That is a plausible “other sample” of Louisiana. Recompute macro F1 from the predictions in those blocks. Do that 1,000 times with a fixed seed, sort the scores, and keep the middle 95 %. For LightGBM that range is 0.727 to 0.791: the 95 % interval. Why resample blocks and not individual fields? Because fields in the same block are alike, as Lesson 6 showed, so 100 fields from one block are not 100 independent pieces of evidence. Resampling single fields would pretend they are and make the interval far too narrow.</aside>
+</section>

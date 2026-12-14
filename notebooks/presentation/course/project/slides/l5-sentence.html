@@ -1,0 +1,17 @@
+<section id="l5-sentence" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 5 · following the keys</p>
+<h2>Any row can be read back as a sentence</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0"><p class="tag">1 · pixel_store</p><table class="tbl"><tr><th>image</th><th>pixel_id</th><th>red</th><th>NIR</th><th>cloud</th></tr><tr><td>A</td><td>6,021,377</td><td>400</td><td>4600</td><td>vegetation</td></tr></table></div>
+<div class="card fragment" data-fragment-index="1"><p class="tag">2 · pixel_id → pixel_index</p><table class="tbl"><tr><th>pixel_id</th><th>field_id</th><th>row, col</th><th>edge</th></tr><tr><td>6,021,377</td><td class="hi">8,112</td><td>2817, 4410</td><td class="hi">34 m</td></tr></table></div>
+<div class="card fragment" data-fragment-index="2"><p class="tag">3 · image → passes</p><table class="tbl"><tr><th>image</th><th>tile</th><th>date</th></tr><tr><td>A</td><td>15RXP</td><td class="hi">2023-07-14</td></tr></table></div>
+<div class="card fragment" data-fragment-index="3"><p class="tag">4 · field_id + year → fields</p><table class="tbl"><tr><th>field_id</th><th>year</th><th>crop</th></tr><tr><td>8,112</td><td>2023</td><td class="hi">sugarcane</td></tr></table></div>
+</div>
+<div class="rule fragment" data-fragment-index="4">
+<p class="lead">“On 14 July 2023, a clear pixel 34 m inside field 8,112 had NDVI 0.84, and that field was sugarcane.”</p>
+</div>
+<p class="foot">Lesson 5 · Designing the storage · values are an example; the joins are real</p>
+<aside>A good test of a schema: can you take any single row and turn it back into a full sentence? Start with one row of the big table: image A, pixel 6,021,377, red 400, near-infrared 4,600, cloud label vegetation, which counts as clear. On its own it means little. Click. Follow the pixel id into pixel_index: it belongs to field 8,112, sits at row 2,817, column 4,410 of the tile grid, and is 34 metres inside the field’s edge. Click. Follow the image id into passes: tile 15RXP, photographed on 14 July 2023. Click. Field 8,112 plus the year 2023 leads into fields: that year it was sugarcane. Click. Put together: on 14 July 2023, a clear pixel 34 metres inside field 8,112 had NDVI 0.84, and that field was sugarcane. The numbers here are an example to show the path; the keys and joins are exactly the real ones. Every one of the 5.19 billion rows can be read back this way, and that is how the loader in Lesson 8 assembles each field’s year.</aside>
+</section>

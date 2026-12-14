@@ -1,0 +1,17 @@
+<section id="l11-advance" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="kicker">Lesson 11 · decide before you look</p>
+<h2>One main comparison, named before the results</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">9 models, 5 metrics, 3 test views, 8 classes. If you look at every comparison, will some look “real” by luck?</p>
+</div>
+<div class="card-o fragment" data-fragment-index="1"><p class="txt">Yes. With hundreds of comparisons, a few will clear any bar by chance. If you choose the headline after seeing results, you will pick a lucky one.</p></div>
+<div class="grid2 fragment" data-fragment-index="2">
+<div class="card-g"><p class="tag">So, written on 13 December, before training</p><p class="txt">The primary test: the best tree model against the phenology rule and against logistic regression. “Best” is chosen on the tuning folds, so the test can’t influence it. Everything else is labelled <b>exploratory</b>.</p></div>
+<div class="card"><p class="tag">And five expectations, written down</p><p class="txt">Guesses about the results, recorded so we can say honestly which ones held. Not targets.</p></div>
+</div>
+<p class="foot">Lesson 11 · Scoring and comparing</p>
+<aside>The last idea is about discipline. Count the possible comparisons: 9 models, several metrics, three test views, eight classes. Hundreds. Think: if you look at all of them, will some appear real just by chance? Click. Yes. With a 95 % interval, roughly one comparison in twenty can look real by luck alone. And if you choose your headline after seeing the results, you will naturally pick a lucky one. Click. So on 13 December, before any model was trained, we wrote down one primary comparison: the best tree model against the phenology rule and against logistic regression. Which tree model is “best” is decided by the tuning folds, never by the test, so not even that choice can be influenced by test results. Everything else, including every ablation and robustness variant, is labelled exploratory. We also wrote down five expectations, guesses about what would happen, so that afterwards we can say honestly which held and which didn’t. This is the same idea as pre-registration in medical trials.</aside>
+</section>

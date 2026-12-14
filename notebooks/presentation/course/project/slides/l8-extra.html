@@ -1,0 +1,14 @@
+<section id="l8-extra" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 8 · extra features</p>
+<h2>What we added, and what we kept out on purpose</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0"><p class="tag">Phenology features (6)</p><p class="txt">From the NDVI curve: slots above 0.6, peak slot and peak value, first and last slot at 0.5 or more (green-up, senescence), and season length.</p><p class="note">For the simple rule baseline (Lesson 10).</p></div>
+<div class="card rise" style="--i:1"><p class="tag">Time features (~370)</p><p class="txt">Summaries of the curve: changes between slots, the biggest drop, season length, monthly means, yearly statistics, ratios at the peak.</p><p class="note">To test whether hand-made summaries help.</p></div>
+<div class="card-o fragment" data-fragment-index="1"><p class="tag-o">Kept out of every model</p><p class="txt">Data-quality numbers: how many real slots, how clear each month was.</p><p class="note">They describe clouds, orbits and years, not crops.</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="2"><p class="lead">A feature that describes how the data was collected lets a model learn “where and when” instead of “what”.</p></div>
+<p class="foot">Lesson 8 · From pixels to a table</p>
+<aside>Besides the main table we built two extra sets of features, each for a specific purpose. Six phenology features, read from the NDVI curve: how many slots are above 0.6, when the peak comes and how high it is, the first and last slot with NDVI at least 0.5, which mark green-up and senescence, and the season length between them. They feed the simple rule baseline in Lesson 10, a farmer’s rule of thumb in numbers. And about 370 time features: hand-made summaries of the curve, like the change between slots, the largest drop, season length, monthly means and ratios between bands at the peak. Those let us test whether hand-made summaries help the models, or whether the models already find them in the raw slots. Click. Just as important is what we kept out: data-quality numbers such as how many real observations a field-year has and how clear each month was. They are useful for analysing errors, but they describe the clouds, the satellite orbits and the year, not the crop. Click. If a model is given a feature describing how the data was collected, it can learn “this tile, this year” instead of “this crop”, which works in testing and fails in a new place. That is a subtle form of leakage, and it is worth remembering.</aside>
+</section>

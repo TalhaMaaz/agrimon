@@ -1,0 +1,22 @@
+<section id="l7-rule" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 7 · the golden rule</p>
+<h2>Clean what the model learns from, not what it’s tested on</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">If you also remove the messy fields from the test set, what happens to the score, and what does it now describe?</p>
+</div>
+<div class="row fragment" data-fragment-index="1" style="gap:32px; align-items:stretch">
+<div class="card-o" style="width:620px"><p class="tag-o">The score rises</p><p class="txt">But it no longer describes the real map, which must face messy fields too. It describes an easier world.</p></div>
+<table class="tbl" style="flex:1">
+<tr><th>Test view</th><th>What it contains, and why</th></tr>
+<tr><td class="gh">All</td><td>every test field-year: what a real map faces</td></tr>
+<tr><td>Clean</td><td>labels that pass purity: comparable with papers that clean their tests</td></tr>
+<tr><td>By purity band</td><td>shows how label mixing moves the score</td></tr>
+</table>
+</div>
+<div class="rule fragment" data-fragment-index="2"><p class="lead">Coming in Lesson 12: the same model scores 0.768 on all test rows and 0.819 on clean ones. That gap is what test-set cleaning would hide.</p></div>
+<p class="foot">Lesson 7 · Cleaning without cheating</p>
+<aside>Here is the rule that keeps cleaning honest. Cleaning training data helps the model learn: it stops it from learning that a half-soybean field looks like cane. Cleaning test data is different. Click. If you also throw the messy fields out of the test set, the score goes up, but it now describes an easier world than the one the map will face, because a real map has to label every field, messy or not. So we clean the training rows, and we report the test three ways: on all test fields, which is the honest headline; on clean fields only, which is what many papers report, so we can compare; and split by purity band, so you can see exactly how label mixing moves the score. Click. As a preview, our best model scores 0.768 on all test rows and 0.819 on the clean ones. That 0.05 gap is exactly what cleaning the test set would have quietly hidden.</aside>
+</section>

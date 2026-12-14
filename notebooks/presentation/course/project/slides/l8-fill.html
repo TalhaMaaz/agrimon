@@ -1,0 +1,19 @@
+<section id="l8-fill" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 8 · step 3: fill</p>
+<h2>Fill the gaps, but remember which were filled</h2>
+</div>
+<table class="tbl rise" style="--i:0; table-layout:fixed">
+<tr><th style="width:18%">slot</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th></tr>
+<tr><td>NDVI measured</td><td>0.30</td><td>gap</td><td>gap</td><td>0.60</td><td>0.65</td></tr>
+<tr><td class="gh">NDVI filled</td><td>0.30</td><td class="hi">0.40</td><td class="hi">0.50</td><td>0.60</td><td>0.65</td></tr>
+<tr><td class="gh">mask (real?)</td><td>1</td><td class="hi">0</td><td class="hi">0</td><td>1</td><td>1</td></tr>
+</table>
+<div class="grid2">
+<div class="card fragment" data-fragment-index="1"><p class="tag">Straight line between neighbours</p><p class="txt">From 0.30 to 0.60 over three steps: 0.40, then 0.50. Gaps at the very start or end of the year copy the nearest real slot.</p></div>
+<div class="card-g fragment" data-fragment-index="2"><p class="tag">A mask column per slot</p><p class="txt">1 = measured, 0 = filled in. The model can learn to trust real values more than guessed ones.</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="3"><p class="lead">Whenever you invent data to fill a hole, keep a record that you did.</p></div>
+<p class="foot">Lesson 8 · From pixels to a table · worked example</p>
+<aside>Step three: fill the gaps. A model cannot take an empty cell in a classic table, so we estimate it. Look at the example: slot 10 measured NDVI 0.30, slots 11 and 12 are gaps, slot 13 measured 0.60. Click. We draw a straight line between the two real neighbours: from 0.30 to 0.60 in three equal steps, so the gaps become 0.40 and 0.50. This is called linear interpolation. If the gap is at the very start or end of the year, there is no neighbour on one side, so we copy the nearest real slot. Click. But filled values are guesses, and a long gap filled by a straight line can hide a harvest or a flood. So for every slot we add a mask column: 1 if the value was measured, 0 if it was filled. Now the model can learn to trust measured values more. Click. The general rule: whenever you invent data to fill a hole, keep a record that you did. You will also see an experiment later that leaves gaps empty instead, for a model that can handle missing values, to check whether filling changed anything.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="l14-place" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 14 · E3 and E4: new place, lazy test</p>
+<h2>A rehearsal for Pakistan, and the size of the leak</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0">
+<p class="tag">E3 · parish swap</p>
+<p class="txt">Train on Iberia, test on Pointe Coupee; then the reverse. The parishes are about 60 km apart, with different crop mixes.</p>
+<p class="txt">Reported: cane vs non-cane F1, and per-class F1 only for classes with at least 100 training and 100 test field-years.</p>
+<p class="note">Corn: 11 field-years in Iberia. A low corn score is a limit of the data, said in advance.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">E4 · random split</p>
+<p class="txt">The same Random Forest, with field-years dealt into folds at random.</p>
+<p class="txt">The gap to E1’s 0.752 is the leak from Lesson 9, measured on our own data.</p>
+<p class="note">Expected: higher than E1.</p>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">Rule for both: say what a bad result would mean before you see it.</p></div>
+<p class="foot">Lesson 14 · Stress tests and what comes next</p>
+<aside>E3 is the rehearsal for Stage 2. Train on one parish, test on the other, and swap. The parishes are about 60 km apart, beyond the distance where features stop being alike, and they grow different mixes of crops. We report cane versus non-cane F1, and per-class F1 only where a class has at least 100 field-years on both sides, because a score on 11 examples means nothing. And we said in advance that corn, with 11 field-years in Iberia, cannot be learned from Iberia, so a low corn score will be reported as a limit of the data, not a failure. E4, which you met in Lesson 9, deals field-years into folds at random; its gap to E1’s 0.752 is the size of the leak on our data. Click. The common habit: decide what a bad result would mean before you see it. Then a bad result is a finding, not an embarrassment.</aside>
+</section>

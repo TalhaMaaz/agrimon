@@ -1,0 +1,17 @@
+<section id="l11-more" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 11 · the other numbers</p>
+<h2>Each metric answers a different reader</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:34%">Metric</th><th>The question it answers</th><th style="width:24%">Who asks</th></tr>
+<tr><td class="gh">Macro F1 (8 classes)</td><td>does it read every crop, not just cane?</td><td>the examiner</td></tr>
+<tr><td>Cane vs non-cane F1</td><td>is a field cane or not? (the 7 others merged)</td><td>the sugar mill</td></tr>
+<tr><td>Per-class F1 · confusion matrix</td><td>which crops, and which mix-ups?</td><td>us, to improve it</td></tr>
+<tr><td>Accuracy, per field and per acre</td><td>comparable with papers; big fields matter more to a mill</td><td>literature · mill</td></tr>
+<tr><td>Coverage</td><td>did every field get a prediction?</td><td>the map</td></tr>
+</table>
+<div class="card fragment" data-fragment-index="1"><p class="txt">And every metric in three test views (Lesson 7): <b>all</b> test rows (the headline), <b>clean</b> rows only, and <b>by purity band</b>.</p></div>
+<p class="foot">Lesson 11 · Scoring and comparing</p>
+<aside>Macro F1 is the primary score, but different readers ask different questions, so we report a small set of metrics, each with a purpose. Cane versus non-cane F1 merges the seven other classes into one; it is what a sugar mill cares about, and it is the product’s headline. Per-class F1 and the confusion matrix show which crops fail and what they are confused with, which is what we need to improve the model. Accuracy is reported per field and also weighted by acres, because papers often report accuracy and because a mill cares more about a big field than a small one. And coverage, the share of fields that get a prediction, stays at 100 %. Click. Every one of these can be computed on the three test views from Lesson 7: all rows, which is the honest headline; clean rows, to compare with papers that clean their tests; and by purity band.</aside>
+</section>

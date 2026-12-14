@@ -1,0 +1,21 @@
+<section id="l5-grain" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 5 · the grain</p>
+<h2>Every table answers: “one row is one what?”</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:24%">Table</th><th>One row is…</th><th style="width:20%">Rows</th></tr>
+<tr><td class="gh">pixel_store</td><td>one pixel on one image: 10 values and the cloud label</td><td>5,193,065,026</td></tr>
+<tr><td>pixel_index</td><td>one pixel: its field, row, column, distance to the edge</td><td>9,155,433</td></tr>
+<tr><td>pass_fields</td><td>one field on one image: how much of it was clear</td><td>6,359,284</td></tr>
+<tr><td>fields</td><td>one field in one year: its crop label</td><td>89,680</td></tr>
+<tr><td>field_outlines</td><td>one field: its shape</td><td>11,210</td></tr>
+<tr><td>passes</td><td>one image (a “pass”): its tile and date</td><td>2,908</td></tr>
+<tr><td>tiles</td><td>one tile: where its grid starts</td><td>6</td></tr>
+</table>
+<div class="rule fragment" data-fragment-index="1">
+<p class="lead">If you can finish the sentence “one row is one ___”, you understand the table. Getting the grain right is most of database design.</p>
+</div>
+<p class="foot">Lesson 5 · Designing the storage</p>
+<aside>The single most useful question in database design is: what does one row mean? That is called the grain of a table. Our data lives in seven tables, and each has a clear grain. The giant one, pixel_store, has one row per pixel per image: 5.19 billion rows, each holding the 10 reflectance values and the cloud label. pixel_index has one row per pixel of ground, saying which field it belongs to, where it sits in the grid, and how far it is from the edge. pass_fields has one row per field per image, a summary of how much of the field was clear. fields has one row per field per year, holding the crop label: these are our 89,680 examples. field_outlines holds each field’s shape once; passes, one row per image, holds its date and tile (“pass” is the satellite word for one image of one place on one date); and tiles holds where each tile’s grid starts. Click. If you can finish the sentence “one row is one blank” for a table, you understand it; if you can’t, the table is probably badly designed.</aside>
+</section>

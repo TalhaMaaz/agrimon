@@ -1,0 +1,18 @@
+<section id="l13-factors" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 13 · E7: errors by cause</p>
+<h2>Which factors move the score, and how much?</h2>
+</div>
+<table class="tbl rise" style="--i:0">
+<tr><th style="width:24%">Factor</th><th style="width:30%">Worst group</th><th style="width:30%">Best group</th><th>Effect</th></tr>
+<tr><td>Label purity</td><td>below 0.6: <b>0.42</b></td><td>0.9 or more: <b>0.96</b></td><td class="hi">strongest</td></tr>
+<tr><td>Field size</td><td>1–2 ha: <b>0.77</b></td><td>20 ha or more: <b>0.96</b></td><td class="hi">strong</td></tr>
+<tr><td>Real slots (clouds)</td><td>16–20: 0.88</td><td>31–37: 0.93</td><td>small</td></tr>
+<tr><td>Tile</td><td>15RXQ: 0.86</td><td>15RXP: 0.92</td><td>moderate</td></tr>
+<tr><td>Year</td><td>2018–2024: 0.89–0.91</td><td>2025: 0.94</td><td>small, except 2025</td></tr>
+</table>
+<p class="note rise" style="--i:1">Accuracy (agreement with CDL) per group. In small groups accuracy is steadier than macro F1, so it is used here.</p>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">Two causes dominate: mixed labels and small fields. Clouds, years and tiles matter far less.</p></div>
+<p class="foot">Lesson 13 · Where it fails, how sure it is · real E7 numbers</p>
+<aside>E7 splits the predictions into groups and asks which factors move the score. We use accuracy here because in groups of a few hundred field-years macro F1 jumps around. Label purity is the strongest factor: agreement goes from 0.42 on mixed labels to 0.96 on pure ones. Field size is next: 0.77 for fields of 1 to 2 hectares, against 0.96 for fields over 20. Clouds matter only a little: from 0.88 for field-years with the fewest real slots to 0.93 with the most, which suggests the cleaning and gap filling work. Tile 15RXQ, in northern Pointe Coupee, is the weakest at 0.86. Years are all between 0.89 and 0.91 except 2025, at 0.94; 2025 has 10 m crop-map labels and a third satellite, either of which could explain it, and E2 tests years separately. Click. So two causes dominate: mixed labels and small fields. The next slide looks at small fields, because they matter most for Pakistan.</aside>
+</section>

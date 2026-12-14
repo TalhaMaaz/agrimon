@@ -1,0 +1,13 @@
+{
+  "note": "Images used by the course deck, by their claude.ai blob id. Research figures are in docs/research/figures on the build branch; src*/step* come from notebooks/presentation/build_figures.py; the cover is docs/presentations/figures/cover_field_map.png.",
+  "3e9227a4f68dde3fe9f2d1fc131e5fe0": "docs/presentations/figures/cover_field_map.png",
+  "73f99971b6f6fa83bc6372ba847d086d": "docs/research/figures/ndvi_curves_by_class.png",
+  "11dfe08e83ba04e6db9c96b4a4fd7bb7": "docs/research/figures/purity_by_class.png",
+  "8342e48166d87fbd74729384bd497821": "docs/research/figures/clear_share_ndvi_deviation.png",
+  "a6c772107c4cfb0173fe298830cb71e0": "docs/research/figures/feature_similarity_distance.png",
+  "694a2adf770d1bd9e7df681373e96366": "docs/research/figures/e1_macro_f1.png",
+  "dfeea4cd4ed8228262151d90a9c32772": "build_figures.py output: src1_outlines.png",
+  "81344e4f0bf3a8431b10cda333018351": "build_figures.py output: src3_cropmap.png",
+  "5d2ed53efb2b67a2aae87d39025b53bb": "build_figures.py output: step3_pixels.png",
+  "a866b837cb44370409c7a3ca9835ded7": "build_figures.py output: step5_windows.png"
+}

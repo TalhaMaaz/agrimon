@@ -1,0 +1,17 @@
+<section id="l9-rice" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 9 · what we couldn’t fix</p>
+<h2>Rice lives in a few places</h2>
+</div>
+<div class="grid3 rise" style="--i:0">
+<div class="card"><p class="big" style="font-size:64px">58 %</p><p class="txt">of all rice field-years are in just 2 blocks (340 and 210 of 942)</p></div>
+<div class="card"><p class="big" style="font-size:64px">69–342</p><p class="txt">rice field-years in a fold’s test set: fair shares are impossible</p></div>
+<div class="card"><p class="big" style="font-size:64px">± 0.046</p><p class="txt">spread of LightGBM’s macro F1 across the 5 folds (mean 0.752)</p></div>
+</div>
+<div class="grid2">
+<div class="card-g fragment" data-fragment-index="1"><p class="tag">How we live with it</p><p class="txt">Per-class scores use all 89,680 out-of-fold predictions pooled together, not fold by fold. Intervals come from resampling blocks (Lesson 11).</p></div>
+<div class="card fragment" data-fragment-index="2"><p class="tag">The alternative, tested later</p><p class="txt">5 km blocks (123 of them) balance rice better, but leave more neighbours across block borders. E8 compares both.</p></div>
+</div>
+<p class="foot">Lesson 9 · Testing honestly</p>
+<aside>Blocks have a cost, and it is honest to show it. Rice is grown in very few places: two blocks hold 340 and 210 of the 942 rice field-years, 58 % together. The bigger block alone holds more rice than a fair fifth, so no dealing of blocks can balance rice; even 5,000 tries with three seeds could not. One fold’s test has 69 rice field-years, another has 342. And it shows in the scores: LightGBM’s macro F1 varies by plus or minus 0.046 between folds. Click. We cannot change where rice is grown, so we changed how we score. Per-class scores are computed on all 89,680 predictions pooled together, since each one comes from a model that never saw its block, and the uncertainty is measured by resampling blocks, which Lesson 11 explains. Click. The alternative, smaller 5 km blocks, gives 123 blocks and better balance, but more neighbours end up across block borders, which reopens leak 1 a little. Rather than argue, we test it: E8 runs both. Rule of thumb: when a trade-off can’t be argued away, measure both sides.</aside>
+</section>

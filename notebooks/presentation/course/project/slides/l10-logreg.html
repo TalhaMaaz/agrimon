@@ -1,0 +1,20 @@
+<section id="l10-logreg" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 10 · logistic regression</p>
+<h2>A weighted sum per crop, turned into probabilities</h2>
+</div>
+<div class="grid2">
+<div class="col rise" style="--i:0; gap:20px">
+<div class="card"><p class="tag">The idea</p><p class="txt">Each crop gets one weight per input. A field’s score for a crop is the weighted sum of its 481 values. The scores become probabilities that add up to 1.</p></div>
+<div class="card"><p class="tag">Details that matter</p><p class="txt">Inputs are first rescaled to the same range (on training data only). A penalty keeps weights small, so no single slot dominates; its strength is tuned.</p></div>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">Tiny example, 2 inputs (made up)</p>
+<p class="txt mono" style="font-size:26px; line-height:1.6">score(cane) = 3.0·NDVI<sub>Aug</sub> + 2.0·NDVI<sub>Nov</sub><br>score(soy)&nbsp; = 3.0·NDVI<sub>Aug</sub> − 2.0·NDVI<sub>Nov</sub></p>
+<p class="txt">A field with August 0.8, November 0.7: cane 3.8, soy 1.0 → <b>cane</b>, with high probability.</p>
+<p class="note">Limit: it can only draw straight boundaries. “High in November, but only if also high in May” is hard for it.</p>
+</div>
+</div>
+<p class="foot">Lesson 10 · The model ladder</p>
+<aside>Logistic regression is the simplest real model. Each crop gets one weight per input value, so with 481 inputs and 8 crops there are about 3,900 weights. A field’s score for a crop is just the weighted sum of its values, and the scores are converted into probabilities that add up to one. Look at the made-up example with two inputs. Both crops like a high August NDVI, but cane gets a bonus for a high November NDVI and soybeans a penalty, because soybeans are harvested by then. A field with 0.8 in August and 0.7 in November scores 3.8 for cane and 1.0 for soybeans, so it is called cane, confidently. Two details matter in practice: the inputs are rescaled to a common range first, using training data only, and a penalty keeps the weights small so the model doesn’t lean on any single slot; how strong that penalty is gets tuned. Its limit: it draws straight boundaries. It struggles with combinations like “high in November, but only if also high in May”. That is what trees are good at.</aside>
+</section>

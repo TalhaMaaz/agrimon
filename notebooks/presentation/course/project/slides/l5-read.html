@@ -1,0 +1,15 @@
+<section id="l5-read" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 5 · storing for reading</p>
+<h2>Store data the way it will be read</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0"><p class="tag">1 · Column by column</p><p class="txt">Files store each column together, compressed. A question about red, near-infrared and clouds reads only those 3 columns. About 20 bytes per row.</p></div>
+<div class="card rise" style="--i:1"><p class="tag">2 · Folders you can skip</p><p class="txt">One file per image, in folders by tile and year. Asking for 2023 never opens the other years. One file is also one unit of work: done or not.</p></div>
+<div class="card rise" style="--i:2"><p class="tag">3 · The smallest number that fits</p><p class="txt">Reflectance fits in 2-byte whole numbers. The default 8-byte numbers would have needed 415 GB before compression.</p></div>
+<div class="card rise" style="--i:3"><p class="tag">4 · Small summaries</p><p class="txt">pass_fields says how clear each field was on each image, so “which dates are usable?” never opens the 105 GB table.</p></div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">Design storage around the questions you will ask of it.</p></div>
+<p class="foot">Lesson 5 · Designing the storage</p>
+<aside>The last storage idea: lay data out for the way it will be read, not the way it was produced. Four habits. One: column-by-column files. Most questions touch only a few columns, such as red, near-infrared and the cloud label, and a columnar format reads only those from disk; with compression our rows cost about 20 bytes each. Two: folders you can skip. Each image is one file, in folders by tile and year, so a question about 2023 never even opens the other years. One file per image also made the download restartable: an image is either done or not. Three: the smallest number type that fits. Reflectance times 10,000 fits in a 2-byte whole number; the computer’s default 8-byte numbers would have needed about 415 GB before compression. Four: small summary tables. pass_fields records how much of each field was clear on each image, so the common question “which dates are usable for this field?” is answered without touching the 105 GB table. Click. The principle: design storage around the questions you will ask of it.</aside>
+</section>

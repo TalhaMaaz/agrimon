@@ -1,0 +1,13 @@
+<section id="l4-remember" class="green" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · remember</p>
+<h2>Three things to keep</h2>
+</div>
+<div class="col" style="gap:40px">
+<div class="mem rise" style="--i:0"><p class="memn">1</p><p class="lead">Put everything on one grid. A pixel belongs to the field holding its centre, and keeps its distance to the edge.</p></div>
+<div class="mem rise" style="--i:1"><p class="memn">2</p><p class="lead">Compute what never changes once (the pixel index), and read only what you need (12 % of the biggest tile).</p></div>
+<div class="mem rise" style="--i:2"><p class="memn">3</p><p class="lead">Store everything raw and decide later. Prove the result by an independent path.</p></div>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>Three things from Lesson 4. Get the geometry right first: one grid, the pixel-centre rule, and a stored edge distance instead of a fixed rule. Put work where it is cheap: compute the invariant pixel index once, and read only the windows that hold fields. Keep the raw data so every rule stays cheap to change and testable, and prove your output against something that could not share your mistakes.</aside>
+</section>

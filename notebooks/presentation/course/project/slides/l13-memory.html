@@ -1,0 +1,19 @@
+<section id="l13-memory" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="kicker">Lesson 13 · a shortcut check</p>
+<h2>Does it read the season, or remember the field?</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">If the model only copied a field’s usual crop, how would it do on years when the crop changed?</p>
+</div>
+<div class="card-o fragment" data-fragment-index="1"><p class="txt">Badly: every change would be an error. So compare changed and unchanged years.</p></div>
+<div class="grid3 fragment" data-fragment-index="2">
+<div class="card"><p class="tag">Label unchanged</p><p class="big" style="font-size:60px">0.915</p><p class="txt">accuracy, 48,433 field-years</p></div>
+<div class="card"><p class="tag">Label changed</p><p class="big" style="font-size:60px">0.889</p><p class="txt">accuracy, 30,037 field-years</p></div>
+<div class="card-g"><p class="tag">One-year switches</p><p class="txt">The model mostly agrees with the switch label, not with the years around it.</p></div>
+</div>
+<p class="note fragment" data-fragment-index="3">Evidence, not proof: it reads the current season’s signal. (It never sees the field ID or last year’s label.)</p>
+<p class="foot">Lesson 13 · Where it fails, how sure it is · real E7 numbers</p>
+<aside>Here is a check for a hidden shortcut. The test blocks are unseen, but could the model have learned something like “fields like this one are usually cane” and ignore the current season? Think: how would such a model do on years when the crop changed? Click. Badly; every change would be an error. So we compare. Click. Where the label is unchanged from the year before, accuracy is 0.915. Where it changed, 0.889: only slightly lower. And in the one-year switch years from Lesson 7, the model mostly agrees with the switch, not with the surrounding years. Click. That is evidence, not proof, that the model reads this season’s signal rather than the field’s history. Note that it never receives the field’s ID or last year’s label as inputs.</aside>
+</section>

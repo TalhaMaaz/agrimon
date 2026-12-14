@@ -1,0 +1,30 @@
+<section id="l7-cut" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 7 · choosing the cut-off</p>
+<h2>Purity 0.7: a trade-off between clean and enough</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">Why not demand purity 0.9, and train only on near-perfect labels?</p>
+</div>
+<div class="row fragment" data-fragment-index="1" style="gap:32px; align-items:flex-start">
+<table class="tbl" style="width:940px">
+<tr><th>Kept at inner purity ≥</th><th style="background:#2e7d32; border-color:#2e7d32">0.7 (chosen)</th><th>0.8</th><th>0.9</th></tr>
+<tr><td>sugarcane</td><td class="gh">96 %</td><td>93 %</td><td>85 %</td></tr>
+<tr><td>soybeans · fallow</td><td class="gh">89 %</td><td>81–82 %</td><td>66–69 %</td></tr>
+<tr><td>corn</td><td class="gh">94 %</td><td>89 %</td><td>77 %</td></tr>
+<tr><td>aquaculture</td><td class="gh">82 %</td><td>72 %</td><td>55 %</td></tr>
+<tr><td>other</td><td class="gh">79 %</td><td>67 %</td><td>50 %</td></tr>
+<tr><td>rice</td><td class="gh">75 % (708)</td><td>64 % (599)</td><td class="hi">47 % (446)</td></tr>
+<tr><td>pasture</td><td class="gh">72 %</td><td>60 %</td><td class="hi">46 %</td></tr>
+</table>
+<div class="col" style="flex:1; gap:14px">
+<p class="txt">At <b>0.9</b>, about half of rice, pasture and aquaculture is gone.</p>
+<p class="txt">At <b>0.7</b>: 89–96 % of the big classes kept, 72–82 % of the rare ones; rice keeps 708.</p>
+<p class="txt strong">Training rows: 82,990 of 89,680.</p>
+<p class="note">Chosen from the plots, approved before use, and retested at 0.6 and 0.8.</p>
+</div>
+</div>
+<p class="foot">Lesson 7 · Cleaning without cheating</p>
+<aside>Now the cut-off. Why not demand 0.9 and train only on near-perfect labels? Click. Because purity and quantity pull in opposite directions, and the rare classes pay the price. The table shows, for each class, the share of field-years that survive at cut-offs of 0.7, 0.8 and 0.9. At 0.9, about half of rice, pasture and aquaculture disappears, and a model cannot learn a crop from a handful of examples. At 0.7, the four big classes keep 89 to 96 % of their field-years and the rare ones keep 72 to 82 %; rice keeps 708 field-years, against 599 at 0.8. So 0.7 removes the clearly mixed labels while leaving enough examples of every crop. The result: 82,990 training rows out of 89,680; the other 6,690 are not used for training but are still tested. Notice the process too: the cut-off was proposed from plots like this one, approved by you before it was used, and is retested at 0.6 and 0.8 in a later experiment, so the results cannot hinge on this one number.</aside>
+</section>

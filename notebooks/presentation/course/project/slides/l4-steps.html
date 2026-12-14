@@ -1,0 +1,22 @@
+<section id="l4-steps" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · the route</p>
+<h2>Four steps, two speeds</h2>
+</div>
+<div class="flow rise" style="--i:0">
+<div class="fbox"><p class="tag">Step 1</p><h3 style="font-size:32px">Fields</h3><p class="txt">keep the 2 parishes, repair 201 broken outlines, convert to the satellite’s coordinates</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><p class="tag">Step 2</p><h3 style="font-size:32px">Pixel index</h3><p class="txt">list every pixel inside each field, with its distance to the edge</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><p class="tag">Step 3</p><h3 style="font-size:32px">Image list</h3><p class="txt">every image of our 3 tiles; newest version of each date</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><p class="tag">Step 4</p><h3 style="font-size:32px">Read and store</h3><p class="txt">only the field pixels; every pixel kept, clouds included</p></div>
+</div>
+<div class="grid2 rise" style="--i:1">
+<div class="card-g"><p class="tag">Steps 1–2: done once</p><p class="txt">Outlines only, no images. Minutes.</p></div>
+<div class="card-o"><p class="tag-o">Steps 3–4: for every image</p><p class="txt">Repeated 2,908 times. This is the 3 hours.</p></div>
+</div>
+<p class="note rise" style="--i:2">The next slides are the five ideas behind these steps: one grid · the pixel-centre rule · index once · read only what you need · store everything, decide later.</p>
+<p class="foot">Lesson 4 · Designing the pipeline</p>
+<aside>Here is the route the data takes. Step 1 works on the field outlines only: keep the fields of our two parishes, repair the 201 outlines whose borders cross themselves, which would break any geometry calculation, and convert them to the satellite’s coordinate system. Step 2 lists, for every field, every satellite pixel inside it, and stores each pixel’s distance to the field’s edge. Step 3 lists every image of our three tiles from 2018 to 2025, keeping only the newest version of each date. Step 4 goes through the images one by one, reads only the pixels inside fields, and stores them all, cloudy or not. Notice the two speeds. Steps 1 and 2 need no images and run once, in minutes. Steps 3 and 4 repeat for every one of the 2,908 images, and that is where the 3 hours go. A good design pushes as much work as possible into the “once” part. The next five slides are the ideas behind these steps.</aside>
+</section>

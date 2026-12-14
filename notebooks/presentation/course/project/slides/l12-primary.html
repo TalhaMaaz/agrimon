@@ -1,0 +1,18 @@
+<section id="l12-primary" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 12 · the primary comparison</p>
+<h2>The question named in advance: answered</h2>
+</div>
+<div class="card rise" style="--i:0"><p class="txt"><b>Step 1, without test data:</b> on the tuning folds, LightGBM 0.809 against Random Forest 0.786, so <b>LightGBM</b> is the primary tree model.</p></div>
+<table class="tbl rise" style="--i:1">
+<tr><th style="width:44%">Primary comparison (macro F1)</th><th>Difference [95 % interval]</th><th style="width:18%">Verdict</th></tr>
+<tr><td>LightGBM − phenology rule</td><td><b>+0.467</b> [+0.431, +0.489]</td><td class="gh">real</td></tr>
+<tr><td>LightGBM − logistic regression</td><td><b>+0.043</b> [+0.031, +0.056]</td><td class="gh">real</td></tr>
+</table>
+<div class="grid2">
+<div class="card-g fragment" data-fragment-index="1"><p class="tag">What it means</p><p class="txt">Machine learning is clearly needed: the expert rule finds cane (F1 0.81) but cannot separate soybeans, aquaculture or rice.</p></div>
+<div class="card fragment" data-fragment-index="2"><p class="tag">Exploratory, also real</p><p class="txt">LightGBM − Random Forest +0.016 · Random Forest − logistic regression +0.027. Trees beat the straight-line model.</p></div>
+</div>
+<p class="foot">Lesson 12 · What the baselines showed · real E1 numbers</p>
+<aside>Now the primary comparison we named in advance. Step one used no test data: on the tuning folds, LightGBM scored 0.809 and Random Forest 0.786, so LightGBM became the primary tree model. Then the two differences. LightGBM minus the phenology rule: plus 0.467, interval 0.431 to 0.489. LightGBM minus logistic regression: plus 0.043, interval 0.031 to 0.056. Both intervals exclude zero, so both gaps are real. Click. What it means: machine learning is clearly needed. The expert rule recognises cane reasonably well, F1 0.81, because cane’s long green season is distinctive, but it scores zero on soybeans and aquaculture and almost zero on rice. Click. Two exploratory comparisons were also real: LightGBM beats Random Forest by 0.016, and Random Forest beats logistic regression by 0.027. So the order is clear, trees above the linear model, boosting slightly above the forest, though the gaps among the real models are small.</aside>
+</section>

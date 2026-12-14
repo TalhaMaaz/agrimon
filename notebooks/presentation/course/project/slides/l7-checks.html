@@ -1,0 +1,22 @@
+<section id="l7-checks" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 7 · investigate before deleting</p>
+<h2>Two suspicious patterns, two different verdicts</h2>
+</div>
+<div class="grid2">
+<div class="card rise" style="--i:0">
+<p class="tag">Odd images</p>
+<p class="txt">5 images from the newest satellite carried an unusual processing version.</p>
+<p class="txt">Compared with an image of the <b>same place, same day</b> from an older satellite, they read <b>1–12 % brighter</b> in every band.</p>
+<p class="strong txt">Verdict: dropped. No date lost.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">One-year switches (X → Y → X)</p>
+<p class="txt">16.1 % of middle years look like a one-year switch. Most are the cane cycle with high purity: cane → fallow → cane (5,519), cane → soybeans → cane (2,976).</p>
+<p class="strong txt">Verdict: kept, flagged for error analysis.</p>
+</div>
+</div>
+<div class="rule fragment" data-fragment-index="1"><p class="lead">A rule that looks like cleaning can delete real farming. Check what it would remove before you apply it.</p></div>
+<p class="foot">Lesson 7 · Cleaning without cheating</p>
+<aside>Two suspicious patterns, investigated before acting, with opposite verdicts. First, five images from the newest satellite, Sentinel-2C, carried an unusual processing version. To test them fairly, we compared each with an image of the same place on the same day, from the same orbit, taken by the older satellite: only a same-day comparison isolates the processing, because on any other day the ground and the air have changed. They read 1 to 12 % brighter in every band, so they were dropped. No date was lost, because the same-day image covers it. Second, fields whose label switches for one year and switches back, like X then Y then X. That sounds like a label error, and 16.1 % of middle years look like this. But the two biggest patterns are cane, fallow, cane and cane, soybeans, cane, with high purity: that is the rest year of the cane cycle, real farming. A rule removing switches would have deleted thousands of correct fallow years. So we kept them and flagged them, to check later whether the model struggles on them. Click. The lesson: check what a cleaning rule would remove before applying it.</aside>
+</section>

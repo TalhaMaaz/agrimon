@@ -1,0 +1,25 @@
+<section id="l5-long" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 5 · long, not wide</p>
+<h2>One row per pixel per image, not a column per date</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">Why not one row per pixel, with a column for every date?</p>
+</div>
+<div class="grid2 fragment" data-fragment-index="1">
+<div class="card-o">
+<p class="tag-o">Wide (rejected)</p>
+<table class="tbl" style="table-layout:fixed"><tr><th>pixel</th><th>6 Jan</th><th>11 Jan</th><th>16 Jan</th><th>…</th></tr><tr><td>1</td><td>0.21</td><td>empty</td><td>cloud</td><td>…</td></tr><tr><td>2</td><td>empty</td><td>0.24</td><td>cloud</td><td>…</td></tr></table>
+<p class="txt">Tiles are seen on different dates (65–80 against 138–168 images a year), so most cells are empty. Every new image adds a column.</p>
+</div>
+<div class="card-g">
+<p class="tag">Long (our choice)</p>
+<table class="tbl" style="table-layout:fixed"><tr><th>image</th><th>pixel</th><th>red</th><th>NIR</th><th>cloud</th></tr><tr><td>A</td><td>1</td><td>400</td><td>4600</td><td>clear</td></tr><tr><td>B</td><td>2</td><td>380</td><td>4710</td><td>clear</td></tr></table>
+<p class="txt">No empty cells. A new image just adds rows. Filtering by date or cloud is fast.</p>
+<p class="txt strong">Rule: tables should grow by rows, not by columns.</p>
+</div>
+</div>
+<p class="foot">Lesson 5 · Designing the storage · values in the small tables are illustrations</p>
+<aside>A natural first idea is a wide table: one row per pixel, one column per date. Click. It breaks down fast. Our tiles are photographed on different dates and at different rates: one tile has 65 to 80 images a year, the others 138 to 168. So a wide table would be mostly empty cells. Every new image would add a new column, which means changing the table’s structure. And a cloudy pixel needs a special marker in every band. The long shape, one row per pixel per image, has none of these problems: no empty cells, a new image simply appends rows, and filtering by date or by cloud label is exactly what databases and data-frame libraries do fastest. The rule of thumb: a table should grow by rows, not by columns. If adding new data means adding columns, the table is probably the wrong shape. We will turn the data wide later, deliberately, when we build the model’s input table in Lesson 8, and you will see why it is fine there.</aside>
+</section>

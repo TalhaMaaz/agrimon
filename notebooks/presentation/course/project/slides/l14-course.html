@@ -1,0 +1,16 @@
+<section id="l14-course" data-transition="fade">
+<div class="head">
+<p class="kicker">The whole course on one page</p>
+<h2>From a mill’s question to an honest number</h2>
+</div>
+<div class="grid3 rise" style="--i:0">
+<div class="card"><p class="tag">1–3 · The problem</p><p class="txt">A mill needs cane per field. Plants reflect near-infrared; NDVI curves show the season. Outlines + images + CDL labels: 89,680 field-years.</p></div>
+<div class="card"><p class="tag">4–5 · Pipeline and storage</p><p class="txt">One grid, pixel centres, index once, read 12 %, store everything. A star schema of 5.19 billion long rows.</p></div>
+<div class="card"><p class="tag">6–7 · Data and cleaning</p><p class="txt">Neighbours and repeats leak. Clean training, never test: purity ≥ 0.7, 20 m edges, half-clear dates.</p></div>
+<div class="card"><p class="tag">8 · The table</p><p class="txt">Medians → 37 ten-day slots × 13 numbers, gaps filled and masked: 481 values per field-year.</p></div>
+<div class="card"><p class="tag">9–11 · Honest testing</p><p class="txt">10 km blocks, inner tuning fold, a model ladder, macro F1, block bootstrap, comparisons named in advance.</p></div>
+<div class="card-g"><p class="tag">12–14 · Results</p><p class="txt">LightGBM 0.768 (cane 0.971). Limits: mixed labels, small fields. Next: stress tests, deep models, Pakistan.</p></div>
+</div>
+<p class="foot">AgriMon · a case study</p>
+<aside>The whole course on one page. A sugar mill needs to know which fields are cane. Plants reflect near-infrared light, so NDVI curves over a season reveal the crop, and three open datasets give us 89,680 labelled field-years. The pipeline puts everything on one grid, assigns pixels by their centres, computes the pixel index once, reads only 12 % of each tile, and stores every pixel in a star schema of 5.19 billion long rows. Knowing the data told us that neighbours and repeated fields leak answers, and cleaning applies to training only. The loader turns pixels into 481 numbers per field-year. Honest testing uses 10 km blocks, an inner tuning fold, a ladder of models, macro F1, the block bootstrap and comparisons named in advance. And the result: LightGBM at 0.768 macro F1 and 0.971 on cane, limited mainly by mixed labels and small fields, with stress tests, deep models and Pakistan ahead. If you can retell this page in your own words, you understand the project.</aside>
+</section>

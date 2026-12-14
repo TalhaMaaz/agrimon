@@ -1,0 +1,23 @@
+<section id="l4-centre" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 4 · idea 2</p>
+<h2>A pixel belongs to a field if its centre is inside</h2>
+</div>
+<div class="row" style="gap:40px; align-items:flex-start">
+<div class="col rise" style="--i:0; width:980px; gap:12px">
+<img class="fig" src="/_blob/5d2ed53efb2b67a2aae87d39025b53bb" alt="One field's outline over the 10 m pixel grid; pixels whose centre is inside are shaded, light near the edge and dark in the middle" style="width:980px; height:426px">
+<div class="row" style="gap:24px; align-items:center">
+<div class="row" style="gap:8px; align-items:center"><div style="width:22px; height:22px; background:#dcedc8; border:1px solid #9aa79f"></div><p class="note">under 10 m from the edge</p></div>
+<div class="row" style="gap:8px; align-items:center"><div style="width:22px; height:22px; background:#81c784"></div><p class="note">10–19 m</p></div>
+<div class="row" style="gap:8px; align-items:center"><div style="width:22px; height:22px; background:#1b5e20"></div><p class="note">20 m or more inside</p></div>
+</div>
+</div>
+<div class="col" style="flex:1; gap:20px">
+<div class="card rise" style="--i:1"><p class="tag">Why the centre?</p><p class="txt">No pixel can belong to two fields, and fewer half-road pixels sneak in.</p></div>
+<div class="card-o fragment" data-fragment-index="1"><p class="tag-o">And store the distance to the edge</p><p class="txt">Outlines are off by 10–30 m, so edge pixels are mixtures. Keep each pixel’s distance; choose the cut-off later.</p></div>
+<p class="note fragment" data-fragment-index="2">A field has 86 to 55,735 pixels (median 481). 68.5 % of pixels are at least 20 m inside.</p>
+</div>
+</div>
+<p class="foot">Lesson 4 · Designing the pipeline · a real field from our data</p>
+<aside>Idea two: a field’s border cuts straight through pixels, so you need a rule for which pixels count. Ours: a pixel belongs to a field if its centre is inside the outline. The alternative, every pixel the outline touches, would add a ring of half-road, half-field pixels around every field and let border pixels belong to two fields at once. With the centre rule each pixel belongs to at most one field. Click. And because the outlines themselves were drawn by a computer from 30 m data, their edges can be 10 to 30 metres off, so pixels near the edge are often mixtures of field, road and neighbour. Instead of deciding now how far inside a pixel must be, we store every pixel’s distance to the edge. The picture is a real field from our data: dark green pixels are at least 20 metres inside, light ones are near the edge. Click. Across all fields, a field has between 86 and 55,735 pixels, median 481, and 68.5 % of pixels are at least 20 metres inside. Storing the distance instead of applying a rule is the same idea you will see again on the next slides: keep the information, decide later.</aside>
+</section>

@@ -1,0 +1,17 @@
+<section id="l8-median" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 8 · step 1: summarise</p>
+<h2>One number per band, per field, per date: the median</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">Five clean pixels of a cane field on one date have NDVI 0.81, 0.83, 0.80, 0.84 and 0.21 (a hazy one). Mean or median?</p>
+</div>
+<div class="grid2 fragment" data-fragment-index="1">
+<div class="card-o"><p class="tag-o">Mean</p><p class="txt mono">(0.81 + 0.83 + 0.80 + 0.84 + 0.21) / 5</p><p class="big" style="font-size:60px; color:#b4621f">0.70</p><p class="txt">dragged down by one bad pixel</p></div>
+<div class="card-g"><p class="tag">Median (our choice)</p><p class="txt mono">0.21 · 0.80 · <b>0.81</b> · 0.83 · 0.84</p><p class="big" style="font-size:60px">0.81</p><p class="txt">the middle value: one bad pixel barely moves it</p></div>
+</div>
+<div class="card fragment" data-fragment-index="2"><p class="txt">Medians of the 10 bands, then the 3 indices (NDVI, NDWI, NDRE) computed from them: <b>13 numbers per field per date</b>.</p></div>
+<p class="foot">Lesson 8 · From pixels to a table · worked example</p>
+<aside>Step one turns many pixels into one value. For each field on each date, we take the pixels that passed the cleaning rules from Lesson 7 and summarise each band. Which summary? Think of five clean pixels of a cane field on one day: NDVI 0.81, 0.83, 0.80, 0.84, and one hazy pixel the cloud label missed, at 0.21. Click. The mean is 0.70: one bad pixel has dragged the whole field down. The median, the middle value once they are sorted, is 0.81: the bad pixel barely matters. Cleaning is never perfect, so we choose a summary that tolerates what slips through. The median is called a robust statistic for exactly this reason. Click. We take the median of each of the 10 bands, then compute the three indices, NDVI, NDWI and NDRE, from those medians. So each field on each date becomes 13 numbers.</aside>
+</section>

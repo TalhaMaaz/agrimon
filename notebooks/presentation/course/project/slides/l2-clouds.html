@@ -1,0 +1,28 @@
+<section id="l2-clouds" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 2 · the enemy</p>
+<h2>Clouds punch holes in the year</h2>
+</div>
+<div class="row" style="gap:32px; align-items:stretch">
+<div class="col rise" style="--i:0; width:760px; gap:20px">
+<p class="txt">Every pixel comes with the satellite’s own <b>cloud label</b>:</p>
+<div class="grid2">
+<div class="card-g"><p class="tag">Counted as clear</p><p class="txt">vegetation · bare soil · water · unclassified</p></div>
+<div class="card-o"><p class="tag-o">Not clear</p><p class="txt">cloud · thin cirrus · cloud shadow · snow · defective</p></div>
+</div>
+<p class="note">The label is the satellite operator’s automatic guess. It is good, not perfect: hazy edges of clouds can slip through as “clear”.</p>
+</div>
+<div class="col rise" style="--i:1; flex:1; gap:20px">
+<div class="card">
+<p class="tag">In our data</p>
+<p class="txt">A field-year has <b>30–43 clear dates</b> (median, by year and tile). None has fewer than 10.</p>
+<p class="txt">2023 has the fewest; 2025 the most, when a third satellite joined.</p>
+</div>
+<div class="rule">
+<p class="txt">So every field’s year has gaps, and different fields have gaps on different dates. Lesson 8 shows how we turn that into a regular calendar.</p>
+</div>
+</div>
+</div>
+<p class="foot">Lesson 2 · Seeing crops from space</p>
+<aside>Clouds are the practical enemy of optical satellites: where there is cloud, there is no view of the ground. The satellite operator labels every pixel automatically: vegetation, bare soil, water and unclassified count as clear for us; cloud, thin high cloud called cirrus, cloud shadow, snow and defective pixels do not. This label is an automatic guess, so it is not perfect. The fuzzy edge of a cloud is often labelled clear while still being hazy, which is why, in Lesson 7, we also look at how much of a whole field is clear on a given date. How bad is it in our area? Better than you might fear: the median field-year has 30 to 43 clear dates depending on the year and tile, and no field-year has fewer than 10. 2023 was the cloudiest year; 2025 had the most images because a third satellite, Sentinel-2C, joined. The consequence that matters for design: every field’s year is a series with holes, and the holes fall on different dates for different fields. A model needs every example to have the same shape, so we will need a way to put every field onto the same calendar. That is Lesson 8.</aside>
+</section>

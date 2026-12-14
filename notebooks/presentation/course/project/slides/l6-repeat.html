@@ -1,0 +1,21 @@
+<section id="l6-repeat" data-transition="fade" style="gap:28px">
+<div class="head">
+<p class="kicker">Lesson 6 · fact 2</p>
+<h2>Fields repeat themselves from year to year</h2>
+</div>
+<div class="grid3 rise" style="--i:0">
+<div class="card"><p class="big" style="font-size:72px">61.7 %</p><p class="txt">of field-years have the same crop as the year before</p></div>
+<div class="card"><p class="big" style="font-size:72px">76 %</p><p class="txt">of cane years are followed by cane</p></div>
+<div class="card"><p class="big" style="font-size:72px">88 %</p><p class="txt">of fallow years are followed by cane: the replant</p></div>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">Each field appears 8 times. What if 2019 of a field is in training and 2020 of the same field is in the test?</p>
+</div>
+<div class="card-o fragment" data-fragment-index="1">
+<p class="tag-o">Consequence</p>
+<p class="txt">The model can recognise <b>that exact patch of ground</b> (its soil colour, its shape) and copy its usual crop. So all 8 years of a field always go to the same side of the split (Lesson 9).</p>
+</div>
+<p class="foot">Lesson 6 · Know your data</p>
+<aside>Fact two: fields repeat. 61.7 % of field-years grow the same crop as the year before. Cane is followed by cane 76 % of the time, because of the multi-year cane cycle from Lesson 2, and a fallow year is followed by cane 88 % of the time: that is the replant. Now the question. Each field appears eight times in our data. Click. If one year of a field is used for training and another year of the same field for testing, the model gets an easy shortcut: it can recognise that exact patch of ground, its soil colour and its shape on the pixel grid, and answer with the crop that field usually grows. That is memorising the field, not reading this season’s crop. So we make a firm rule: all eight years of a field always go to the same side of the split. You will see it in Lesson 9, and you will see evidence in Lesson 13 that our model reads the current season rather than copying the field’s history.</aside>
+</section>

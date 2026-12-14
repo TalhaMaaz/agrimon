@@ -1,0 +1,20 @@
+<section id="l9-inner" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 9 · the inner fold</p>
+<h2>The test fold is never used for any choice</h2>
+</div>
+<div class="think">
+<p class="kicker">Think first</p>
+<p class="lead">You try 20 settings of a model and keep the one that scores best on the test fold. Then you report that score. What is wrong?</p>
+</div>
+<div class="card-o fragment" data-fragment-index="1"><p class="txt">You picked the setting that happened to suit <b>these</b> test fields. The test has become part of training, and the score is optimistic.</p></div>
+<div class="flow fragment" data-fragment-index="2">
+<div class="fbox" style="border-color:#1f6fb0"><p class="tag" style="color:#1f6fb0">1 · Tune</p><p class="txt">train 20 settings on 3 folds; score each on the tuning fold</p></div>
+<p class="arrow">→</p>
+<div class="fbox"><p class="tag">2 · Refit</p><p class="txt">train the best setting on all 4 non-test folds</p></div>
+<p class="arrow">→</p>
+<div class="fbox" style="border-color:#b4621f"><p class="tag-o">3 · Test, once</p><p class="txt">predict the test fold; nothing is changed after this</p></div>
+</div>
+<p class="foot">Lesson 9 · Testing honestly</p>
+<aside>Most models have settings, such as how deep a tree can grow. Choosing them is called tuning. Here is a subtle trap: try 20 settings, keep the one that scores best on the test fold, and report its score. Click. You have quietly used the test to make a choice. Out of 20 tries, the winner is partly the setting that happened to suit these particular test fields, so its score is optimistic, and it would not repeat on new fields. Click. So each turn has three steps. One: tune. Train each of the 20 settings on three folds and score it on the tuning fold, the blue one, which is the fold after the test fold. Two: refit. Take the best setting and train it again on all four non-test folds, so no training data is wasted. Three: predict the test fold, once. Nothing is changed after seeing that score. The rule to remember: the test fold is never used for any choice, not for settings, not for early stopping, not for picking a model.</aside>
+</section>

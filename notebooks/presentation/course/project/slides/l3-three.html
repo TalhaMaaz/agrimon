@@ -1,0 +1,36 @@
+<section id="l3-three" data-transition="fade">
+<div class="head">
+<p class="kicker">Lesson 3 · the datasets</p>
+<h2>Three open datasets, one job each</h2>
+</div>
+<div class="grid3">
+<div class="card rise" style="--i:0">
+<p class="tag">Field outlines · CSB</p>
+<div class="row" style="justify-content:center; height:200px"><img src="/_blob/dfeea4cd4ed8228262151d90a9c32772" alt="Field outlines drawn as black lines, with one field filled orange" style="width:190px; height:200px; object-fit:contain"></div>
+<p class="txt">One outline per field, plus the crop that covered most of it, for each year.</p>
+<p class="strong txt">Job: where the fields are, and the answer key</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">Satellite images · Sentinel-2</p>
+<div class="row" style="justify-content:center; height:200px"><div style="position:relative; width:230px; height:190px">
+<div style="position:absolute; left:80px; top:50px; width:140px; height:140px; background:#6d4c41; border-radius:4px"></div>
+<div style="position:absolute; left:64px; top:40px; width:140px; height:140px; background:#b0603a; border-radius:4px"></div>
+<div style="position:absolute; left:48px; top:30px; width:140px; height:140px; background:#8e3b5c; border-radius:4px"></div>
+<div style="position:absolute; left:32px; top:20px; width:140px; height:140px; background:#c0504d; border-radius:4px"></div>
+<div style="position:absolute; left:16px; top:10px; width:140px; height:140px; background:#3f9a4a; border-radius:4px"></div>
+<div style="position:absolute; left:0px; top:0px; width:140px; height:140px; background:#3b6fb6; border-radius:4px"></div>
+</div></div>
+<p class="txt">What the ground looked like, every few days, in 10 colours of light.</p>
+<p class="strong txt">Job: the model’s input</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="tag">Crop map · CDL</p>
+<div class="row" style="justify-content:center; height:200px"><img src="/_blob/81344e4f0bf3a8431b10cda333018351" alt="A grid of squares, each with a crop code and colour; one field's squares are all 45, sugarcane" style="width:300px; height:200px; object-fit:contain"></div>
+<p class="txt">A crop code for every square of the country, every year: 30 m squares, 10 m from 2024.</p>
+<p class="strong txt">Job: grade how much to trust each label</p>
+</div>
+</div>
+<p class="note rise" style="--i:3">CSB and CDL are published free by the US Department of Agriculture; Sentinel-2 by the European Space Agency. The outlines’ crop codes were made from the crop map.</p>
+<p class="foot">Lesson 3 · The ingredients</p>
+<aside>We use three open datasets, and it helps to give each one exactly one job. The first is the Crop Sequence Boundaries, CSB, from the US Department of Agriculture. It gives an outline for every field, and for every year the crop code that covered most of that field. Two facts about it matter. In our release, a field keeps the same outline for all eight years. And the outlines were drawn by a computer from 30 m crop maps, so their edges can be off by 10 to 30 metres. CSB is our map of fields and our answer key. The second is Sentinel-2: the images themselves, what the ground looked like every few days. That is the model’s input. The third is the Cropland Data Layer, CDL: a crop map of the whole US with a code for every square, 30 m until 2023 and 10 m from 2024. CSB’s crop codes were derived from it. We never feed CDL to a model; we use it to measure, for each field and year, how much of the field actually agrees with its label. That measure, called purity, comes in Lesson 7.</aside>
+</section>

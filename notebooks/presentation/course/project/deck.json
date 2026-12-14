@@ -1,0 +1,212 @@
+{
+  "v": 5,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-14T07:30:13Z"
+  },
+  "lists": "css",
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
+  "title": "AgriMon: a case study, from satellite pixels to honest results",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "course",
+    "l1",
+    "l1-problem",
+    "l1-product",
+    "l1-where",
+    "l1-system",
+    "l1-remember",
+    "l2",
+    "l2-pixel",
+    "l2-leaf",
+    "l2-ndvi",
+    "l2-curve",
+    "l2-cane",
+    "l2-clouds",
+    "l2-remember",
+    "l3",
+    "l3-three",
+    "l3-fieldyear",
+    "l3-classes",
+    "l3-truth",
+    "l3-remember",
+    "l4",
+    "l4-job",
+    "l4-steps",
+    "l4-grid",
+    "l4-centre",
+    "l4-index",
+    "l4-read",
+    "l4-raw",
+    "l4-source",
+    "l4-verify",
+    "l4-remember",
+    "l5",
+    "l5-grain",
+    "l5-star",
+    "l5-long",
+    "l5-sentence",
+    "l5-read",
+    "l5-remember",
+    "l6",
+    "l6-neighbours",
+    "l6-repeat",
+    "l6-places",
+    "l6-time",
+    "l6-table",
+    "l6-remember",
+    "l7",
+    "l7-rule",
+    "l7-purity",
+    "l7-cut",
+    "l7-pixels",
+    "l7-clear",
+    "l7-checks",
+    "l7-ledger",
+    "l7-remember",
+    "l8",
+    "l8-shape",
+    "l8-median",
+    "l8-slots",
+    "l8-fill",
+    "l8-table",
+    "l8-extra",
+    "l8-stages",
+    "l8-remember",
+    "l9",
+    "l9-leak",
+    "l9-blocks",
+    "l9-folds",
+    "l9-inner",
+    "l9-rice",
+    "l9-e4",
+    "l9-remember",
+    "l10",
+    "l10-ladder",
+    "l10-floors",
+    "l10-logreg",
+    "l10-forest",
+    "l10-boost",
+    "l10-others",
+    "l10-weights",
+    "l10-tuning",
+    "l10-remember",
+    "l11",
+    "l11-accuracy",
+    "l11-f1",
+    "l11-macro",
+    "l11-more",
+    "l11-bootstrap",
+    "l11-paired",
+    "l11-advance",
+    "l11-remember",
+    "l12",
+    "l12-scores",
+    "l12-primary",
+    "l12-ladder",
+    "l12-classes",
+    "l12-purity",
+    "l12-expect",
+    "l12-remember",
+    "l13",
+    "l13-factors",
+    "l13-small",
+    "l13-memory",
+    "l13-calib",
+    "l13-e5",
+    "l13-remember",
+    "l14",
+    "l14-map",
+    "l14-time",
+    "l14-place",
+    "l14-robust",
+    "l14-limits",
+    "l14-next",
+    "l14-course",
+    "l14-remember",
+    "end"
+  ],
+  "sections": {
+    "s0": {
+      "description": "What this course is and how it is laid out.",
+      "start": "cover"
+    },
+    "s1": {
+      "description": "Lesson 1: the problem, the product and the shape of the whole system.",
+      "start": "l1"
+    },
+    "s2": {
+      "description": "Lesson 2: what a satellite image is, NDVI, crop curves through the year, the cane cycle and clouds.",
+      "start": "l2"
+    },
+    "s3": {
+      "description": "Lesson 3: the three datasets, the field-year, the eight classes and where the labels come from.",
+      "start": "l3"
+    },
+    "s4": {
+      "description": "Lesson 4: the pipeline's job, its four steps, five design ideas, one trade-off and how it was verified.",
+      "start": "l4"
+    },
+    "s5": {
+      "description": "Lesson 5: grain, the star schema, long tables, reading a row back, and storing for reading.",
+      "start": "l5"
+    },
+    "s6": {
+      "description": "Lesson 6: measured facts about the data and the decisions each one forced.",
+      "start": "l6"
+    },
+    "s7": {
+      "description": "Lesson 7: cleaning the training data honestly: purity, pixels, dates, investigations and the ledger.",
+      "start": "l7"
+    },
+    "s8": {
+      "description": "Lesson 8: medians, the 37-slot calendar, gap filling, masks and the two-stage loader.",
+      "start": "l8"
+    },
+    "s9": {
+      "description": "Lesson 9: leakage, spatial blocks, folds, the inner tuning fold, rice, and E4.",
+      "start": "l9"
+    },
+    "s10": {
+      "description": "Lesson 10: the model ladder, each model's core idea, class weights and fair tuning.",
+      "start": "l10"
+    },
+    "s11": {
+      "description": "Lesson 11: accuracy vs macro F1, the block bootstrap, paired differences, and naming comparisons in advance.",
+      "start": "l11"
+    },
+    "s12": {
+      "description": "Lesson 12: E1 results: scores, the primary comparison, the ladder's answers, per class, purity, expectations.",
+      "start": "l12"
+    },
+    "s13": {
+      "description": "Lesson 13: E7 error causes, small fields, the shortcut check, and E5 calibration.",
+      "start": "l13"
+    },
+    "s14": {
+      "description": "Lesson 14: E2-E8 designs, limits, next steps, the course on one page.",
+      "start": "l14"
+    }
+  },
+  "faces": {
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap"
+    },
+    "jetbrains-mono": {
+      "family": "JetBrains Mono",
+      "href": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap"
+    }
+  },
+  "designSystems": []
+}
