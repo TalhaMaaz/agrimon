@@ -231,3 +231,26 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Training handbook** (user request): `docs/learning/training_handbook.html`, also a private artifact. It explains how E1 was run: data preparation, nested block cross-validation, tuning, class weights, metrics, block bootstrap and paired differences, the run itself, each model's inner workings, and the results. Each idea is worked by hand on a made-up step-counter example, then shown on our data.
   - The user chose worked numbers first, an everyday example, and repo + artifact.
   - Fixed while writing: the rice ↔ aquaculture rotation in `e1_results.md` was stated without a count. It is now verified from the labels: 146 rice field-years are followed by aquaculture, 128 aquaculture field-years by rice.
+- **E2–E8 code** (plan approved by the user; all training on the lab PC, by the user's choice, so the laptop is not loaded):
+  - `train.py`: split modes `blocks` (E1), `random` (E4), `years`, `years_blocks` and `loyo` (E2), and `parish` (E3).
+    - Each turn has its own test set, tuning pair and final training set.
+    - LOYO tunes on the next year; parish tunes on the training parish's fold-0 blocks; E2a tunes on 2023.
+  - Also new: `--purity-min`, `--folds-file`, and the `raw_nomask` feature set (the run without the masks).
+  - Every run now saves `inner_predictions.parquet`, the best configuration's predictions on the tuning fold, which E5 needs.
+  - New `calibrate.py`: Brier score, ECE, reliability table, isotonic maps fitted on inner predictions.
+  - New `tests/test_train.py`: no test row may reach training or tuning, for every split mode. New `tests/test_calibrate.py`. 38 tests pass.
+  - **Smoke test:** majority and phenology ran in every mode. The phenology rerun reproduces E1's predictions exactly (100 %).
+- **Lab queue** `~/agrimon/queue_e2e8.sh`, started 16:09 lab time; log in `queue_e2e8.out` and `data/results/train.log`. Order:
+  - E4;
+  - E3;
+  - E5, a rerun of E1 Random Forest and LightGBM that also saves inner predictions;
+  - E2 a/b/c;
+  - E8: purity 0.6/0.8, 5 km blocks, no masks, clear share 0.3/0.7, slots (10-day gaps, 5-day gaps), March–February window, edges 10/30 m.
+  - Estimated at about a day.
+- **E7 done** ([e7_errors.md](research/e7_errors.md)), LightGBM E1 predictions:
+  - Purity is the strongest factor (accuracy 0.42 → 0.96).
+  - Small fields are harder even with clean labels. Under 2 ha: macro F1 0.649 [0.604, 0.686], cane F1 0.905.
+  - Largest confusion: cane → soybeans (1,015).
+  - Changed labels are only a little harder (0.889 against 0.915), so the model reads the current season.
+  - 2025 is best (0.937).
+- **E5, before calibration** (E1 predictions): LightGBM ECE 0.038 and Brier 0.145, overconfident (in the 0.9–1.0 bin, mean confidence 0.99, accuracy 0.97). Random Forest ECE 0.042 and Brier 0.159, underconfident (the 0.5–0.6 bin is right 65 % of the time). Isotonic calibration follows once the E5 rerun is done.

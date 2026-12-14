@@ -8,9 +8,9 @@ tags: [status]
 
 Updated 2026-12-13 · laptop (Photon)
 
-- **Now:** E1 done ([research/e1_results.md](research/e1_results.md)): LightGBM is the primary model, macro F1 0.768 and cane F1 0.971 on spatial blocks; it beats the phenology rule and logistic regression (both real). Both PCs are free.
+- **Now:** E1 done ([research/e1_results.md](research/e1_results.md)) and E7 done ([research/e7_errors.md](research/e7_errors.md)). E5 'before' numbers are in the LOG. The E2–E8 queue runs on the lab PC (`~/agrimon/queue_e2e8.sh`, log `queue_e2e8.out`; started 2026-12-14 16:09 lab time, about a day). The laptop is not used for training (user, 2026-12-14).
 - **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
-- **Next:** (1) E5 calibration; (2) add split modes to `train.py` (random for E4, year and parish for E2/E3) and options for purity cut-off and fold file; (3) laptop: E4 + E8 variants (clear share 0.3/0.7, purity 0.6/0.8, 5 km blocks, slots 10-day NaN / 5-day NaN with LightGBM, Mar–Feb window), built from a copy of `field_dates_e20`; (4) lab: E8 edge variants 10/30 m (stage 1 rerun); (5) E2, E3, E7 with the primary model from E1. Open: NASS key (user) for E6.
+- **Next:** as each queue step finishes: copy `e2_*/e3_*/e4_*/e5_*/e8_*` runs to the laptop, write a results note per experiment (E4, E3, E5 with isotonic calibration, E2, E8), then a draft PR for `build/training-data`. Open: NASS key (user) for E6.
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `build/training-data` (from `build/preprocessing`, which has no PR yet).
 
