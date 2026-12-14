@@ -1,6 +1,6 @@
 ---
 type: learning
-status: current (2026-12-12)
+status: current (2026-12-14)
 tags: [overview, module-a, experiments, presentation]
 ---
 
@@ -28,6 +28,20 @@ How to read this:
 - **This semester:** Module A **baselines** only. Deep models come next semester.
 
 Caveman version: *Satellite takes photos of farms every 5 days. We teach a computer to look at a field's photos across a year and say "this is sugarcane". Then we test, honestly, whether it really learned.*
+
+---
+
+## Part 0b. Where we are now (2026-12-14)
+
+- **Done:** data grabbed and cleaned, the plan approved, and the first two experiments.
+- **E1, which simple model is best:** LightGBM. Macro F1 **0.768** (all 8 crops counted equally), cane F1 **0.971**, on areas the model never saw. It clearly beats the expert phenology rule (+0.47) and logistic regression (+0.04). Details: [e1_results.md](../research/e1_results.md); how it all works: [training_handbook.html](training_handbook.html).
+- **E7, where it fails:** fields with mixed labels (low purity) and small fields. Under 2 ha: macro F1 0.65, cane F1 0.91. This matters for Pakistan, where fields are small. Details: [e7_errors.md](../research/e7_errors.md).
+- **Running on the lab PC (about a day):** E4 (is our test honest?), E3 (a new parish), E5 (can the confidence be trusted?), E2 (next years), E8 (other cleaning settings).
+- **Blocked:** E6 needs a NASS Quick Stats key.
+- **Next:** write up E2–E8, then put LightGBM's predictions on the web map, then Module B.
+- One-page overview of every part: [project_map.md](../project_map.md).
+
+Caveman version: *The computer learned to spot sugarcane very well (97 %). It struggles with rare crops, tiny fields and fields whose label is mixed. Now we are checking that this holds next year, in a new place, and with other settings.*
 
 ---
 

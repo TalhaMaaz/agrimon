@@ -1,6 +1,6 @@
 ---
 type: research
-status: draft
+status: done (used for the experiment protocol)
 tags: [literature, experiment-design, validation, module-a]
 ---
 

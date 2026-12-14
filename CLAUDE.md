@@ -1,22 +1,29 @@
 # AgriMon: crop intelligence platform (working name)
 
-Kit v2 (2026-11-12). The previous, longer rules are in `docs/archive/kit-v1/CLAUDE_v1.md`; the old protocols, module notes and reading list are in `docs/archive/kit-v1/agent/` and are read only when a task needs them.
+Kit v2 (2026-11-12, updated 2026-12-14). The previous, longer rules are in `docs/archive/kit-v1/CLAUDE_v1.md`; the old protocols, module notes and reading list are in `docs/archive/kit-v1/agent/` and are read only when a task needs them.
 
 ## Project
 
 Solo final-year project: one repo, a thesis and a viva covering everything.
 - **Stage 1 (now):** build the full application on open US data. Decided 2026-10-27: Louisiana, with USDA CSB field boundaries, CDL crop labels, Sentinel-2 imagery and NASS yields.
+- **Stage 1 data:** Iberia and Pointe Coupee parishes, 2018–2025: 11,210 fields, 89,680 field-years, 8 classes (sugarcane, soybeans, fallow, pasture, aquaculture, corn, rice, other). Imagery from Earth Engine (noncommercial) because campus bandwidth to Planetary Computer was too low.
 - **Stage 2 (end of the FYP):** adapt it to the Pakistani data that exists.
 - **Module A:** sugarcane (crop type) classification of field parcels from Sentinel-2 time series, on a web map. First deliverable.
 - **Module B:** near-real-time crop health against the expected cane cycle. Important to the user.
 - **Module C:** yield. Not important; a model or a short feasibility note.
 - Demo: replay on old fields (must); present-day fields (stretch).
+- **Now (2026-12-14):** Module A experiments ([experiment_protocol.md](docs/design/experiment_protocol.md)). E1 (LightGBM best) and E7 done; E2–E5 and E8 running on the lab PC; E6 waits for a NASS key. This semester: baselines only; deep models next semester on lab GPUs. Where everything stands: `docs/project_map.md`.
 
 Why (user, 2026-10-10): the FYP exists to give Talha the skills and standards to build this kind of system end to end. A prototype on open data only: no ground truth of our own. Long-term (context only, not FYP scope): a Pakistan agritech startup selling to sugar mills, so keep licences and platform terms in view.
 
 ## User
 
-Talha, final-year CS student, Ubuntu, Python and JavaScript, basic ML. New to remote sensing, GIS, crop science and applied ML engineering; no maths or statistics background. Laptop: RTX 3060 6 GB, 16 GB RAM. Lab PC: big RAM, no GPU, remote. Kaggle and Colab; Earth Engine (noncommercial, university work only). Claude Pro plan: keep sessions focused. The university allows full AI use but requires Talha to understand everything built. English only.
+Talha, final-year CS student, Ubuntu, Python and JavaScript, basic ML. New to remote sensing, GIS, crop science and applied ML engineering; no maths or statistics background. Kaggle and Colab; Earth Engine (noncommercial, university work only).
+
+Machines:
+- **Laptop** (Photon; Ryzen 7 5800H, 16 threads, 16 GB RAM, RTX 3060 6 GB with the NVIDIA driver not loading): code, tests, reports, write-ups. **No training** (user, 2026-12-14).
+- **Lab PC** (`talha@172.30.33.30`, SSH; 8 cores, 30 GB RAM, no GPU): the pixel store (`~/agrimon/data/processed/v1`, about 105 GB) and all training. Not a git checkout: code is synced with `rsync` of `src/`, `notebooks/` and `configs/`. Queues run detached (`setsid nohup`); watch them with `python tools/lab_progress.py`. Stop jobs by process ID, never `pkill -f`.
+- **Lab GPU PCs:** on request, for next semester's deep models. Claude Pro plan: keep sessions focused. The university allows full AI use but requires Talha to understand everything built. English only.
 
 ## How we work
 
@@ -51,8 +58,12 @@ docs/design/          requirements, SRS, product spec, design questions, hypothe
 docs/presentations/   presentation material
 docs/learning/        lessons, foundation guides, glossary, briefings
 docs/archive/kit-v1/  the old kit (reference only)
-notebooks/            exploration notebooks and figure scripts
-data/, papers/        local only, never committed
+src/agrimon/          the package: extract, purity, splits, loader, features, train, evaluate, calibrate
+configs/              settings (extraction.yaml, features.yaml); every E8 choice is a setting
+tests/                pytest (run: PYTHONPATH=src python -m pytest tests)
+tools/                helpers, e.g. lab_progress.py (live view of the lab queue)
+notebooks/            exploration, checks and result reports (notebooks/results/)
+data/, papers/        local only, never committed (results in data/results/<run>/)
 ```
 
 Tools: no slash commands or subagents yet (being redesigned; kit v1's are at git tag `kit-v1`). Hooks in `.claude/hooks/` block pushes to `main`, merges, force pushes and commits of data or secrets, and run ruff after Python edits.

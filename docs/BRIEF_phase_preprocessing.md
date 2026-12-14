@@ -1,6 +1,6 @@
 ---
 type: brief
-status: active
+status: done (phase finished 2026-12-13)
 tags: [brief, preprocessing, module-a]
 ---
 

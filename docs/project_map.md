@@ -44,7 +44,7 @@ A sugar mill should be able to open a map and see **which fields are sugarcane**
 
 | Part | What it is | Status | Read more |
 |---|---|---|---|
-| Study area and data | Iberia and Pointe Coupee parishes, 2018–2025, 8 crop classes | ✅ in use (Louisiana chosen 2026-10-27) | [dataset_catalogue.md](research/dataset_catalogue.md) |
+| Study area and data | Iberia and Pointe Coupee parishes, 2018–2025, 8 crop classes | ✅ decided (Louisiana 2026-10-27; parishes and years confirmed 2026-12-14) | [dataset_catalogue.md](research/dataset_catalogue.md) |
 | Pipeline | fields, satellite pixels and labels stored on the lab PC | ✅ done 2026-11-27 | [pipeline_handbook.html](learning/pipeline_handbook.html) |
 | Cleaning checks | label purity, cloud cover, field edges, odd images, crop sequences | ✅ done | [label_purity.md](research/label_purity.md), [cleaning_checks.md](research/cleaning_checks.md), [loader_checks.md](research/loader_checks.md) |
 | Spatial folds | 10 km blocks, 5 folds, so tests use unseen areas | ✅ done | [splits.md](research/splits.md) |

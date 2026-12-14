@@ -258,3 +258,15 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   1. Before each new step, Claude gives a short "what and why" in plain words and waits for the go-ahead. This is now in CLAUDE.md.
   2. A new one-page [project_map.md](project_map.md): how all the parts connect, a status per part, and why each experiment exists. It is refreshed at every session end (also in CLAUDE.md).
 - `tools/lab_progress.py`: a live terminal screen for the lab queue.
+- **Working kit updated** (user: "update our entire project working kit, everything"; a what-and-why was given first and approved):
+  - `CLAUDE.md`: Stage 1 data facts, current phase, machine roles (laptop never trains; lab PC SSH, rsync sync, detached queues, stop by PID), new folders in the repo map.
+  - `STATUS.md` rewritten: current state, branches and missing PRs, disk on both machines (lab 101 GB processed, 743 GB free; laptop 19 GB raw). The study area is now decided (Iberia and Pointe Coupee, 2018–2025).
+  - `hypothesis_register.md`: evidence from E1, E7 and the extraction added to 13 rows.
+    - Validated: H-14 (streaming extraction) and H-18 (pinned environment).
+    - Rejected for Stage 1: H-02 and H-10. Earth Engine replaced Planetary Computer for practical reasons; the commercial-use risk is noted.
+    - Provisional: H-01, H-10b, H-11, H-13.
+  - `design_questions.md`: 13 questions marked answered with links, 2 marked researching.
+  - Finished docs marked done: the preprocessing brief, the preprocessing timeline, literature round 3.
+  - `project_explained.md`: new Part 0b, "Where we are now".
+  - New `README.md` for GitHub. Licence claims checked: CSB and CDL from their metadata. Sentinel-2 and Earth Engine have **no licence note yet**, and the README says so.
+  - Memory: machine roles updated.

@@ -1,6 +1,6 @@
 ---
 type: timeline
-status: living
+status: done (phase finished 2026-12-13)
 tags: [timeline, preprocessing, module-a]
 ---
 
