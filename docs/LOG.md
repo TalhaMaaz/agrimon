@@ -254,3 +254,7 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - Changed labels are only a little harder (0.889 against 0.915), so the model reads the current season.
   - 2025 is best (0.937).
 - **E5, before calibration** (E1 predictions): LightGBM ECE 0.038 and Brier 0.145, overconfident (in the 0.9–1.0 bin, mean confidence 0.99, accuracy 0.97). Random Forest ECE 0.042 and Brier 0.159, underconfident (the 0.5–0.6 bin is right 65 % of the time). Isotonic calibration follows once the E5 rerun is done.
+- **New way of working** (user, 2026-12-14). The user felt they had lost track of what the project is doing and why. Two changes, both asked for by the user:
+  1. Before each new step, Claude gives a short "what and why" in plain words and waits for the go-ahead. This is now in CLAUDE.md.
+  2. A new one-page [project_map.md](project_map.md): how all the parts connect, a status per part, and why each experiment exists. It is refreshed at every session end (also in CLAUDE.md).
+- `tools/lab_progress.py`: a live terminal screen for the lab queue.

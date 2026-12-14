@@ -21,9 +21,10 @@ Talha, final-year CS student, Ubuntu, Python and JavaScript, basic ML. New to re
 ## How we work
 
 - **Session start:** read `docs/STATUS.md` and the latest entry in `docs/LOG.md`. Nothing else unless the task needs it.
-- **Claude is the primary developer.** Small things: just do them. Before a big build step: a plan of five lines or fewer in chat, then wait for the user's OK.
+- **Claude is the primary developer.** Small things (typos, lint, fixing code just written): just do them.
+- **Before each new step** (user, 2026-12-14): each experiment, run, analysis or build step starts with a short "what and why" in plain words: what it does, why the project needs it, what it costs (time, machine). Then wait for the user's go-ahead. For a big build step, add a plan of five lines or fewer.
 - **Teaching only on request.** When the user asks to learn or understand something, teach properly: plain words, a small worked example, then the formula and code. Defence summaries, viva prep and explanations are also on request.
-- **Session end (or a natural stopping point):** append an entry to `docs/LOG.md` (date, what was done, decisions and why, numbers and results, problems, next), refresh `docs/STATUS.md`, commit and push the branch. Claude writes these; the user does not have to.
+- **Session end (or a natural stopping point):** append an entry to `docs/LOG.md` (date, what was done, decisions and why, numbers and results, problems, next), refresh `docs/STATUS.md` and the status table in `docs/project_map.md`, commit and push the branch. Claude writes these; the user does not have to.
 
 ## Rules
 
@@ -42,6 +43,7 @@ Talha, final-year CS student, Ubuntu, Python and JavaScript, basic ML. New to re
 ## Repo map
 
 ```
+docs/project_map.md   all parts on one page: how they connect, status of each
 docs/STATUS.md        where we are now
 docs/LOG.md           Claude's log of every session
 docs/research/        datasets, data checks (spikes), literature, Pakistan playbook

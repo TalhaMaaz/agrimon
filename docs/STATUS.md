@@ -6,7 +6,7 @@ tags: [status]
 
 # STATUS
 
-Updated 2026-12-13 · laptop (Photon)
+Updated 2026-12-14 · laptop (Photon)
 
 - **Now:** E1 done ([research/e1_results.md](research/e1_results.md)) and E7 done ([research/e7_errors.md](research/e7_errors.md)). E5 'before' numbers are in the LOG. The E2–E8 queue runs on the lab PC (`~/agrimon/queue_e2e8.sh`, log `queue_e2e8.out`; started 2026-12-14 16:09 lab time, about a day). The laptop is not used for training (user, 2026-12-14).
 - **Done last:** literature round 3 on experiment design; full extraction on the lab PC (2026-11-27, 5.19 billion rows, 104.7 GB); pipeline handbook.
