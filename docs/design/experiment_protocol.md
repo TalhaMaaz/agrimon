@@ -76,8 +76,9 @@ Data-quality measures (real-slot count, clear share per month) are **not** model
 **Phenology features** for the rule baseline, computed from the slot NDVI:
 - the number of slots with NDVI above 0.6;
 - the slot of peak NDVI and the peak value;
-- the first slot of green-up;
-- the last slot before the drop.
+- the first slot of green-up (NDVI ≥ 0.5);
+- the last slot before the drop (NDVI ≥ 0.5);
+- the season length between them (0 if NDVI never reaches 0.5).
 
 ## 3. Splits
 
@@ -108,7 +109,7 @@ All models get the same rows and the same folds.
 | Model | Input | Settings |
 |---|---|---|
 | Majority class | none | always predicts the most frequent training class |
-| Phenology rule | 5 phenology features | a decision tree of depth at most 3: a readable rule, fitted on training data |
+| Phenology rule | 6 phenology features | a decision tree of depth at most 3: a readable rule, fitted on training data |
 | Logistic regression | 481 features, standardised on training data | L2 penalty, balanced class weights; regularisation strength tuned |
 | Random Forest | 481 features + 37 slot masks | 500 trees, √features per split, balanced class weights; leaf size and depth tuned (with 200 trees while tuning, to save time) |
 | LightGBM | 481 features | balanced class weights; leaves, learning rate and minimum leaf data tuned; early stopping on the inner fold |
