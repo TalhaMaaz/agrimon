@@ -14,9 +14,12 @@ Updated 2026-12-14 · laptop (Photon)
 - **Waiting on:** replies from SUPARCO and NUST (Pakistani field boundaries for Stage 2).
 - **Branch:** `build/training-data` (from `build/preprocessing`, which has no PR yet).
 
+## Decided recently
+
+- Study area and years for Stage 1: **Iberia and Pointe Coupee parishes, 2018–2025** (user, 2026-12-14; already used by all data and experiments).
+
 ## Open decisions (user)
 
-- Exact study area and years for Stage 1 (Iberia parish checked so far).
 - Code licence (MIT or Apache-2.0), needed before the first code milestone.
 - Confirm that the company's 8 lakh digitised acres include JDW's 4.5 lakh (speaker notes, slide 8).
 
