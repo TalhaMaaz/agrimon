@@ -22,11 +22,13 @@ pair (train on tune_train, score on val) and a final training set. No test row i
   parish        E3: train on one parish, test the other; tuning scores the training parish's fold-0 blocks.
 """
 import argparse
+import hashlib
 import json
 import logging
 import os
 import re
 import socket
+import subprocess
 import time
 from pathlib import Path
 
@@ -39,6 +41,33 @@ from agrimon.evaluate import CLASSES
 
 log = logging.getLogger("agrimon.train")
 N_CONFIGS = 20
+
+
+def code_version():
+    """Fingerprint of the code and settings a run used, for run.json.
+
+    code_sha256: SHA-256 (first 16 hex digits) over every src/agrimon/*.py and configs/*.yaml, by file name
+    and content. The lab PC gets code by rsync, not git, so this is the field that proves two machines ran
+    the same code. git_commit / git_dirty: only where the folder is a git checkout (the laptop); dirty means
+    src/ or configs/ had uncommitted changes, so the commit alone does not describe the code.
+    """
+    pkg = Path(__file__).resolve().parent
+    root = pkg.parents[1]
+    h = hashlib.sha256()
+    for f in sorted([*pkg.glob("*.py"), *(root / "configs").glob("*.yaml")], key=lambda f: f.name):
+        h.update(f.name.encode())
+        h.update(f.read_bytes())
+    out = {"code_sha256": h.hexdigest()[:16], "git_commit": None, "git_dirty": None}
+    try:
+        git = ["git", "-C", str(root)]
+        commit = subprocess.run([*git, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False)
+        if commit.returncode == 0:
+            dirty = subprocess.run([*git, "status", "--porcelain", "--", "src", "configs"],
+                                   capture_output=True, text=True, check=False)
+            out.update(git_commit=commit.stdout.strip(), git_dirty=bool(dirty.stdout.strip()))
+    except OSError:                                          # no git installed: the hash still identifies the code
+        pass
+    return out
 
 
 # ---------------------------------------------------------------- feature sets
@@ -361,6 +390,7 @@ def main(argv=None):
         (run / "run.json").write_text(json.dumps({"model": name, "features": kind, "table": a.table, "seed": a.seed,
                                                   "split": a.split, "purity_min": purity_min,
                                                   "folds_file": a.folds_file,
+                                                  **code_version(),
                                                   "host": socket.gethostname(), "cpus": os.cpu_count(),
                                                   "minutes": round((time.time() - t0) / 60, 1)}, indent=1))
         log.info("%s done in %.1f min", run.name, (time.time() - t0) / 60)

@@ -40,3 +40,9 @@ def test_blocks_inner_fold_rule(table):
     for k, tr in enumerate(TR.turns(table, "blocks")):
         assert set(table.fold[tr["test"]]) == {k}
         assert set(table.fold[tr["val"]]) == {(k + 1) % 5}
+
+
+def test_code_version_is_stable():
+    a, b = TR.code_version(), TR.code_version()
+    assert a == b
+    assert len(a["code_sha256"]) == 16 and int(a["code_sha256"], 16) >= 0
