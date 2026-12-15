@@ -184,7 +184,8 @@ def screen(p, age=0.0, spin="", warn=None):
         rows.append(f" {head} {B}{name:<10}{X}{desc:<38} " + "  ".join(marks))
 
     frac = done_min / total
-    elapsed = (now - started).total_seconds() / 60 if started else 0
+    end = datetime.strptime(steps[-1][0], "%Y-%m-%d %H:%M") if finished else now     # stop the clock at QUEUE_DONE
+    elapsed = (end - started).total_seconds() / 60 if started else 0
     left = elapsed / frac - elapsed if frac > 0.02 else total - done_min
     load, mem = p["MACHINE"][1].split()[:3], p["MACHINE"][2].split()
 
