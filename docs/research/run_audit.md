@@ -32,7 +32,10 @@ and split code that trains on test rows. Each was caught. The first version miss
 
 ## Observations
 
-- **27 runs, 0 failed checks** (E1: 9, E2: 9, E3: 3, E4: 1, E5: 2, E8: 3 so far).
+- **27 runs on the laptop, 0 failed checks** (E1: 9, E2: 9, E3: 3, E4: 1, E5: 2, E8: 3).
+- **After the queue finished (2026-12-15 14:22 lab time), the audit ran on the lab PC**, where the E8 tables
+  exist: 31 runs (the 5 E1 runs made there and all 26 queue runs), 0 failed checks. The lab PC's code
+  hash then equalled the laptop's (`22668fb2a407be25`). So every E1–E8 run has passed.
 - **The E1 scores recomputed from the saved predictions equal the E1 report**: for example LightGBM
   macro F1 0.768, Random Forest 0.752.
 - **Reruns are exact:** E5 Random Forest (lab PC) against E1 Random Forest (laptop): 89,680 of 89,680 predictions

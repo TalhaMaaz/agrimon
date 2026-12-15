@@ -270,3 +270,20 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
   - `project_explained.md`: new Part 0b, "Where we are now".
   - New `README.md` for GitHub. Licence claims checked: CSB and CDL from their metadata. Sentinel-2 and Earth Engine have **no licence note yet**, and the README says so.
   - Memory: machine roles updated.
+
+## 2026-12-15 · queue finished, run audit, live progress screen
+
+- **E2–E8 queue finished** on the lab PC (2026-12-15 14:22 lab time), no errors. Every run was copied to the laptop. Timings are in `queue_e2e8.out`; the longest run was E8 LightGBM with 5-day slots (155 min).
+- **Run audit** (user asked whether the lab training can be trusted; checks A and B approved). [run_audit.md](research/run_audit.md), `tools/audit_runs.py`:
+  - code on laptop and lab PC identical (checksums of 18 source files and 2 configs);
+  - every E1–E8 run passes: probabilities, each field-year predicted once, test sets exact, no test row or block in training, clean tuning rows, 20 settings per turn with the best kept;
+  - E5 reproduces E1 exactly (Random Forest laptop vs lab PC; LightGBM lab vs lab): 89,680 of 89,680 identical;
+  - the audit was tested on six planted faults first. Its first version missed two (numpy `False` vs Python `False`), and the fix then showed exact probability ties in Random Forest runs (2–20 rows per run), which are harmless;
+  - 3,370 scikit-learn `UserWarning`s, all in one refit step (purity 0.6, fold 4), about global settings this project never changes.
+  - Not covered: seed variance (one seed per model so far).
+- **Code version in run.json** (B): `code_sha256` over the code and configs, plus `git_commit` and `git_dirty` where available. Synced to the lab PC after the queue finished. 39 tests pass.
+- **Protocol fix:** the phenology rule uses 6 features (season length is the sixth), as in the code (`3abec93`). Found by the presentation session.
+- **Presentation session:** learning deck finished, 117 slides in 14 lessons (branch `docs/presentation`; its LOG entries will conflict with this branch's at the end of the file; keep both).
+- **Question from the user, answered:** do we assume one crop per field? Yes, one label per field-year; purity measures how often that breaks (inner pixels: 77 % of field-years ≥ 0.9 one class, 7 % below 0.7; 280 field-years have a CDL double-crop code as majority and are "other"). Offered to add it to the hypothesis register.
+- **Live progress screen:** `tools/lab_progress.py` now streams the training log over one open SSH connection, snapshots every 10 s and redraws every second. Uncommitted: `setting_progress` is left for the user to write.
+- **Next:** results notes (E4, E3, E5 with isotonic calibration, E2, E8), each after a what-and-why; optional 3-seed rerun.

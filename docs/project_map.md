@@ -8,7 +8,7 @@ tags: [map, status, overview]
 
 All of AgriMon on one page: what the parts are, how they connect, and where each part stands. Updated at the end of every session. For today's details, see [STATUS.md](STATUS.md); for the history, see [LOG.md](LOG.md).
 
-Updated 2026-12-14.
+Updated 2026-12-15.
 
 ## The goal in one line
 
@@ -51,11 +51,11 @@ A sugar mill should be able to open a map and see **which fields are sugarcane**
 | Experiment plan | the questions, tests and comparisons, fixed in advance | ✅ approved 2026-12-13 | [experiment_protocol.md](design/experiment_protocol.md) |
 | **E1** baselines | which simple model is best? | ✅ LightGBM: macro F1 0.768, cane F1 0.971 | [e1_results.md](research/e1_results.md), [training_handbook.html](learning/training_handbook.html) |
 | **E7** errors | where does it fail? | ✅ small fields and mixed labels | [e7_errors.md](research/e7_errors.md) |
-| **E4** random split | would a lazy test overstate the score? | ⏳ running (lab PC) | – |
-| **E3** parish swap | does it work in a new place? (Pakistan rehearsal) | ⏳ queued | – |
-| **E5** calibration | can its "90 % sure" be trusted? | ⏳ "before" done; "after" queued | [LOG.md](LOG.md) |
-| **E2** new years | does it work next season? | ⏳ queued | – |
-| **E8** sensitivity | do results survive other cleaning choices? | ⏳ queued | – |
+| **E4** random split | would a lazy test overstate the score? | ✅ trained, audited; note to write | [run_audit.md](research/run_audit.md) |
+| **E3** parish swap | does it work in a new place? (Pakistan rehearsal) | ✅ trained, audited; note to write | [run_audit.md](research/run_audit.md) |
+| **E5** calibration | can its "90 % sure" be trusted? | ✅ rerun trained, audited; isotonic step to run | [LOG.md](LOG.md) |
+| **E2** new years | does it work next season? | ✅ trained, audited; note to write | [run_audit.md](research/run_audit.md) |
+| **E8** sensitivity | do results survive other cleaning choices? | ✅ trained, audited; note to write | [run_audit.md](research/run_audit.md) |
 | **E6** NASS check | does predicted cane area match official statistics? | ⛔ needs the user's NASS Quick Stats key | – |
 | Deep models | can a neural network beat LightGBM? | 🔜 next semester, lab GPU | – |
 | Web map (Module A) | predictions on a map, replaying old fields | 🔜 after E2–E8 | [product_spec.md](design/product_spec.md) |

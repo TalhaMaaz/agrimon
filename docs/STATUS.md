@@ -6,11 +6,12 @@ tags: [status]
 
 # STATUS
 
-Updated 2026-12-14 · laptop (Photon). Everything on one page: [project_map.md](project_map.md).
+Updated 2026-12-15 · laptop (Photon). Everything on one page: [project_map.md](project_map.md).
 
 - **Now:** Module A experiments.
   - **Done:** E1 ([research/e1_results.md](research/e1_results.md)): LightGBM is best, macro F1 0.768, cane F1 0.971. E7 ([research/e7_errors.md](research/e7_errors.md)): mixed labels and small fields fail most. E5 "before calibration" numbers are in the LOG.
-  - **Running** on the lab PC: the E2–E8 queue (`~/agrimon/queue_e2e8.sh`, log `queue_e2e8.out`; started 2026-12-14 16:09 lab time, about a day). Watch it from the laptop with `python tools/lab_progress.py`.
+  - **E2–E8 trained** on the lab PC (queue finished 2026-12-15 14:22 lab time, no errors; runs copied to the laptop's `data/results/`).
+  - **Audit** ([research/run_audit.md](research/run_audit.md)): every E1–E8 run passes (test sets, no leaks, tuning, probabilities); E5 reproduces E1 exactly, across machines. Only one seed so far.
   - The laptop does not train (user, 2026-12-14).
 - **Done last:**
   - split modes for E2–E4, calibration code, and the E7 report (`1d69a86`);
@@ -18,10 +19,11 @@ Updated 2026-12-14 · laptop (Photon). Everything on one page: [project_map.md](
   - project map;
   - new working rule: a plain "what and why" before each step;
   - working kit updated (CLAUDE.md, hypothesis register, design questions, README).
-- **Next:** as queue steps finish:
-  - copy the `e2_*`, `e3_*`, `e4_*`, `e5_*` and `e8_*` runs to the laptop;
-  - write one results note per experiment (E4, E3, E5 with isotonic calibration, E2, E8);
-  - then open draft PRs. Each step starts with a "what and why" for the user.
+- **Next** (each step starts with a "what and why" for the user):
+  - one results note per experiment (E4, E3, E5 with isotonic calibration, E2, E8);
+  - optional 3-seed E1 rerun of RF and LightGBM on the lab PC (about 3 h) for seed variance;
+  - add the one-crop-per-field-year assumption to the hypothesis register (offered, not yet approved);
+  - then open draft PRs.
 - **Waiting on:**
   - the user: a NASS Quick Stats key for E6;
   - SUPARCO and NUST: Pakistani field boundaries for Stage 2.
