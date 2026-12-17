@@ -6,7 +6,7 @@ tags: [status]
 
 # STATUS
 
-Updated 2026-12-15 · laptop (Photon). Everything on one page: [project_map.md](project_map.md).
+Updated 2026-12-17 · laptop (Photon). Everything on one page: [project_map.md](project_map.md).
 
 - **Now:** Module A experiments.
   - **Done:** E1 ([research/e1_results.md](research/e1_results.md)): LightGBM is best, macro F1 0.768, cane F1 0.971. E7 ([research/e7_errors.md](research/e7_errors.md)): mixed labels and small fields fail most. E5 "before calibration" numbers are in the LOG.
@@ -14,6 +14,7 @@ Updated 2026-12-15 · laptop (Photon). Everything on one page: [project_map.md](
   - **Audit** ([research/run_audit.md](research/run_audit.md)): every E1–E8 run passes (test sets, no leaks, tuning, probabilities); E5 reproduces E1 exactly, across machines. Only one seed so far.
   - The laptop does not train (user, 2026-12-14).
 - **Done last:**
+  - `notebooks/training/baseline_training.ipynb` and `tools/show_runs.py`: all 35 runs with code, logs, scores and runtimes, for showing the work (no retraining);
   - split modes for E2–E4, calibration code, and the E7 report (`1d69a86`);
   - training handbook (`docs/learning/training_handbook.html`);
   - project map;
@@ -21,7 +22,7 @@ Updated 2026-12-15 · laptop (Photon). Everything on one page: [project_map.md](
   - working kit updated (CLAUDE.md, hypothesis register, design questions, README).
 - **Next** (each step starts with a "what and why" for the user):
   - one results note per experiment (E4, E3, E5 with isotonic calibration, E2, E8);
-  - optional 3-seed E1 rerun of RF and LightGBM on the lab PC (about 3 h) for seed variance;
+  - feature importance for E1 (in the protocol, not run yet; lab PC);
   - add the one-crop-per-field-year assumption to the hypothesis register (offered, not yet approved);
   - then open draft PRs.
 - **Waiting on:**

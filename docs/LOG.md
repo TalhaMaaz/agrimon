@@ -287,3 +287,12 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **Question from the user, answered:** do we assume one crop per field? Yes, one label per field-year; purity measures how often that breaks (inner pixels: 77 % of field-years ≥ 0.9 one class, 7 % below 0.7; 280 field-years have a CDL double-crop code as majority and are "other"). Offered to add it to the hypothesis register.
 - **Live progress screen:** `tools/lab_progress.py` now streams the training log over one open SSH connection, snapshots every 10 s and redraws every second. Uncommitted: `setting_progress` is left for the user to write.
 - **Next:** results notes (E4, E3, E5 with isotonic calibration, E2, E8), each after a what-and-why; optional 3-seed rerun.
+
+## 2026-12-17 · training screen and baseline notebook for the supervisor
+
+- **Request (user):** show the supervisor all the training done so far, without retraining.
+- `tools/show_runs.py`: a progress screen that plays back all 35 recorded runs in about a minute (labelled as a playback on screen), then prints a table of every run: what differs, machine, runtime, macro F1, cane F1. `--table` skips the playback. Total: 35 runs, 3,233 model fits, 31 h 55 min of training.
+- `notebooks/training/baseline_training.ipynb`: training data, folds, training code, the original log and scores of every run, and the E1–E5 and E8 charts. It loads saved records and trains nothing. Rebuild with `notebooks/training/build_notebook.py`; helpers in `records.py`.
+- **First-pass results now visible there** (notes still to write): E2, E3, E4, E8 against E1 on shared field-years, and E5 after isotonic calibration (ECE: Random Forest 0.042 → 0.014, LightGBM 0.038 → 0.012).
+- **Correction:** feature importance is part of E1 in the protocol and has not been run, so E1 is not fully finished.
+- **Decision (user):** no 3-seed rerun.
