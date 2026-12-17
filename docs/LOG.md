@@ -296,3 +296,8 @@ Claude's running log of the project, newest entry at the bottom. Each entry: wha
 - **First-pass results now visible there** (notes still to write): E2, E3, E4, E8 against E1 on shared field-years, and E5 after isotonic calibration (ECE: Random Forest 0.042 → 0.014, LightGBM 0.038 → 0.012).
 - **Correction:** feature importance is part of E1 in the protocol and has not been run, so E1 is not fully finished.
 - **Decision (user):** no 3-seed rerun.
+- **Showcase notebooks (user request, for the supervisor):** `notebooks/showcase/`, run on the lab PC against the full stored data, outputs saved inside; they only read stored data:
+  - `1_pipeline.ipynb`: each pipeline step with its code, real output, the original run log, and one field rebuilt from its pixels;
+  - `2_stored_data.ipynb`: folders, sizes, every table's head and description, one row read back, EDA;
+  - `3_preprocessing.ipynb`: the seven preparation steps on example field 2663, then the full training table. Preparing the field live gives exactly the stored row (481 values, largest difference 0).
+  - Text sources `src_*.txt`; rebuild on the lab PC with `python notebooks/showcase/build.py`.

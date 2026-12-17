@@ -1,0 +1,157 @@
+%% md
+# AgriMon 1: the data pipeline
+
+How raw field outlines and satellite images become a clean, searchable dataset.
+
+```
+USDA field outlines ──► 1 clean fields ──► 2 labels ──► 3 tiles ──► 4 pixel index ─┐
+                                                                                   ├─► 6 fetch & store ──► 7 result
+Sentinel-2 images ─────────────────────────────────────► 5 image list ─────────────┘
+```
+
+The full pipeline ran on the lab PC on 27 November 2026. This notebook shows each step's code and the **real data it
+produced**. It reads the stored results and does not download anything again.
+%% code
+from common import *
+from agrimon import extract, fields, passes, pixel_index, tiles
+
+print("Parishes:", cfg["parishes"])
+print("Years:   ", cfg["years"])
+print("Bands:   ", cfg["bands"])
+print("Grid:    ", cfg["crs"], "(metres)")
+%% md
+## Step 1: the raw fields, cleaned
+
+The USDA publishes field outlines for the whole state (CSB), with one crop code per year. We keep our two parishes, give
+every field a stable number, repair broken outlines and move them onto the satellite's map grid.
+%% code
+raw = gpd.read_parquet(cfg["csb_path"])
+study = raw[raw.CNTY.isin(cfg["parishes"])]
+print(f"Louisiana: {len(raw):,} fields, {raw.shape[1]} columns, map system: {raw.crs.name}")
+print(f"Our two parishes: {len(study):,} fields")
+print(f"Outlines that cross themselves and need repair: {(~study.is_valid).sum()}")
+study[["CSBID", "CNTY", "CSBACRES"] + [f"CDL{y}" for y in cfg["years"]]].head()
+%% code
+show_code(fields.load_outlines)
+%% md
+**Output:** `field_outlines`, one row per field.
+%% code
+outlines = gpd.read_parquet(OUT / "field_outlines.parquet")
+print(f"{len(outlines):,} fields · all outlines valid: {outlines.is_valid.all()} · map system: {outlines.crs.name}")
+outlines.head()
+%% md
+## Step 2: one label per field and year
+
+Eight crop-code columns become eight rows, and the codes become 8 crop classes.
+%% code
+show_code(fields.label_table, fields.code_to_class)
+print("Code to class:", cfg["classes"], "- every other code is 'other'")
+%% code
+labels = pd.read_parquet(OUT / "fields.parquet")
+print(f"{outlines.shape[0]:,} fields x {labels.year.nunique()} years = {len(labels):,} rows")
+labels[labels.field_id == 1][["field_id", "year", "parish", "area_acres", "crop_code", "crop_class", "pixel_count"]]
+%% md
+## Step 3: which satellite tile each field belongs to
+
+Sentinel-2 images come in square tiles of about 110 km that overlap. Each field is read from one tile only, so it is
+never counted twice.
+%% code
+show_code(tiles.assign)
+%% code
+used = outlines.tile_group.value_counts()
+fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+colors = dict(zip(used.index, [GREEN, "#c77700", "#3366aa"]))
+for ax, parish in zip(axes, cfg["parishes"]):
+    g = outlines[outlines.parish == parish]
+    for tile, part in g.groupby("tile_group"):
+        part.plot(ax=ax, color=colors[tile], label=tile)
+    ax.set_title(f"{parish}: {len(g):,} fields (" + ", ".join(f"{t}: {n:,}" for t, n in g.tile_group.value_counts().items()) + ")", fontsize=10)
+    ax.set_axis_off()
+plt.suptitle("Every field, coloured by its satellite tile")
+plt.tight_layout(); plt.show()
+%% md
+## Step 4: the pixel index
+
+For each field we list every 10 m satellite pixel whose centre is inside the outline, and how far it is from the field's
+edge. This is worked out once and reused for every image.
+%% code
+show_code(pixel_index.build)
+%% code
+pix = pd.read_parquet(OUT / "pixel_index.parquet")
+print(f"{len(pix):,} pixels inside {pix.field_id.nunique():,} fields")
+pix.head()
+%% code
+ex = example_field()
+FIELD, TILE, YEAR = int(ex.field_id), ex.tile_group, int(ex.year)
+p = pix[pix.field_id == FIELD]
+box = pd.read_parquet(OUT / "tiles.parquet").set_index("tile_group").loc[TILE]
+fig, ax = plt.subplots(figsize=(8, 4))
+sc = ax.scatter(box.x0 + p.col * 10 + 5, box.y1 - p.row * 10 - 5, c=p.metres_from_edge, cmap="Greens", s=16, edgecolor=GREY, lw=0.3)
+outlines[outlines.field_id == FIELD].boundary.plot(ax=ax, color=INK)
+plt.colorbar(sc, label="metres from the edge", shrink=0.7)
+ax.set_title(f"Example field {FIELD}: {ex.area_acres:.0f} acres of {ex.crop_class}, {len(p)} pixels")
+ax.set_axis_off(); plt.show()
+%% md
+## Step 5: the list of images
+
+Every Sentinel-2 image of the tiles is listed. If the space agency processed an image twice, only the newest version is kept.
+%% code
+show_code(passes.dedupe)
+%% code
+images = loader.read_parts(OUT / "passes")
+print(f"{len(images):,} images")
+display(images.groupby(["tile_group", "year"]).size().unstack())
+images[["pass_id", "tile_group", "date", "processing_version", "platform"]].head()
+%% md
+## Step 6: fetch only what we need, and store it
+
+For each image, only the windows that contain our fields are read, and only pixels inside fields are kept. Each image becomes
+one file. If the run stops, it continues where it left off.
+%% code
+show_code(extract.chunk_plan, extract.extract_pass)
+%% md
+The original log of the full run:
+%% code
+log = [x for x in (OUT / "extract.log").read_text().splitlines() if "INFO" in x]
+start = max(i for i, x in enumerate(log) if "tile 15RWP 2018" in x)
+full = log[start - 1:]
+print("\n".join(full[:8]), "\n...")
+print("\n".join(x for x in full if " INFO tile " in x), "\n...")
+print("\n".join(full[-3:]))
+%% code
+runs = pd.read_csv(OUT / "runs.csv", parse_dates=["when"])
+print(f"{len(runs):,} images processed · {runs.rows.sum():,} pixel rows written · {runs.file_mb.sum() / 1000:.1f} GB")
+print(f"Failures file exists: {(OUT / 'failures.csv').exists()}")
+runs.groupby(["tile_group", "year"]).agg(images=("pass_id", "size"), rows=("rows", "sum"), seconds_per_image=("seconds", "mean"), GB=("file_mb", lambda s: s.sum() / 1000))
+%% md
+## Step 7: the result, checked by eye
+
+The example field rebuilt from its stored pixels. If any step had been wrong, such as the grid, the pixel index or the fetching,
+these pictures would be scrambled. The cloud flag is not perfect, so a slightly hazy day can still count as clear.
+%% code
+d = field_pixels(FIELD, TILE, YEAR)
+print(f"Field {FIELD} in {YEAR}: {len(d):,} stored rows = {d.pixel_id.nunique()} pixels x {d.pass_id.nunique()} images")
+d["clear"] = d.cloud_class.isin(cfg["clear_classes"])
+share = d.groupby("pass_id").agg(date=("date", "first"), clear=("clear", "mean"), red=("B04", "mean")).reset_index()
+good = share[share.clear == 1].sort_values("date").reset_index(drop=True)
+pick = good.iloc[np.linspace(0, len(good) - 1, 6).astype(int)]
+fig, axes = plt.subplots(1, 6, figsize=(13, 3))
+for ax, r in zip(axes, pick.itertuples()):
+    ax.imshow(rgb(d[d.pass_id == r.pass_id])); ax.set_title(f"{r.date:%d %b %Y}", fontsize=10); ax.axis("off")
+plt.suptitle(f"Field {FIELD} through {YEAR}, in true colour"); plt.tight_layout(); plt.show()
+%% code
+c = d[d.clear & (d.metres_from_edge >= 20)].groupby("date")[["B04", "B08"]].median()
+ndvi = (c.B08 - c.B04) / (c.B08 + c.B04)
+fig, ax = plt.subplots(figsize=(9, 3.4))
+ax.plot(ndvi.index, ndvi, marker="o", ms=4, color=GREEN)
+ax.set(title=f"Greenness (NDVI) of field {FIELD}: its {ex.crop_class} season in {YEAR}", ylabel="NDVI", ylim=(0, 1))
+plt.tight_layout(); plt.show()
+%% md
+## Checks made on the pipeline
+
+- **Same answer as a separate test script:** for one tile and year, all 159,579 rows matched exactly.
+- **Same answer from a second image provider:** on the 81 dates where both had the same version of the image, 99.2 % of rows
+  were identical. The rest were very dark pixels that one provider sets to 0.
+- **Automatic tests** cover the main pipeline functions.
+
+**Next:** [2_stored_data.ipynb](2_stored_data.ipynb) looks inside the stored dataset.

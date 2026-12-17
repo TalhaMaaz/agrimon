@@ -50,7 +50,7 @@ code("""
 import inspect
 
 import pandas as pd
-from IPython.display import Code, display
+from IPython.display import Code
 
 import records as R
 from agrimon import train as T

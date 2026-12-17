@@ -1,0 +1,177 @@
+%% md
+# AgriMon 2: inside the stored data
+
+What the dataset on the lab PC looks like: where it is, its tables, what each column means, and a first look at the numbers (EDA).
+This notebook was run **on the lab PC**, on the full dataset.
+%% code
+import shutil
+import subprocess
+
+from common import *
+
+print("Computer:", subprocess.run(["hostname"], capture_output=True, text=True).stdout.strip())
+print("Folder:  ", OUT.relative_to(OUT.parents[3]))
+disk = shutil.disk_usage(OUT)
+print(f"Disk:     {disk.total / 1e9:,.0f} GB, {disk.free / 1e9:,.0f} GB free")
+print()
+print(subprocess.run("du -sh -- */ *.parquet | sort -rh", shell=True, cwd=OUT, capture_output=True, text=True).stdout)
+%% md
+## 1. How it is organised
+
+Seven linked tables. The satellite values are in one very large table, `pixel_store`; the small tables say what each pixel,
+image and field is.
+
+```
+field_outlines ──┬── fields         (field_id)            the crop label per year
+                 └── pixel_index    (field_id)            which pixels are in the field
+                          └── pixel_store  (pixel_id, pass_id)   the satellite values
+passes ───────────────────────┘    (pass_id)              the image and its date
+   └── pass_fields                 (pass_id, field_id)    how cloudy the field was
+tiles                              (tile_group)           the satellite tile
+```
+%% code
+tables = pd.DataFrame([size_row(*x) for x in [
+    ("field_outlines", "one field"), ("fields", "one field in one year"), ("tiles", "one satellite tile"),
+    ("pixel_index", "one 10 m pixel in a field"), ("passes", "one satellite image"),
+    ("pass_fields", "one field on one image"), ("pixel_store", "one pixel on one image")]])
+tables.style.hide(axis="index").format({"rows": "{:,}", "size (GB)": "{:.3f}"})
+%% md
+The large table is split into folders by tile and year, with one file per image. A question about one year then only opens
+that year's files.
+%% code
+folder = OUT / "pixel_store"
+for tile in sorted(folder.iterdir()):
+    print(f"{folder.name}/{tile.name}/")
+    for y in sorted(tile.iterdir()):
+        fs = list(y.glob("*.parquet"))
+        print(f"    {y.name}/   {len(fs):>3} files   {sum(f.stat().st_size for f in fs) / 1e9:5.1f} GB")
+print("\nOne file:", sorted((folder / "tile_group=15RXP/year=2024").glob("*.parquet"))[0].name)
+%% md
+## 2. Table by table
+
+### `field_outlines`: one row per field
+%% code
+outlines = gpd.read_parquet(OUT / "field_outlines.parquet")
+display(outlines.head())
+outlines[["area_acres"]].describe().T
+%% md
+### `fields`: the crop label of each field in each year
+
+| Column | Meaning |
+|---|---|
+| `crop_code`, `crop_class` | the USDA crop code and our 8-class name |
+| `pixel_count` | 10 m pixels in the field |
+| `pixels_20m_inside` | of those, pixels at least 20 m from the edge |
+%% code
+labels = pd.read_parquet(OUT / "fields.parquet")
+display(labels.head())
+labels[["area_acres", "pixel_count", "pixels_20m_inside"]].describe().T
+%% md
+### `pixel_index`: where each pixel is
+%% code
+pix = pd.read_parquet(OUT / "pixel_index.parquet")
+display(pix.head())
+pix[["metres_from_edge"]].describe().T
+%% md
+### `passes`: the satellite images
+%% code
+images = loader.read_parts(OUT / "passes")
+images["date"] = pd.to_datetime(images.date)
+display(images[["pass_id", "tile_group", "date", "year", "processing_version", "platform"]].head())
+images.groupby("platform").agg(images=("pass_id", "size"), first=("date", "min"), last=("date", "max"))
+%% md
+### `pass_fields`: how clear each field was on each image
+%% code
+clear = loader.read_parts(OUT / "pass_fields").merge(images[["pass_id", "date"]], on="pass_id")
+display(clear.drop(columns="date").head())
+clear[["pixel_count", "clear_pixel_count", "clear_share"]].describe().T
+%% md
+### `pixel_store`: the satellite values
+
+One clear image as an example. Values are reflectance x 10,000: the share of sunlight the ground sends back in each colour.
+`cloud_class` is the satellite's own flag: 4 = plants, 5 = bare soil, 8 and 9 = cloud, 3 = cloud shadow.
+%% code
+ex = example_field()
+day = clear[(clear.field_id == ex.field_id) & (clear.clear_share == 1) & (clear.date.dt.year == 2024)].sort_values("date")
+best = day.iloc[(day.date - pd.Timestamp("2024-07-15")).abs().argmin()]
+one = pd.read_parquet(OUT / f"pixel_store/tile_group={ex.tile_group}/year=2024/{best.pass_id}.parquet")
+print(f"{best.pass_id}: {len(one):,} rows")
+display(one.head())
+one.drop(columns=["pass_id", "pixel_id", "cloud_class"]).describe().T
+%% md
+### Reading one row back
+
+Following the keys turns a row of numbers into a sentence.
+%% code
+place = pix[pix.field_id == ex.field_id].sort_values("metres_from_edge").iloc[-1]
+row = one[one.pixel_id == place.pixel_id].iloc[0]
+print(f"pixel_store row:  pixel {row.pixel_id}, red {row.B04}, near-infrared {row.B08}, cloud class {row.cloud_class}")
+print(f"pixel_index says: field {place.field_id}, {place.metres_from_edge} m from its edge")
+print(f"passes says:      image taken on {best.date:%d %B %Y}")
+print(f"fields says:      {ex.crop_class} in 2024, {ex.area_acres:.0f} acres, {ex.parish} parish")
+print(f"\nSo: on {best.date:%d %B %Y}, this spot in a {ex.crop_class} field had a greenness (NDVI) of {(row.B08 - row.B04) / (row.B08 + row.B04):.2f}.")
+%% md
+## 3. A first look at the numbers (EDA)
+
+### Which crops are there?
+
+Most field-years are sugarcane, so a model that always says "sugarcane" would look good. That is why we also score every crop equally.
+%% code
+n = labels.crop_class.astype(str).value_counts()
+barh(n, f"Field-years per crop (total {len(labels):,})", "field-years")
+(labels.assign(crop=labels.crop_class.astype(str)).pivot_table(index="crop", columns="year", values="field_id", aggfunc="count").reindex(CLASSES))
+%% md
+### The two parishes are different
+
+This makes training on one and testing on the other a hard test.
+%% code
+s = pd.crosstab(labels.crop_class.astype(str), labels.parish, normalize="columns").reindex(CLASSES)
+fig, ax = plt.subplots(figsize=(8, 3.8))
+y = np.arange(len(s))
+for i, (parish, color) in enumerate(zip(s.columns, [INK, GREEN])):
+    ax.barh(y + (i - 0.5) * 0.38, s[parish] * 100, height=0.36, color=color, label=parish)
+ax.set(yticks=y, yticklabels=s.index, xlabel="% of the parish's field-years", title="Crop mix per parish"); ax.invert_yaxis(); ax.legend(frameon=False)
+plt.tight_layout(); plt.show()
+%% md
+### How big are the fields?
+%% code
+a = outlines.area_acres
+fig, ax = plt.subplots(figsize=(8, 3.2))
+ax.hist(a.clip(upper=100), bins=50, color=GREEN)
+ax.axvline(a.median(), color=INK, ls="--"); ax.text(a.median() + 1, ax.get_ylim()[1] * 0.9, f"median {a.median():.1f} acres")
+ax.set(title="Field sizes", xlabel="acres (100 and over in the last bar)", ylabel="fields"); plt.tight_layout(); plt.show()
+%% md
+### Do fields change crop?
+%% code
+w = labels.assign(c=labels.crop_class.astype(str)).pivot(index="field_id", columns="year", values="c")
+print(f"Fields with the same crop in all 8 years: {(w.nunique(axis=1) == 1).mean():.1%}")
+pairs = pd.concat([pd.DataFrame({"this year": w[y].values, "next year": w[y + 1].values}) for y in cfg["years"][:-1]])
+pd.crosstab(pairs["this year"], pairs["next year"], normalize="index").reindex(index=CLASSES, columns=CLASSES).style.format("{:.0%}").background_gradient(cmap="Greens", axis=None)
+%% md
+### How cloudy is it?
+
+Clouds are the main problem with satellite images here.
+%% code
+m = clear.groupby(clear.date.dt.month).clear_share.mean() * 100
+fig, ax = plt.subplots(figsize=(8, 3.2))
+ax.bar(m.index, m, color=GREEN, width=0.7)
+for x, v in m.items():
+    ax.text(x, v + 1, f"{v:.0f}", ha="center", fontsize=9)
+ax.set(xticks=range(1, 13), xticklabels="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), ylabel="% clear", title="Average clear share of a field on an image, by month (2018-2025)")
+plt.tight_layout(); plt.show()
+%% md
+### Each crop has its own growth curve
+
+The average greenness through the year. These different shapes are what lets a model tell the crops apart.
+%% code
+t = pd.read_parquet(OUT / f"features/{TABLE}.parquet", columns=["crop_class", "train_ok"] + [f"NDVI_s{i:02d}" for i in range(1, 38)])
+curve = t[t.train_ok].groupby(t.crop_class.astype(str)).mean(numeric_only=True).filter(like="NDVI")
+days = np.arange(37) * 10 + 5
+fig, axes = plt.subplots(2, 4, figsize=(12, 5), sharex=True, sharey=True)
+for ax, crop in zip(axes.flat, CLASSES):
+    ax.plot(days, curve.T, color=GREY, lw=0.8); ax.plot(days, curve.loc[crop], color=GREEN, lw=2.5)
+    ax.set(title=crop, xticks=[15, 105, 196, 288], xticklabels=["Jan", "Apr", "Jul", "Oct"])
+axes[0, 0].set_ylabel("NDVI"); axes[1, 0].set_ylabel("NDVI")
+plt.suptitle("Average greenness per crop (green), the other crops in grey"); plt.tight_layout(); plt.show()
+%% md
+**Next:** [3_preprocessing.ipynb](3_preprocessing.ipynb) turns this data into the table the models train on.

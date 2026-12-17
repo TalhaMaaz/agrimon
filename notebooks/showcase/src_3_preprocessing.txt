@@ -1,0 +1,183 @@
+%% md
+# AgriMon 3: preparing the data for the baseline models
+
+The store has about 5.2 billion pixel rows. A model needs one row per field and year. This notebook shows every cleaning and
+preparation step with its code, what it removed, and the result.
+
+| Step | Problem | What we do |
+|---|---|---|
+| 1 | some labels are unreliable | train only on fields where the crop map agrees with the label |
+| 2 | edge pixels mix two surfaces | keep pixels at least 20 m inside the field |
+| 3 | clouds hide the ground | keep clear pixels, skip dates when under half the field is clear |
+| 4 | a field has many pixels | take the median per field and date |
+| 5 | raw colours are hard to compare | add 3 indices |
+| 6 | every field has different dates | put them on 37 fixed ten-day steps and fill the gaps |
+| 7 | neighbouring fields look alike | split by 10 km blocks, not at random |
+
+The full tables were made on the lab PC in December 2026. Here the steps are **run again live on one example field** and compared with the
+stored result.
+%% code
+import json
+
+from common import *
+from agrimon import purity, splits
+
+settings = ["purity_min", "edge_m", "edge_fallback_m", "clear_classes", "min_clear_share", "slot_days", "gaps", "window"]
+pd.Series({k: str(cfg[k]) for k in settings}, name="setting").to_frame()
+%% md
+## Step 1: can the label be trusted?
+
+*Purity* is the share of the field's inner pixels where the crop map agrees with the field's label. Low purity means a mixed field or a
+doubtful label. Fields under 0.7 are **not used for training**, but **stay in the test**, so the scores are not flattered.
+%% code
+show_code(purity.purity_table)
+%% code
+pur = pd.read_parquet(OUT / "field_purity.parquet")
+pur["purity"] = pur.purity_class_inner.fillna(pur.purity_class)
+low = pur.purity < cfg["purity_min"]
+fig, ax = plt.subplots(figsize=(8, 3.2))
+ax.hist([pur.purity[low], pur.purity[~low]], bins=np.linspace(0, 1, 41), stacked=True, color=[GREY, GREEN],
+        label=[f"not used for training: {low.sum():,}", f"used: {(~low).sum():,}"])
+ax.set(title="Label purity of all field-years", xlabel="purity", ylabel="field-years"); ax.legend(frameon=False, loc="upper left")
+plt.tight_layout(); plt.show()
+pur[["field_id", "year", "n_pixels", "n_inner", "purity_class", "purity_class_inner", "purity"]].head()
+%% md
+## Step 2: remove edge pixels
+%% code
+show_code(loader.edge_limit, loader.selected_pixels)
+%% code
+pix = pd.read_parquet(OUT / "pixel_index.parquet")
+sel = loader.selected_pixels(pix, cfg["edge_m"], cfg["edge_fallback_m"])
+print(f"pixels before: {len(pix):>10,}\npixels after:  {len(sel):>10,}  ({len(sel) / len(pix):.0%} kept)")
+print(f"fields that still have pixels: {sel.field_id.nunique():,} of {pix.field_id.nunique():,}")
+%% code
+ex = example_field()
+FIELD, TILE, YEAR = int(ex.field_id), ex.tile_group, int(ex.year)
+p = pix[pix.field_id == FIELD]
+inside = p.pixel_id.isin(sel.pixel_id)
+fig, ax = plt.subplots(figsize=(5.5, 4.5))
+ax.scatter(p.col[~inside], -p.row[~inside], color=GREY, s=14, label=f"removed (edge): {(~inside).sum()}")
+ax.scatter(p.col[inside], -p.row[inside], color=GREEN, s=14, label=f"kept: {inside.sum()}")
+ax.set_aspect("equal"); ax.set_axis_off(); ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 0), ncol=2)
+ax.set_title(f"Example field {FIELD} ({ex.crop_class}, {YEAR})"); plt.show()
+%% md
+## Step 3: remove clouds
+%% code
+d = field_pixels(FIELD, TILE, YEAR)
+names = {1: "defective", 2: "dark area", 3: "cloud shadow", 4: "plants", 5: "bare soil", 6: "water", 7: "unclassified", 8: "cloud (medium)", 9: "cloud (high)", 10: "thin cloud", 11: "snow"}
+c = d.cloud_class.value_counts().sort_index().rename("pixel rows").to_frame()
+c.insert(0, "meaning", c.index.map(names)); c["kept"] = np.where(c.index.isin(cfg["clear_classes"]), "yes", "no")
+print(f"Field {FIELD} in {YEAR}: {len(d):,} pixel rows on {d.pass_id.nunique()} images")
+c
+%% code
+bands = loader.BANDS
+steps = {"all stored rows": d}
+steps["inside the edge limit"] = d[d.pixel_id.isin(sel.pixel_id)]
+steps["clear pixels only"] = (x := steps["inside the edge limit"])[x.cloud_class.isin(cfg["clear_classes"])]
+steps["possible values only"] = (x := steps["clear pixels only"])[((x[bands] > 0) & (x[bands] <= cfg["reflectance_max"])).all(axis=1)]
+versions = loader.read_parts(OUT / "passes").set_index("pass_id").processing_version.astype(str)
+steps["no faulty test images"] = (x := steps["possible values only"])[~x.pass_id.map(versions).isin(cfg["drop_processing"])]
+clear_share = pd.concat(pd.read_parquet(f, filters=[("field_id", "==", FIELD)]) for f in (OUT / f"pass_fields/tile_group={TILE}/year={YEAR}").glob("*.parquet")).set_index("pass_id").clear_share
+steps["dates at least half clear"] = (x := steps["no faulty test images"])[x.pass_id.map(clear_share) >= cfg["min_clear_share"]]
+pd.DataFrame({"rows left": {k: len(v) for k, v in steps.items()}, "images left": {k: v.pass_id.nunique() for k, v in steps.items()}}).style.format("{:,}")
+%% code
+share = clear_share.rename("clear").to_frame().join(d.groupby("pass_id").date.first()).dropna().sort_values("date")
+some = share.iloc[[share.clear.argmin(), (share.clear - 0.5).abs().argmin(), share.clear.argmax()]]
+fig, axes = plt.subplots(1, 3, figsize=(9, 3.2))
+for ax, r in zip(axes, some.itertuples()):
+    ax.imshow(rgb(d[d.pass_id == r.Index])); ax.axis("off")
+    ax.set_title(f"{r.date:%d %b}: {r.clear:.0%} clear\n{'kept' if r.clear >= cfg['min_clear_share'] else 'skipped'}", fontsize=10)
+plt.suptitle("The same field on a cloudy, a partly cloudy and a clear day (grey: outside the field)"); plt.tight_layout(); plt.show()
+%% md
+## Step 4: many pixels become one row per date
+
+The median is used because a few odd pixels do not move it. On the full data this is one database query per batch of images:
+%% code
+show_code(loader.dates_sql)
+%% code
+clean = steps["dates at least half clear"]
+dates = clean.groupby(["pass_id", "field_id"])[bands].median().astype("float32").reset_index().merge(d[["pass_id", "date"]].drop_duplicates(), on="pass_id").sort_values("date", ignore_index=True)
+print(f"{len(clean):,} pixel rows  ->  {len(dates)} rows, one per date")
+dates[["field_id", "date"] + bands].head()
+%% md
+## Step 5: add three indices
+
+- **NDVI**: how green and dense the plants are
+- **NDWI**: open water, useful for flooded rice and fish ponds
+- **NDRE**: leaf chlorophyll
+%% code
+show_code(loader.add_indices)
+dates = loader.add_indices(dates)
+dates[["date", "NDVI", "NDWI", "NDRE"]].describe().drop(columns="date")
+%% md
+## Step 6: the same 37 dates for every field
+
+The year is cut into 37 ten-day steps. Several dates in one step take their median. An empty step is filled with a straight line between its
+neighbours, and a flag records that it was filled.
+%% code
+show_code(loader.slot_of, loader.to_slots, loader.fill_linear)
+%% code
+dates["season"], dates["slot"] = loader.slot_of(dates.date, cfg["slot_days"], cfg["window"])
+row = loader.to_slots(dates, cfg["slot_days"], cfg["gaps"])
+v = row.filter(regex=r"^NDVI_s").values[0]; real = row.filter(regex=r"^real_s").values[0].astype(bool)
+x = np.arange(37) * 10 + 5
+fig, ax = plt.subplots(figsize=(9.5, 3.6))
+ax.plot(x, v, color=GREY, zorder=1)
+ax.scatter(dates.date.dt.day_of_year, dates.NDVI, color=INK, s=12, label=f"{len(dates)} satellite dates", zorder=4)
+ax.scatter(x[real], v[real], color=GREEN, s=55, label=f"{real.sum()} measured steps", zorder=3)
+ax.scatter(x[~real], v[~real], facecolor="white", edgecolor=GREEN, s=55, label=f"{(~real).sum()} filled steps", zorder=3)
+ax.set(title=f"Field {FIELD}, {YEAR}: from irregular dates to 37 steps", xlabel="day of the year", ylabel="NDVI", ylim=(0, 1)); ax.legend(frameon=False, ncol=3, loc="lower center")
+plt.tight_layout(); plt.show()
+%% md
+**Does this match the table the models used?** The example field, prepared live above, against its row in the stored table:
+%% code
+t = pd.read_parquet(OUT / f"features/{TABLE}.parquet")
+stored = t[(t.field_id == FIELD) & (t.year == YEAR)]
+cols = [f"{f}_s{s:02d}" for f in loader.FEATURES for s in range(1, 38)]
+diff = np.abs(stored[cols].values.astype(float) - row[cols].values.astype(float)).max()
+print(f"{len(cols)} values compared · largest difference: {diff:.6f}")
+%% md
+## Step 7: a fair split into training and test
+
+Whole 10 km blocks go into one of 5 folds. Fields in the same block are never on both sides, and each fold gets a similar mix of crops.
+%% code
+show_code(splits.block_of, splits.assign_folds)
+%% code
+folds = pd.read_parquet(OUT / "splits/blocks_10km.parquet")
+g = gpd.read_parquet(OUT / "field_outlines.parquet").merge(folds, on="field_id")
+palette = ["#2e7d32", "#c77700", "#3366aa", "#8e5ba6", "#7a7a7a"]
+fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+for ax, parish in zip(axes, cfg["parishes"]):
+    for f in range(5):
+        g[(g.parish == parish) & (g.fold == f)].plot(ax=ax, color=palette[f])
+    ax.set_title(parish); ax.set_axis_off()
+fig.legend(handles=[plt.Line2D([], [], marker="s", ls="", color=c, label=f"fold {i + 1}") for i, c in enumerate(palette)], loc="lower center", ncol=5, frameon=False)
+plt.suptitle(f"{folds.block_id.nunique()} blocks in 5 folds"); plt.show()
+(pd.crosstab(t.fold + 1, t.crop_class.astype(str), normalize="columns").reindex(columns=CLASSES).rename_axis(index="fold", columns="share of each crop")).style.format("{:.0%}")
+%% md
+## The result: the training table
+%% code
+report = json.loads((OUT / f"features/{TABLE}.json").read_text())
+print(f"{len(t):,} rows (field-years) · {len(cols)} values + 37 flags as model inputs")
+print(f"missing values in the model inputs: {int(t[cols].isna().sum().sum())}")
+t[["field_id", "year", "parish", "crop_class", "purity", "fold", "train_ok", "NDVI_s05", "NDVI_s15", "NDVI_s25", "NDWI_s15", "B08_s20", "real_s05"]].head(8)
+%% md
+**What the cleaning removed, over the full data:**
+%% code
+pd.DataFrame([
+    ("pixels near field edges", len(pix), len(pix) - len(sel)),
+    ("field-dates less than half clear", report["field_dates_read"], report["C6_field_dates_removed"]),
+    ("field-years with a doubtful label (training only)", report["field_years"], report["C1_below_purity"]),
+], columns=["what", "before", "removed"]).assign(share=lambda x: x.removed / x.before).style.hide(axis="index").format({"before": "{:,}", "removed": "{:,}", "share": "{:.1%}"})
+%% code
+ready = pd.DataFrame({"all (used for testing)": t.crop_class.astype(str).value_counts(), "clean (used for training)": t[t.train_ok].crop_class.astype(str).value_counts()}).reindex(CLASSES)
+ready.loc["total"] = ready.sum()
+ready.style.format("{:,.0f}")
+%% md
+The original log of the full run:
+%% code
+log = (OUT / "loader.log").read_text().splitlines()
+end = next(i for i, x in enumerate(log) if f"{TABLE}.parquet" in x)
+print("\n".join(log[:end + 1]))
+%% md
+**Next:** the baseline models are trained on this table, in [baseline_training.ipynb](../training/baseline_training.ipynb).

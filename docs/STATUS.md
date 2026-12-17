@@ -14,6 +14,7 @@ Updated 2026-12-17 · laptop (Photon). Everything on one page: [project_map.md](
   - **Audit** ([research/run_audit.md](research/run_audit.md)): every E1–E8 run passes (test sets, no leaks, tuning, probabilities); E5 reproduces E1 exactly, across machines. Only one seed so far.
   - The laptop does not train (user, 2026-12-14).
 - **Done last:**
+  - showcase notebooks for the supervisor: `notebooks/showcase/` (pipeline, stored data, preprocessing);
   - `notebooks/training/baseline_training.ipynb` and `tools/show_runs.py`: all 35 runs with code, logs, scores and runtimes, for showing the work (no retraining);
   - split modes for E2–E4, calibration code, and the E7 report (`1d69a86`);
   - training handbook (`docs/learning/training_handbook.html`);
